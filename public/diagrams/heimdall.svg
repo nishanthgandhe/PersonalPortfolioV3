@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 300" role="img">
 <rect class="ln" style="--i:0" pathLength="1" x="20" y="120" width="110" height="50" rx="4"/><text x="75" y="150" text-anchor="middle" style="--i:0">AI agent</text>
-<path class="ln" style="--i:1" pathLength="1" d="M132 145 L178 145 M169 138 L179 145 L169 152"/><text class="sm" x="138" y="132" style="--i:1">tool call</text>
+<path class="ln" style="--i:1" pathLength="1" d="M132 145 L178 145 M169 138 L179 145 L169 152"/><text class="sm" x="131" y="133" style="--i:1">tool call</text>
 <rect class="ln note thick" style="--i:2" pathLength="1" x="182" y="70" width="270" height="150" rx="6"/><text class="note" x="198" y="95" style="--i:2">HEIMDALL</text>
 <rect class="ln" style="--i:3" pathLength="1" x="198" y="112" width="74" height="46" rx="3"/><text class="sm" x="235" y="140" text-anchor="middle" style="--i:3">permission</text>
 <rect class="ln" style="--i:4" pathLength="1" x="280" y="112" width="74" height="46" rx="3"/><text class="sm" x="317" y="140" text-anchor="middle" style="--i:4">risk score</text>

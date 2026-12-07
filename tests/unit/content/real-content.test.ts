@@ -26,3 +26,9 @@ test("résumé note carries contact links and a summary", () => {
   expect(r.summary).toBeTruthy();
   expect(r.links.map((l) => l.label)).toEqual(expect.arrayContaining(["GitHub", "LinkedIn", "Email"]));
 });
+
+test("résumé note carries the display name separately from the note's file name", () => {
+  const r = getNote("resume");
+  expect(r.name).toBe("resume");
+  expect(r.fullName).toBe("Nishanth Gandhe");
+});

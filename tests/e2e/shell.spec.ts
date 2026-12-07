@@ -35,3 +35,9 @@ test("keyboard focus is visible on nav links", async ({ page }, info) => {
   const outline = await page.evaluate(() => getComputedStyle(document.activeElement!).outlineStyle);
   expect(outline).not.toBe("none");
 });
+
+test("sidebar shows the owner's name from the résumé file", async ({ page }, info) => {
+  test.skip(info.project.name === "phone");
+  await page.goto("/");
+  await expect(page.getByRole("complementary").getByText("Nishanth Gandhe", { exact: true })).toBeVisible();
+});

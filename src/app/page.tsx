@@ -1,3 +1,6 @@
+import AskMe from "@/components/chat/AskMe";
+import { getNote, getSuggestedQuestions } from "@/lib/content/load";
+
 export default function Home() {
-  return <h1>Ask me</h1>;
+  return <AskMe suggestions={getSuggestedQuestions()} intro={getNote("resume").intro} />;
 }

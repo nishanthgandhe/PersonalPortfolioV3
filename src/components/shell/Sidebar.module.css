@@ -22,7 +22,10 @@
 }
 
 .me span {
+  display: block;
+  margin-top: 2px;
   font-size: var(--t-xs);
+  line-height: 1.4;
 }
 
 .nav {

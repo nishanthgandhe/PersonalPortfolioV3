@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { useEffect, useState } from "react";
+import { useChat } from "@/components/chat/ChatProvider";
 import BlueprintSheet from "@/components/diagram/BlueprintSheet";
 import type { ProjectView } from "./views";
 import styles from "./ProjectList.module.css";
@@ -9,6 +10,7 @@ import styles from "./ProjectList.module.css";
 type Props = { projects: ProjectView[]; openSlug?: string };
 
 export default function ProjectList({ projects, openSlug }: Props) {
+  const { ask } = useChat();
   const [open, setOpen] = useState<string | undefined>(openSlug);
   const [hydrated, setHydrated] = useState(false);
   useEffect(() => setHydrated(true), []);
@@ -60,7 +62,16 @@ export default function ProjectList({ projects, openSlug }: Props) {
                       <a key={l.href} href={l.href} target="_blank" rel="noreferrer">{l.label}</a>
                     ))}
                     {p.askQuestion && (
-                      <Link href={`/?q=${encodeURIComponent(p.askQuestion)}`} className={styles.ask}>Ask me about it</Link>
+                      <Link
+                        href={`/?q=${encodeURIComponent(p.askQuestion)}`}
+                        className={styles.ask}
+                        onClick={(e) => {
+                          e.preventDefault();
+                          ask(p.askQuestion!);
+                        }}
+                      >
+                        Ask me about it<span className="visually-hidden">({p.title})</span>
+                      </Link>
                     )}
                   </div>
                 </div>

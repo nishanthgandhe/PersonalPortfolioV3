@@ -30,8 +30,9 @@ export const jobFrontmatter = z.object({
 
 export const noteFrontmatter = z.object({
   title: z.string().min(1),
-  name: z.string().optional(),
+  fullName: z.string().optional(),
   tagline: z.string().optional(),
+  intro: z.string().optional(),
   summary: z.string().optional(),
   links: z.array(link).default([]),
   placeholder: z.boolean().default(false),

@@ -1,0 +1,100 @@
+import { test, expect } from "@playwright/test";
+import { goTab, ndjson } from "./helpers";
+
+const composer = (page: import("@playwright/test").Page) =>
+  page.getByRole("textbox", { name: "Ask about my projects, my work, or anything else" });
+
+test("greeting and suggested questions render", async ({ page }) => {
+  await page.goto("/");
+  await expect(page.getByRole("heading", { level: 1 })).toContainText("Hi, I'm Nishanth.");
+  await expect(page.getByRole("heading", { level: 1 })).toContainText("Ask me anything.");
+  await expect(page.getByRole("button", { name: "How does Heimdall work?" })).toBeVisible();
+});
+
+test("asking shows the user turn and the calm offline reply", async ({ page }) => {
+  await page.goto("/");
+  await page.getByRole("button", { name: "What did you build at Capital One?" }).click();
+  await expect(page.getByText("What did you build at Capital One?").last()).toBeVisible();
+  await expect(page.getByText(/chat is resting/)).toBeVisible();
+});
+
+test("asking from another tab switches to Ask me and keeps the thread across tabs", async ({ page }) => {
+  await page.goto("/experience");
+  await composer(page).fill("What classes have you taken?");
+  await composer(page).press("Enter");
+  await expect(page).toHaveURL(/\/$/);
+  await expect(page.getByText("What classes have you taken?")).toBeVisible();
+  await goTab(page, "Projects");
+  await expect(page).toHaveURL(/\/projects$/);
+  await goTab(page, "Ask me");
+  await expect(page.getByText("What classes have you taken?")).toBeVisible();
+});
+
+test("streamed answer survives a tab switch mid-stream", async ({ page }) => {
+  await page.route("/api/chat", async (route) => {
+    await new Promise((r) => setTimeout(r, 600));
+    await route.fulfill({ status: 200, contentType: "application/x-ndjson",
+      body: ndjson({ type: "token", text: "At Capital One " }, { type: "token", text: "I built it." }, { type: "done" }) });
+  });
+  await page.goto("/");
+  await page.getByRole("button", { name: "What did you build at Capital One?" }).click();
+  await goTab(page, "Projects");
+  await goTab(page, "Ask me");
+  await expect(page.getByText("At Capital One I built it.")).toBeVisible();
+});
+
+test("diagram event renders a blueprint sheet", async ({ page }) => {
+  await page.route("/api/chat", (route) => route.fulfill({ status: 200, contentType: "application/x-ndjson",
+    body: ndjson({ type: "token", text: "Here is the flow:" },
+      { type: "diagram", diagram: { slug: "heimdall", title: "Heimdall", figure: "Fig. 1", date: "Fall 2026", caption: "what happens to one tool call" } },
+      { type: "done" }) }));
+  await page.goto("/");
+  await page.getByRole("button", { name: "How does Heimdall work?" }).click();
+  await expect(page.getByText("what happens to one tool call")).toBeVisible();
+});
+
+test("sources show as a passage count and link to the right tab", async ({ page }) => {
+  await page.route("/api/chat", (route) => route.fulfill({ status: 200, contentType: "application/x-ndjson",
+    body: ndjson({ type: "retrieval", sources: [
+        { id: "job:capital-one", title: "Software Engineering Intern, Capital One", href: "/experience#capital-one", passage: "Engineered an mDL authentication flow" },
+        { id: "project:capital-one-mdl", title: "Mobile driver's license sign-in", href: "/projects/capital-one-mdl", passage: "Spring Boot" }] },
+      { type: "token", text: "I built **mobile driver's license** sign-in." }, { type: "done" }) }));
+  await page.goto("/");
+  await page.getByRole("button", { name: "What did you build at Capital One?" }).click();
+  await expect(page.getByText(/Found 2 passages/)).toBeVisible();
+  await expect(page.locator("main b").getByText("mobile driver's license", { exact: true })).toBeVisible();
+  await expect(page.getByRole("link", { name: "Mobile driver's license sign-in" })).toHaveAttribute("href", "/projects/capital-one-mdl");
+});
+
+test("answer text cannot inject HTML", async ({ page }) => {
+  await page.route("/api/chat", (route) => route.fulfill({ status: 200, contentType: "application/x-ndjson",
+    body: ndjson({ type: "token", text: "<img src=x onerror=alert(1)> [bad](javascript:alert(1)) done" }, { type: "done" }) }));
+  await page.goto("/");
+  await page.getByRole("button", { name: "What do you do for fun?" }).click();
+  await expect(page.getByText(/done$/)).toBeVisible();
+  await expect(page.locator("main img")).toHaveCount(0);
+  await expect(page.locator('a[href^="javascript"]')).toHaveCount(0);
+});
+
+test("Ask me about it on a project asks on the Ask me tab", async ({ page }) => {
+  await page.goto("/projects/heimdall");
+  await page.getByRole("link", { name: "Ask me about it (Heimdall)" }).click();
+  await expect(page).toHaveURL(/\/$/);
+  await expect(page.getByText("How does Heimdall work?").last()).toBeVisible();
+  await expect(page.getByText(/chat is resting/)).toBeVisible();
+});
+
+test("questions over 500 characters can't be sent and show a count", async ({ page }) => {
+  await page.goto("/");
+  await composer(page).fill("a".repeat(501));
+  await expect(page.getByRole("button", { name: "Send" })).toBeDisabled();
+  await expect(page.getByText("501/500")).toBeVisible();
+});
+
+test("Shift+Enter adds a new line instead of sending", async ({ page }) => {
+  await page.goto("/");
+  await composer(page).fill("line one");
+  await composer(page).press("Shift+Enter");
+  await expect(composer(page)).toHaveValue("line one\n");
+  await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
+});

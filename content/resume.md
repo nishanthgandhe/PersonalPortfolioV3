@@ -1,7 +1,8 @@
 ---
 title: Résumé
-name: Nishanth Gandhe
+fullName: Nishanth Gandhe
 tagline: Builds backends, ML and AI guardrails
+intro: I build backends, ML pipelines and guardrails for AI agents, and I'm a CS senior at Texas A&M. Everything here comes from my own notes, so ask away.
 summary: I'm Nishanth Gandhe, a computer science senior at Texas A&M who builds backends, ML systems and guardrails for AI agents.
 links:
   - { label: GitHub, href: "https://github.com/nishanthgandhe" }

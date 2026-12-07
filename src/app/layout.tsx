@@ -2,6 +2,8 @@ import type { Metadata } from "next";
 import { Architects_Daughter, Schibsted_Grotesk } from "next/font/google";
 import Sidebar from "@/components/shell/Sidebar";
 import MobileNav from "@/components/shell/MobileNav";
+import ChatDock from "@/components/chat/ChatDock";
+import { ChatProvider } from "@/components/chat/ChatProvider";
 import { getNote } from "@/lib/content/load";
 import "./globals.css";
 import styles from "./layout.module.css";
@@ -15,7 +17,7 @@ export const metadata: Metadata = {
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   const resume = getNote("resume");
-  const name = resume.name ?? resume.title;
+  const name = resume.fullName ?? resume.title;
   return (
     <html lang="en" className={`${ui.variable} ${hand.variable}`}>
       <body>
@@ -30,13 +32,16 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
           {/* Without JavaScript nothing triggers the draw-in, so show diagrams fully drawn. */}
           <style>{"[data-drawn] .ln{visibility:visible!important;stroke-dashoffset:0!important}[data-drawn] svg text{opacity:1!important}"}</style>
         </noscript>
-        <div className={styles.app}>
-          <Sidebar name={name} tagline={resume.tagline} links={resume.links} />
-          <div className={styles.column}>
-            <MobileNav name={name} />
-            <main id="main" className={styles.main}>{children}</main>
+        <ChatProvider>
+          <div className={styles.app}>
+            <Sidebar name={name} tagline={resume.tagline} links={resume.links} />
+            <div className={styles.column}>
+              <MobileNav name={name} />
+              <main id="main" className={styles.main}>{children}</main>
+              <ChatDock />
+            </div>
           </div>
-        </div>
+        </ChatProvider>
       </body>
     </html>
   );

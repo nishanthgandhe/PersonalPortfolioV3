@@ -32,3 +32,5 @@ export type UserMessage = { id: string; role: "user"; text: string };
 export const CHAT_CONTENT_TYPE = "application/x-ndjson";
 export const MAX_QUESTION_LENGTH = 500;
 export const HISTORY_TURNS = 6;
+
+export const OFFLINE_TEXT = "The chat is resting for a moment. Everything's still in the other tabs.";
