@@ -1,6 +1,10 @@
 import type { Metadata } from "next";
 import { Architects_Daughter, Schibsted_Grotesk } from "next/font/google";
+import Sidebar from "@/components/shell/Sidebar";
+import MobileNav from "@/components/shell/MobileNav";
+import { getNote } from "@/lib/content/load";
 import "./globals.css";
+import styles from "./layout.module.css";
 
 const ui = Schibsted_Grotesk({ variable: "--font-ui", subsets: ["latin"] });
 const hand = Architects_Daughter({ variable: "--font-hand", subsets: ["latin"], weight: "400" });
@@ -10,6 +14,8 @@ export const metadata: Metadata = {
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
+  const resume = getNote("resume");
+  const name = resume.name ?? resume.title;
   return (
     <html lang="en" className={`${ui.variable} ${hand.variable}`}>
       <body>
@@ -24,7 +30,13 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
           {/* Without JavaScript nothing triggers the draw-in, so show diagrams fully drawn. */}
           <style>{"[data-drawn] .ln{visibility:visible!important;stroke-dashoffset:0!important}[data-drawn] svg text{opacity:1!important}"}</style>
         </noscript>
-        {children}
+        <div className={styles.app}>
+          <Sidebar name={name} tagline={resume.tagline} links={resume.links} />
+          <div className={styles.column}>
+            <MobileNav name={name} />
+            <main id="main" className={styles.main}>{children}</main>
+          </div>
+        </div>
       </body>
     </html>
   );
