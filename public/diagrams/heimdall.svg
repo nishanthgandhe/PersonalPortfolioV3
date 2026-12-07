@@ -1,1 +1,13 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 300"></svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 300" role="img">
+<rect class="ln" style="--i:0" pathLength="1" x="20" y="120" width="110" height="50" rx="4"/><text x="75" y="150" text-anchor="middle" style="--i:0">AI agent</text>
+<path class="ln" style="--i:1" pathLength="1" d="M132 145 L178 145 M169 138 L179 145 L169 152"/><text class="sm" x="138" y="132" style="--i:1">tool call</text>
+<rect class="ln note thick" style="--i:2" pathLength="1" x="182" y="70" width="270" height="150" rx="6"/><text class="note" x="198" y="95" style="--i:2">HEIMDALL</text>
+<rect class="ln" style="--i:3" pathLength="1" x="198" y="112" width="74" height="46" rx="3"/><text class="sm" x="235" y="140" text-anchor="middle" style="--i:3">permission</text>
+<rect class="ln" style="--i:4" pathLength="1" x="280" y="112" width="74" height="46" rx="3"/><text class="sm" x="317" y="140" text-anchor="middle" style="--i:4">risk score</text>
+<rect class="ln" style="--i:5" pathLength="1" x="362" y="112" width="74" height="46" rx="3"/><text class="sm" x="399" y="140" text-anchor="middle" style="--i:5">decide</text>
+<rect class="ln" style="--i:6" pathLength="1" x="236" y="176" width="162" height="32" rx="3"/><text class="sm" x="317" y="197" text-anchor="middle" style="--i:6">hash-chained log</text>
+<path class="ln" style="--i:7" pathLength="1" d="M454 110 L520 60 M454 135 L520 120 M454 160 L520 180 M454 185 L520 240"/>
+<text x="528" y="64" style="--i:7">allow</text><text x="528" y="124" style="--i:8">restrict</text><text x="528" y="184" style="--i:8">hold</text><text x="528" y="244" style="--i:9" class="note">block</text>
+<path class="ln note" style="--i:10" pathLength="1" d="M520 250 C 510 222, 590 220, 592 240 C 594 262, 530 266, 522 248"/>
+<path class="ln note" style="--i:11" pathLength="1" d="M300 228 C 300 260, 250 270, 200 268"/><text class="note" x="40" y="275" style="--i:11">every attempt is logged</text>
+</svg>

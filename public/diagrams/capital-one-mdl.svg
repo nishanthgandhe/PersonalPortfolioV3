@@ -1,1 +1,24 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 300"></svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 470 430" role="img">
+<rect class="ln" style="--i:0" pathLength="1" x="20" y="30" width="80" height="140" rx="14"/>
+<path class="ln" style="--i:0" pathLength="1" d="M45 46 L75 46"/>
+<rect class="ln note" style="--i:1" pathLength="1" x="32" y="70" width="56" height="36" rx="3"/>
+<text class="sm" x="60" y="93" text-anchor="middle" style="--i:1">license</text>
+<text x="60" y="198" text-anchor="middle" style="--i:1">phone wallet</text>
+<path class="ln" style="--i:2" pathLength="1" d="M104 100 L170 100 M161 93 L171 100 L161 107"/>
+<text class="sm" x="110" y="88" style="--i:2">CBOR, encrypted</text>
+<rect class="ln thick" style="--i:3" pathLength="1" x="174" y="40" width="160" height="130" rx="5"/>
+<text x="254" y="66" text-anchor="middle" style="--i:3">Spring Boot</text>
+<path class="ln" style="--i:4" pathLength="1" d="M186 80 L322 80"/>
+<text class="sm" x="254" y="104" text-anchor="middle" style="--i:4">Camel policy routing</text>
+<text class="sm" x="254" y="126" text-anchor="middle" style="--i:4">parse, decrypt</text>
+<text class="sm" x="254" y="148" text-anchor="middle" style="--i:4">verify issuer</text>
+<path class="ln" style="--i:5" pathLength="1" d="M254 172 L254 228 M247 219 L254 229 L261 219"/>
+<circle class="ln" style="--i:6" pathLength="1" cx="254" cy="280" r="46"/>
+<path class="ln" style="--i:6" pathLength="1" d="M236 270 L238 270 M270 270 L272 270 M240 296 C 248 304, 262 304, 270 296"/>
+<text x="330" y="270" style="--i:7">liveness +</text>
+<text x="330" y="290" style="--i:7">face match</text>
+<path class="ln" style="--i:8" pathLength="1" d="M254 328 L254 370 M247 361 L254 371 L261 361"/>
+<text x="254" y="400" text-anchor="middle" style="--i:9" class="note">verified ✓</text>
+<text class="note" x="350" y="150" style="--i:10" transform="rotate(-6 350 150)">on AWS,</text>
+<text class="note" x="350" y="170" style="--i:10" transform="rotate(-6 350 170)">via Jenkins</text>
+</svg>
