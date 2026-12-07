@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
+import NewChatButton from "./NewChatButton";
 import { TABS, isActive } from "./tabs";
 import styles from "./MobileNav.module.css";
 
@@ -30,6 +31,7 @@ export default function MobileNav({ name }: { name: string }) {
         Menu
       </button>
       <nav id="mobile-nav" aria-label="Main" className={styles.panel} data-open={open ? "true" : "false"}>
+        <NewChatButton className={styles.newChat} onDone={() => setOpen(false)} />
         {TABS.map((t) => (
           <Link
             key={t.href}

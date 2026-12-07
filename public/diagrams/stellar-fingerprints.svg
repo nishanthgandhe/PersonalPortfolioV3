@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 300" role="img">
+<circle class="ln note thick" style="--i:0" pathLength="1" cx="110" cy="120" r="34"/><text class="note" x="110" y="125" text-anchor="middle" style="--i:0">star</text>
+<path class="ln" style="--i:1" pathLength="1" d="M20 120 C 20 80, 200 80, 200 120 C 200 160, 20 160, 20 120"/>
+<circle class="ln" style="--i:2" pathLength="1" cx="110" cy="152" r="7"/><text class="sm" x="124" y="178" style="--i:2">planet crosses</text>
+<text class="sm" x="40" y="214" style="--i:3">3D system (Three.js)</text>
+<path class="ln" style="--i:4" pathLength="1" d="M210 120 L262 120 M253 113 L263 120 L253 127"/><text class="sm" x="212" y="110" style="--i:4">in sync</text>
+<path class="ln" style="--i:5" pathLength="1" d="M280 50 L280 200 L620 200"/><text class="sm" x="284" y="46" style="--i:5">brightness</text><text class="sm" x="580" y="218" style="--i:5">time</text>
+<path class="ln thick" style="--i:6" pathLength="1" d="M290 90 L400 90 C 412 90, 416 140, 430 140 L 470 140 C 484 140, 488 90, 500 90 L610 90"/>
+<text class="sm" x="410" y="160" style="--i:7">transit dip (D3)</text>
+<path class="ln note" style="--i:8" pathLength="1" d="M430 150 C 440 230, 500 250, 540 248"/><text class="note" x="300" y="262" style="--i:8">draw your own dip</text>
+<text class="note" x="300" y="284" style="--i:9">→ the likely planet, with an AI verdict</text>
+<text class="sm" x="20" y="284" style="--i:10">all in the browser</text>
+</svg>

@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 300" role="img">
+<rect class="ln" style="--i:0" pathLength="1" x="20" y="60" width="120" height="56" rx="4"/><text x="80" y="86" text-anchor="middle" style="--i:0">MIMIC-III</text><text class="sm" x="80" y="104" text-anchor="middle" style="--i:0">clinical notes</text>
+<path class="ln" style="--i:1" pathLength="1" d="M142 88 L188 88 M179 81 L189 88 L179 95"/>
+<rect class="ln" style="--i:2" pathLength="1" x="192" y="60" width="110" height="56" rx="4"/><text x="247" y="86" text-anchor="middle" style="--i:2">regex rules</text><text class="sm" x="247" y="104" text-anchor="middle" style="--i:2">noisy labels</text>
+<path class="ln" style="--i:3" pathLength="1" d="M304 88 L350 88 M341 81 L351 88 L341 95"/>
+<rect class="ln note thick" style="--i:4" pathLength="1" x="354" y="50" width="150" height="76" rx="6"/><text class="note" x="429" y="82" text-anchor="middle" style="--i:4">Bio_ClinicalBERT</text><text class="sm" x="429" y="104" text-anchor="middle" style="--i:4">fine-tuned</text>
+<path class="ln" style="--i:5" pathLength="1" d="M506 88 L552 88 M543 81 L553 88 L543 95"/><text x="560" y="84" style="--i:5">ICD-</text><text x="560" y="104" style="--i:5">codable?</text>
+<rect class="ln" style="--i:6" pathLength="1" x="192" y="186" width="110" height="50" rx="4"/><text class="sm" x="247" y="208" text-anchor="middle" style="--i:6">20 hand-labeled</text><text class="sm" x="247" y="225" text-anchor="middle" style="--i:6">gold notes</text>
+<path class="ln" style="--i:7" pathLength="1" d="M304 211 L350 211 M341 204 L351 211 L341 218"/>
+<rect class="ln" style="--i:8" pathLength="1" x="354" y="186" width="150" height="50" rx="4"/><text class="sm" x="429" y="208" text-anchor="middle" style="--i:8">evaluate against</text><text class="sm" x="429" y="225" text-anchor="middle" style="--i:8">Random Forest, XGBoost</text>
+<path class="ln" style="--i:9" pathLength="1" d="M429 184 L429 130 M422 139 L429 129 L436 139"/>
+<text class="note" x="534" y="206" style="--i:10">~80%</text><text class="note" x="534" y="226" style="--i:10">accuracy</text>
+<path class="ln note" style="--i:11" pathLength="1" d="M524 196 C 530 176, 630 180, 632 210 C 634 244, 528 246, 522 214"/>
+</svg>

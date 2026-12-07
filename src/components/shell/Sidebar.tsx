@@ -4,6 +4,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useLayoutEffect, useRef, useState } from "react";
 import type { Link as ContactLink } from "@/lib/content/schema";
+import NewChatButton from "./NewChatButton";
 import { TABS, isActive } from "./tabs";
 import styles from "./Sidebar.module.css";
 
@@ -27,6 +28,7 @@ export default function Sidebar({ name, tagline, links }: Props) {
         <b>{name}</b>
         {tagline && <span>{tagline}</span>}
       </div>
+      <NewChatButton className={styles.newChat} />
       <nav ref={navRef} aria-label="Main" className={styles.nav} data-ready={pill ? "true" : undefined}>
         {pill && (
           <span

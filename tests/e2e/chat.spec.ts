@@ -1,5 +1,5 @@
 import { test, expect } from "@playwright/test";
-import { goTab, ndjson } from "./helpers";
+import { goTab, ndjson, newChat } from "./helpers";
 
 const composer = (page: import("@playwright/test").Page) =>
   page.getByRole("textbox", { name: "Ask about my projects, my work, or anything else" });
@@ -124,4 +124,33 @@ test("a question asked while an answer is streaming is sent after it, not droppe
   await expect(page.getByText("How does CryptoPipeline work?").last()).toBeVisible();
   await expect(page.getByText("Answer 1.")).toBeVisible();
   await expect(page.getByText("Answer 2.")).toBeVisible();
+});
+
+test("New chat clears the conversation and returns to Ask me", async ({ page }) => {
+  await page.goto("/");
+  await page.getByRole("button", { name: "What did you build at Capital One?" }).click();
+  await expect(page.getByText(/chat is resting/)).toBeVisible();
+  await goTab(page, "Projects");
+  await newChat(page);
+  await expect(page).toHaveURL(/\/$/);
+  await expect(page.getByRole("heading", { level: 1 })).toContainText("Ask me anything.");
+  await expect(page.getByText(/chat is resting/)).toHaveCount(0);
+  await expect(page.getByRole("button", { name: "How does Heimdall work?" })).toBeVisible();
+});
+
+test("New chat in the middle of an answer stops it", async ({ page }) => {
+  await page.route("/api/chat", async (route) => {
+    await new Promise((r) => setTimeout(r, 1200));
+    await route.fulfill({ status: 200, contentType: "application/x-ndjson",
+      body: ndjson({ type: "token", text: "I built it." }, { type: "done" }) }).catch(() => {});
+  });
+  await page.goto("/");
+  await page.getByRole("button", { name: "What did you build at Capital One?" }).click();
+  await expect(page.getByText("What did you build at Capital One?").last()).toBeVisible();
+  await newChat(page);
+  await page.waitForTimeout(1800);
+  await expect(page.getByText("I built it.")).toHaveCount(0);
+  await expect(page.getByRole("heading", { level: 1 })).toContainText("Ask me anything.");
+  await composer(page).fill("What do you do for fun?");
+  await expect(page.getByRole("button", { name: "Send" })).toBeEnabled();
 });

@@ -2,11 +2,12 @@
 title: Southwest baggage challenge
 summary: I led a 30-person team forecasting baggage check-in volume and revenue for Southwest Airlines.
 date: Fall 2025
-order: 8
+order: 9
 featured: false
 stack: [Python, regression forecasting, web scraping]
 results:
   - { value: "30", label: people on the team }
+diagram: { figure: "Fig. 10", caption: "from public data to a forecast" }
 ---
 ## What I did
 

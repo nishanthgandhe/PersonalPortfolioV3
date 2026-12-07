@@ -40,7 +40,7 @@ test("main list has no Capital One; hobby work sits in a compact More projects s
   await expect(main.getByRole("button", { name: /driver's license|Capital One/i })).toHaveCount(0);
   const more = main.getByRole("region", { name: "More projects" });
   await expect(more).toBeVisible();
-  await expect(more.locator("li")).toHaveCount(12);
+  await expect(more.locator("li")).toHaveCount(10);
   await expect(more.getByRole("link", { name: /Dr\. Strange/ })).toHaveAttribute("href", "https://github.com/nishanthgandhe/DrStrangeMagicHands");
   await expect(more.getByRole("button")).toHaveCount(0);
 });

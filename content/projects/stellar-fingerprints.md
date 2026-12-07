@@ -8,6 +8,7 @@ stack: [JavaScript, Three.js, D3, HTML Canvas]
 links:
   - { label: Live site, href: "https://bfg-datavis.vercel.app" }
   - { label: GitHub, href: "https://github.com/ngandhe-school/BFG_DataVis" }
+diagram: { figure: "Fig. 7", caption: "why big, fast planets are easy to find" }
 ---
 ## The problem
 

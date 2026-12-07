@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 300" role="img">
+<rect class="ln" style="--i:0" pathLength="1" x="20" y="40" width="130" height="56" rx="4"/><text x="85" y="66" text-anchor="middle" style="--i:0">desktop app</text><text class="sm" x="85" y="84" text-anchor="middle" style="--i:0">Electron + React</text>
+<path class="ln" style="--i:1" pathLength="1" d="M152 68 L198 68 M189 61 L199 68 L189 75"/><text class="sm" x="150" y="116" style="--i:1">file or folder</text>
+<rect class="ln" style="--i:2" pathLength="1" x="202" y="40" width="120" height="56" rx="4"/><text x="262" y="74" text-anchor="middle" style="--i:2">FastAPI</text>
+<path class="ln" style="--i:3" pathLength="1" d="M324 68 L370 68 M361 61 L371 68 L361 75"/>
+<rect class="ln note thick" style="--i:4" pathLength="1" x="374" y="40" width="130" height="56" rx="6"/><text class="note" x="439" y="66" text-anchor="middle" style="--i:4">C/C++ core</text><text class="sm" x="439" y="84" text-anchor="middle" style="--i:4">parse + check</text>
+<path class="ln" style="--i:5" pathLength="1" d="M400 98 L320 160 M430 98 L410 160 M460 98 L500 160 M490 98 L590 160"/>
+<text x="290" y="182" style="--i:6">validate</text><text x="390" y="182" style="--i:6">repair</text><text x="486" y="182" style="--i:7">tree</text><text x="572" y="182" style="--i:7">edit</text>
+<text class="sm" x="266" y="202" style="--i:6">exact line + column</text>
+<rect class="ln" style="--i:8" pathLength="1" x="40" y="150" width="36" height="22" rx="3"/>
+<path class="ln" style="--i:8" pathLength="1" d="M58 172 L58 190 M30 190 L120 190 M30 190 L30 206 M120 190 L120 206"/>
+<rect class="ln" style="--i:9" pathLength="1" x="14" y="206" width="32" height="20" rx="3"/><rect class="ln" style="--i:9" pathLength="1" x="104" y="206" width="32" height="20" rx="3"/>
+<path class="ln" style="--i:10" pathLength="1" d="M120 226 L120 244 M98 244 L142 244 M98 244 L98 254 M142 244 L142 254"/>
+<rect class="ln" style="--i:10" pathLength="1" x="86" y="254" width="24" height="16" rx="2"/><rect class="ln" style="--i:10" pathLength="1" x="130" y="254" width="24" height="16" rx="2"/>
+<path class="ln note" style="--i:11" pathLength="1" d="M160 230 C 200 250, 260 230, 300 200"/><text class="note" x="168" y="286" style="--i:11">see the structure, fix it in one click</text>
+</svg>

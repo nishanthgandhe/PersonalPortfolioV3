@@ -8,6 +8,7 @@ stack: [Python, Bio_ClinicalBERT, MIMIC-III, scikit-learn, XGBoost]
 results:
   - { value: "~80%", label: accuracy }
   - { value: "20", label: gold-labeled examples to start from }
+diagram: { figure: "Fig. 4", caption: "learning from 20 labeled notes" }
 ---
 ## The problem
 

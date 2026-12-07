@@ -2,7 +2,7 @@
 title: Inventory Insights
 summary: Built at HowdyHack 2023. An iPhone app that reads inventory from photos for real-time tracking.
 date: Fall 2023
-order: 31
+order: 32
 featured: false
 more: true
 stack: [Swift, SwiftUI, Tesseract, OpenCV]

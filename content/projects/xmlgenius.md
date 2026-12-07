@@ -7,6 +7,7 @@ featured: true
 stack: [Electron, React, Python, FastAPI, C/C++]
 links:
   - { label: GitHub, href: "https://github.com/nishanthgandhe/XMLGenius" }
+diagram: { figure: "Fig. 5", caption: "one file through XMLGenius" }
 ---
 ## The problem
 

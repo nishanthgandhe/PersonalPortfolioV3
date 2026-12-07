@@ -45,6 +45,7 @@ export function ChatProvider({ children }: { children: ReactNode }) {
   const nextId = useRef(0);
   const pending = useRef<string | null>(null);
   const askRef = useRef<(q: string) => void>(() => {});
+  const controller = useRef<AbortController | null>(null);
   useEffect(() => { messagesRef.current = messages; }, [messages]);
   useEffect(() => { pathnameRef.current = pathname; }, [pathname]);
 
@@ -69,6 +70,8 @@ export function ChatProvider({ children }: { children: ReactNode }) {
     streamingRef.current = true;
     setStreaming(true);
     setMessages((prev) => [...prev, user, reply]);
+    const abort = new AbortController();
+    controller.current = abort;
 
     void (async () => {
       try {
@@ -76,6 +79,7 @@ export function ChatProvider({ children }: { children: ReactNode }) {
           method: "POST",
           headers: { "content-type": "application/json" },
           body: JSON.stringify(body),
+          signal: abort.signal,
         });
         if (!res.ok || !res.body) throw new Error(`chat request failed: ${res.status}`);
         for await (const ev of parseEvents(res.body)) update(reply.id, (m) => applyEvent(m, ev));
@@ -85,8 +89,11 @@ export function ChatProvider({ children }: { children: ReactNode }) {
             : !m.text && m.sources.length === 0 ? applyEvent(m, { type: "offline", text: OFFLINE_TEXT })
             : { ...m, state: "done" });
       } catch {
+        if (abort.signal.aborted) return; // New chat: the thread is gone, and reset() already cleaned up.
         update(reply.id, (m) => applyEvent(m, { type: "offline", text: OFFLINE_TEXT }));
       } finally {
+        if (abort.signal.aborted) return;
+        controller.current = null;
         streamingRef.current = false;
         setStreaming(false);
         const next = pending.current;
@@ -97,8 +104,14 @@ export function ChatProvider({ children }: { children: ReactNode }) {
   }, [router, update]);
   useEffect(() => { askRef.current = ask; }, [ask]);
 
+  /** New chat: stop any answer in progress, drop a queued question, and clear the thread. */
   const reset = useCallback(() => {
-    if (!streamingRef.current) setMessages([]);
+    controller.current?.abort();
+    controller.current = null;
+    pending.current = null;
+    streamingRef.current = false;
+    setStreaming(false);
+    setMessages([]);
   }, []);
 
   const api = useMemo(() => ({ messages, streaming, ask, reset }), [messages, streaming, ask, reset]);

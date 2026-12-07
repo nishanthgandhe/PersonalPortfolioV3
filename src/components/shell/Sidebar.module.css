@@ -104,3 +104,35 @@
     display: none;
   }
 }
+
+.newChat {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0 0 14px;
+  padding: 9px 10px;
+  border: 1px solid rgba(154, 163, 199, 0.28);
+  border-radius: 10px;
+  background: transparent;
+  color: #fff;
+  font: inherit;
+  font-size: var(--t-sm);
+  font-weight: 600;
+  text-align: left;
+  cursor: pointer;
+  transition: background 0.2s, border-color 0.2s;
+}
+
+.newChat:hover {
+  background: var(--c-night-raised);
+  border-color: transparent;
+}
+
+.newChat:focus-visible {
+  outline-color: #9db4ff;
+}
+
+/* Without JavaScript there's no conversation to clear. */
+:global(html:not(.js)) .newChat {
+  display: none;
+}

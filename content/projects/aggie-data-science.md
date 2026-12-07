@@ -2,13 +2,14 @@
 title: Aggie Data Science website
 summary: The website and project portal for Texas A&M's Aggie Data Science Club.
 date: 2025
-order: 9
+order: 11
 featured: false
 stack: [React, Supabase, Node.js, Cloudflare]
 links:
   - { label: Website, href: "https://aggiedatascience.org" }
 results:
   - { value: "200+", label: club members }
+diagram: { figure: "Fig. 12", caption: "the club's site and portal" }
 ---
 ## What I built
 

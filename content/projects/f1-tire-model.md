@@ -2,12 +2,13 @@
 title: F1 tire strategy
 summary: A Formula 1 analysis dashboard with a LightGBM model that predicts tire degradation.
 date: Summer 2025
-order: 7
+order: 8
 featured: false
 stack: [Python, LightGBM, FastF1, Streamlit, Plotly]
 links:
   - { label: Live, href: "https://f1dashboardml.streamlit.app" }
   - { label: GitHub, href: "https://github.com/nishanthgandhe/F1DashboardML" }
+diagram: { figure: "Fig. 9", caption: "tire wear by compound" }
 ---
 ## What I built
 

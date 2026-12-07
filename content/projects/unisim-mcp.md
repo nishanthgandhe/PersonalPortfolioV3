@@ -7,6 +7,7 @@ featured: true
 stack: [Python, MCP, UniSim Connect SDK]
 links:
   - { label: GitHub, href: "https://github.com/nishanthgandhe/Honeywell-UniSim-MCP" }
+diagram: { figure: "Fig. 6", caption: "an assistant driving UniSim" }
 ---
 ## The problem
 

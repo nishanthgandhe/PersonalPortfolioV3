@@ -2,7 +2,7 @@
 title: Stock Sense
 summary: Built at TAMUhack X. An iPhone app that suggests stocks likely to grow over the years in the sectors you pick.
 date: Spring 2024
-order: 30
+order: 29
 featured: false
 more: true
 stack: [Swift, SwiftUI, Python, PythonKit]

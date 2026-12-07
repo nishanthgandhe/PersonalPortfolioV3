@@ -2,8 +2,8 @@ import { expect, test } from "vitest";
 import { getAllDocuments, getJobs, getNote, getProjects, getResume, getSuggestedQuestions } from "@/lib/content/load";
 
 test("real content validates", () => {
-  expect(getProjects().filter((p) => !p.more).length).toBe(9);
-  expect(getProjects().filter((p) => p.more).length).toBe(12);
+  expect(getProjects().filter((p) => !p.more).length).toBe(11);
+  expect(getProjects().filter((p) => p.more).length).toBe(10);
   expect(getJobs().length).toBe(6);
   for (const n of ["resume", "about", "classes", "interests", "facts"] as const) expect(getNote(n).title).toBeTruthy();
   expect(getSuggestedQuestions().length).toBeGreaterThanOrEqual(4);
@@ -14,8 +14,10 @@ test("featured projects are the six from the spec, in order", () => {
     ["heimdall", "cryptopipeline", "clinical-nlp", "xmlgenius", "unisim-mcp", "stellar-fingerprints"]);
 });
 
-test("diagrams: Heimdall and CryptoPipeline as projects, Capital One on its job", () => {
-  expect(getProjects().filter((p) => p.diagram).map((p) => p.slug).sort()).toEqual(["cryptopipeline", "heimdall"]);
+test("every main project has a diagram, and Capital One has one on its job", () => {
+  const main = getProjects().filter((p) => !p.more);
+  expect(main.filter((p) => !p.diagram).map((p) => p.slug)).toEqual([]);
+  expect(new Set(main.map((p) => p.diagram!.figure)).size).toBe(main.length);
   expect(getJobs().filter((j) => j.diagram).map((j) => j.slug)).toEqual(["capital-one"]);
 });
 
@@ -41,6 +43,25 @@ test("club website links to aggiedatascience.org", () => {
 
 test("sidebar tagline uses the owner's own line", () => {
   expect(getNote("resume").tagline).toBe("Computer Science @ Texas A&M");
+});
+
+test("Criminality and the load balancer are full main-list projects", () => {
+  for (const slug of ["criminality", "load-balancer"]) {
+    const p = getProjects().find((x) => x.slug === slug)!;
+    expect(p.more).toBe(false);
+    expect(p.placeholder).toBe(false);
+    expect(p.bodyText.length).toBeGreaterThan(400);
+  }
+});
+
+test("AI Mastermind projects carry their dates", () => {
+  const by = (s: string) => getProjects().find((p) => p.slug === s)!;
+  for (const s of ["article-reader", "pdf-reader"]) {
+    expect(by(s).date).toBe("2023–24");
+    expect(by(s).bodyText).toMatch(/AI Mastermind/);
+  }
+  expect(by("voice-assistant").date).toBe("2022");
+  expect(by("voice-assistant").bodyText).toMatch(/AI Mastermind/);
 });
 
 test("chat sources for 'more' projects point at the More projects section", () => {

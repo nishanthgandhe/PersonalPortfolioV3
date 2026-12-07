@@ -85,3 +85,27 @@
     box-shadow: none;
   }
 }
+
+.newChat {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 6px;
+  padding: 10px;
+  border: 1px solid rgba(154, 163, 199, 0.28);
+  border-radius: 9px;
+  background: transparent;
+  color: #fff;
+  font: inherit;
+  font-weight: 600;
+  text-align: left;
+  cursor: pointer;
+}
+
+.newChat:focus-visible {
+  outline-color: #9db4ff;
+}
+
+:global(html:not(.js)) .newChat {
+  display: none;
+}
