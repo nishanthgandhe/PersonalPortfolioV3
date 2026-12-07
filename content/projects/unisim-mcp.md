@@ -1,0 +1,17 @@
+---
+title: UniSim MCP server
+summary: An MCP server that lets an AI assistant drive Honeywell's UniSim Design process simulator.
+date: Fall 2026
+order: 5
+featured: true
+stack: [Python, MCP, UniSim Connect SDK]
+links:
+  - { label: GitHub, href: "https://github.com/nishanthgandhe/Honeywell-UniSim-MCP" }
+---
+## The problem
+
+UniSim Design is chemical process simulation software. Driving it means clicking through cases by hand, and there was no way for an AI assistant to work with it.
+
+## What I built
+
+`unisimconnect-mcp`, an MCP server built on Honeywell's **UniSim Connect** Python SDK. An assistant can open cases, inspect streams and solve them. One session object owns the UniSim instance and runs every SDK call on a single worker thread, and it's packaged separately so it could ship alongside the SDK without changing it. Tests run against a fake UniSim anywhere, with opt-in live tests against the real software.
