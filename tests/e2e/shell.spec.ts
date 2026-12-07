@@ -4,12 +4,12 @@ test("sidebar lists tabs in order and marks the active one", async ({ page }, in
   test.skip(info.project.name === "phone");
   await page.goto("/projects");
   const nav = page.getByRole("navigation", { name: "Main" });
-  await expect(nav.getByRole("link")).toHaveText(["Ask me", "Projects", "Experience", "About me", "Résumé", "Contact"]);
+  await expect(nav.getByRole("link")).toHaveText(["Ask me", "Projects", "Experience", "About me", "Resume", "Contact"]);
   await expect(nav.getByRole("link", { name: "Projects" })).toHaveAttribute("aria-current", "page");
   await expect(nav.getByRole("link", { name: "Ask me" })).not.toHaveAttribute("aria-current", "page");
 });
 
-test("sidebar shows contact links from the résumé file", async ({ page }, info) => {
+test("sidebar shows contact links from the Resume file", async ({ page }, info) => {
   test.skip(info.project.name === "phone");
   await page.goto("/");
   await expect(page.getByRole("complementary").getByRole("link", { name: "GitHub" })).toHaveAttribute("href", "https://github.com/nishanthgandhe");
@@ -36,7 +36,7 @@ test("keyboard focus is visible on nav links", async ({ page }, info) => {
   expect(outline).not.toBe("none");
 });
 
-test("sidebar shows the owner's name from the résumé file", async ({ page }, info) => {
+test("sidebar shows the owner's name from the Resume file", async ({ page }, info) => {
   test.skip(info.project.name === "phone");
   await page.goto("/");
   await expect(page.getByRole("complementary").getByText("Nishanth Gandhe", { exact: true })).toBeVisible();

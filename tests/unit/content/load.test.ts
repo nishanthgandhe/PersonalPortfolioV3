@@ -1,6 +1,6 @@
 import path from "node:path";
 import { expect, test } from "vitest";
-import { ContentError, getAllDocuments, getProjects, getSuggestedQuestions } from "@/lib/content/load";
+import { ContentError, getAllDocuments, getProjects, getResume, getSuggestedQuestions } from "@/lib/content/load";
 
 const fx = (name: string) => path.join(__dirname, "fixtures", name);
 const OK = fx("ok");
@@ -46,4 +46,8 @@ test("placeholder notes are left out of the chat's documents", () => {
   const docs = getAllDocuments(fx("placeholder-notes"));
   expect(docs.find((d) => d.id === "note:about")).toBeUndefined();
   expect(docs.find((d) => d.id === "note:classes")).toBeDefined();
+});
+
+test("a Resume listing an unknown project names the file", () => {
+  expect(() => getResume(fx("bad-resume"))).toThrow(/resume\.md.*nope/);
 });

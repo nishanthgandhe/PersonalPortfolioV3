@@ -37,10 +37,23 @@ test("a chat source link opens the job on Experience", async ({ page }) => {
   await expect(page.locator("#capital-one details")).toHaveAttribute("open", "");
 });
 
-test("résumé offers a download and readable text", async ({ page }) => {
+test("Resume offers a download and is laid out in Resume sections", async ({ page }) => {
   await page.goto("/resume");
-  await expect(page.getByRole("link", { name: /download/i })).toHaveAttribute("href", "/resume.pdf");
-  await expect(page.getByRole("main").getByText(/Texas A&M University/).first()).toBeVisible();
+  const main = page.getByRole("main");
+  await expect(main.getByRole("link", { name: /download/i })).toHaveAttribute("href", "/resume.pdf");
+  await expect(main.getByRole("heading", { level: 2 })).toHaveText(["Education", "Experience", "Projects", "Skills", "Certifications", "Activities"]);
+  await expect(main.getByText("Texas A&M University")).toBeVisible();
+  await expect(main.getByText(/3\.94/)).toBeVisible();
+});
+
+test("Resume experience and projects come from the same content as the other pages", async ({ page }) => {
+  await page.goto("/resume");
+  const main = page.getByRole("main");
+  await expect(main.locator("[data-resume-job]")).toHaveCount(6);
+  await expect(main.locator("[data-resume-job]").first()).toContainText("Capital One");
+  await expect(main.locator("[data-resume-job]").first()).toContainText("May 2026 – Aug 2026");
+  await expect(main.getByRole("link", { name: "CryptoPipeline" })).toHaveAttribute("href", "/projects/cryptopipeline");
+  await expect(main.getByText("Languages")).toBeVisible();
 });
 
 test("placeholder notes don't leak instructions", async ({ page }) => {
@@ -49,7 +62,7 @@ test("placeholder notes don't leak instructions", async ({ page }) => {
   await expect(page.getByRole("main").getByText(/write|template|placeholder/i)).toHaveCount(0);
 });
 
-test("contact lists email, LinkedIn and GitHub from the résumé file", async ({ page }) => {
+test("contact lists email, LinkedIn and GitHub from the Resume file", async ({ page }) => {
   await page.goto("/contact");
   const main = page.getByRole("main");
   await expect(main.getByRole("link", { name: /nishanth\.gandhe@gmail\.com/ })).toHaveAttribute("href", "mailto:nishanth.gandhe@gmail.com");

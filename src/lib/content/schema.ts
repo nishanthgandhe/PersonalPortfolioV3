@@ -38,6 +38,29 @@ export const noteFrontmatter = z.object({
   placeholder: z.boolean().default(false),
 });
 
+export const resumeFrontmatter = noteFrontmatter.extend({
+  phone: z.string().optional(),
+  location: z.string().optional(),
+  education: z.array(z.object({
+    school: z.string().min(1),
+    location: z.string().optional(),
+    degree: z.string().min(1),
+    date: z.coerce.string().min(1),
+    details: z.array(z.string()).default([]),
+  })).default([]),
+  skills: z.array(z.object({ label: z.string().min(1), items: z.array(z.string().min(1)).min(1) })).default([]),
+  certifications: z.array(z.string().min(1)).default([]),
+  activities: z.array(z.object({
+    org: z.string().min(1),
+    role: z.string().min(1),
+    location: z.string().optional(),
+    start: z.coerce.string().min(1),
+    end: z.coerce.string().min(1),
+    bullets: z.array(z.string()).default([]),
+  })).default([]),
+  projects: z.array(z.string().min(1)).default([]), // project slugs, in Resume order
+});
+
 export const suggestedFrontmatter = z.object({ questions: z.array(z.string().min(1)).min(1) });
 
 export type Link = z.infer<typeof link>;
@@ -49,4 +72,5 @@ export type Project = Omit<z.infer<typeof projectFrontmatter>, "slug"> & { slug:
 export type Job = Omit<z.infer<typeof jobFrontmatter>, "slug"> & { slug: string } & Body;
 export type NoteName = "resume" | "about" | "classes" | "interests" | "facts";
 export type Note = z.infer<typeof noteFrontmatter> & { name: NoteName } & Body;
+export type Resume = z.infer<typeof resumeFrontmatter> & { bodyHtml: string; bodyText: string };
 export type ContentDocument = { id: string; kind: "project" | "job" | "note"; title: string; href: string; text: string };

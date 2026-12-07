@@ -20,7 +20,7 @@
 - Palette tokens, exact hex: night indigo `#131836`, indigo raised `#262E5C`, sidebar text `#9AA3C7`, page `#F4F6FB`, ink `#12162B`, muted `#5A6283`, line `#DFE3EF`, system blue `#3D6BFF`, glow `#E6ECFF`, amber `#E8A33D`, sketch notes `#F2B45A`, blueprint `#1E3A6B`.
 - Fonts: Schibsted Grotesk (UI and body); Architects Daughter only inside diagrams.
 - Greeting copy, exact: "Hi, I'm Nishanth." / "Ask me anything."
-- Tabs, in order: Ask me (`/`), Projects (`/projects`), Experience (`/experience`), About me (`/about`), Résumé (`/resume`), Contact (`/contact`).
+- Tabs, in order: Ask me (`/`), Projects (`/projects`), Experience (`/experience`), About me (`/about`), Resume (`/resume`), Contact (`/contact`).
 - Every page's content renders server-side (readable with JavaScript disabled).
 - Responsive down to 390px wide with no horizontal scroll; visible keyboard focus; all motion off under `prefers-reduced-motion: reduce`.
 - No carousels, tilt or scroll-jacking. The one memorable motion is diagrams drawing in.
@@ -229,8 +229,8 @@ Expected: FAIL.
 
 - [ ] **Step 3: Write the content**
 
-- Projects (slugs): `heimdall`, `capital-one-mdl`, `cryptopipeline`, `clinical-nlp`, `unisim-mcp`, `stellar-fingerprints` (featured, in that order); `f1-tyre-model`, `southwest-baggage`, `load-balancer`, `aggie-data-science` (not featured). Each body has `## The problem`, `## What I built`, `## Results`, written in first person, plain and specific. Results use only numbers from the résumé or READMEs (for example 89%, −14%, <200 ms, 22 coins, ~80% from 20 labels, 4×, ~30%, 30-person team). Read each repo's README with `curl -sL https://raw.githubusercontent.com/<owner>/<repo>/HEAD/README.md`. Capital One comes from the résumé only.
-- Jobs: `capital-one`, `college-contact`, `tamu-cybersecurity`, `state-farm`, `capsher`, `beats-externship`, from the résumé.
+- Projects (slugs): `heimdall`, `capital-one-mdl`, `cryptopipeline`, `clinical-nlp`, `unisim-mcp`, `stellar-fingerprints` (featured, in that order); `f1-tyre-model`, `southwest-baggage`, `load-balancer`, `aggie-data-science` (not featured). Each body has `## The problem`, `## What I built`, `## Results`, written in first person, plain and specific. Results use only numbers from the Resume or READMEs (for example 89%, −14%, <200 ms, 22 coins, ~80% from 20 labels, 4×, ~30%, 30-person team). Read each repo's README with `curl -sL https://raw.githubusercontent.com/<owner>/<repo>/HEAD/README.md`. Capital One comes from the Resume only.
+- Jobs: `capital-one`, `college-contact`, `tamu-cybersecurity`, `state-farm`, `capsher`, `beats-externship`, from the Resume.
 - `resume.md`: education (B.S. CS + minor, Texas A&M, May 2027, GPA 3.94, honors), skills, certifications, and contact details the owner approved: email, phone, LinkedIn, GitHub, "Dallas, Texas".
 - `about.md`, `classes.md`, `interests.md`, `facts.md`: `placeholder: true`, a short body explaining what to write, plus one true line where known ("I read a lot of webtoons, manga and manhwa." in `interests.md`).
 - `suggested-questions.md`: frontmatter `questions:` with "How does Heimdall work?", "What did you build at Capital One?", "How does CryptoPipeline work?", "What do you do for fun?".
@@ -242,7 +242,7 @@ Expected: FAIL.
 Run: `npx vitest run tests/unit/content`
 Expected: PASS once Task 4's SVGs exist. Add empty placeholder SVGs now (`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 300"></svg>`); Task 4 fills them.
 
-- [ ] **Step 5: Commit** — `content: starter projects, jobs, résumé and placeholders`
+- [ ] **Step 5: Commit** — `content: starter projects, jobs, Resume and placeholders`
 
 ---
 
@@ -303,7 +303,7 @@ test("sidebar lists tabs in order and marks the active one", async ({ page }, in
   test.skip(info.project.name === "phone");
   await page.goto("/projects");
   const links = page.getByRole("navigation", { name: "Main" }).getByRole("link");
-  await expect(links).toHaveText(["Ask me","Projects","Experience","About me","Résumé","Contact"]);
+  await expect(links).toHaveText(["Ask me","Projects","Experience","About me","Resume","Contact"]);
   await expect(page.getByRole("link", { name: "Projects" })).toHaveAttribute("aria-current", "page");
 });
 test("phone menu opens and navigates", async ({ page }, info) => {
@@ -510,7 +510,7 @@ Match F3. New messages ease in (opacity and 8px rise, 0.45s), and the greeting i
 - Produces:
   - Experience: jobs newest first (by `order`), each an `<article id="<slug>">` with an expandable details section.
   - About: renders `about`, `interests`, `classes` and `facts` notes. Placeholder notes show a subtle "coming soon" line instead of their instructions text.
-  - Résumé: `<object data="/resume.pdf">` with a download link.
+  - Resume: `<object data="/resume.pdf">` with a download link.
   - Contact: email, LinkedIn and GitHub from `resume.md` frontmatter.
   - `robots.ts` disallows `/api/`.
 
@@ -521,7 +521,7 @@ test("experience lists Capital One first", async ({ page }) => {
   await page.goto("/experience");
   await expect(page.locator("main article[id]").first()).toHaveAttribute("id", "capital-one");
 });
-test("résumé offers a download", async ({ page }) => {
+test("Resume offers a download", async ({ page }) => {
   await page.goto("/resume");
   await expect(page.getByRole("link", { name: /download/i })).toHaveAttribute("href", "/resume.pdf");
 });
@@ -579,4 +579,4 @@ test.describe("reduced motion", () => {
 Run: `npm test && npm run build && npm run e2e`
 Expected: all PASS, build succeeds.
 
-- [ ] **Step 5: Commit** — `feat: experience, about, résumé and contact pages; a11y, no-JS and reduced-motion checks`
+- [ ] **Step 5: Commit** — `feat: experience, about, Resume and contact pages; a11y, no-JS and reduced-motion checks`

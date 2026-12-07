@@ -5,8 +5,8 @@ import matter from "gray-matter";
 import { marked } from "marked";
 import type { z } from "zod";
 import {
-  jobFrontmatter, noteFrontmatter, projectFrontmatter, suggestedFrontmatter,
-  type ContentDocument, type Job, type Note, type NoteName, type Project,
+  jobFrontmatter, noteFrontmatter, projectFrontmatter, resumeFrontmatter, suggestedFrontmatter,
+  type ContentDocument, type Job, type Note, type NoteName, type Project, type Resume,
 } from "./schema";
 
 const ROOT = process.cwd();
@@ -98,6 +98,30 @@ export function getNote(name: NoteName, dir: string = CONTENT_DIR): Note {
   return { ...data, name, bodyHtml, bodyText };
 }
 
+export function getResume(dir: string = CONTENT_DIR): Resume {
+  const file = path.join(dir, "resume.md");
+  const { data, bodyHtml, bodyText } = readFile(file, resumeFrontmatter);
+  const known = new Set(getProjects(dir).map((p) => p.slug));
+  const unknown = data.projects.filter((s) => !known.has(s));
+  if (unknown.length) throw new ContentError(file, `projects lists unknown slug(s): ${unknown.join(", ")}`);
+  return { ...data, bodyHtml, bodyText };
+}
+
+/** The Resume as plain sentences, so the chat can answer from the structured fields too. */
+function resumeText(r: Resume): string {
+  return [
+    r.summary,
+    ...r.education.map((e) => `Education: ${e.degree}, ${e.school}${e.location ? ` (${e.location})` : ""}, ${e.date}. ${e.details.join(". ")}`),
+    ...r.skills.map((s) => `${s.label}: ${s.items.join(", ")}.`),
+    r.certifications.length ? `Certifications: ${r.certifications.join(", ")}.` : "",
+    ...r.activities.map((a) => `${a.role}, ${a.org} (${a.start} to ${a.end}). ${a.bullets.join(" ")}`),
+    r.phone ? `Phone: ${r.phone}.` : "",
+    r.location ? `Location: ${r.location}.` : "",
+    ...r.links.map((l) => `${l.label}: ${l.href.replace(/^mailto:/, "")}`),
+    r.bodyText,
+  ].filter(Boolean).join("\n");
+}
+
 export function getSuggestedQuestions(dir: string = CONTENT_DIR): string[] {
   return readFile(path.join(dir, "suggested-questions.md"), suggestedFrontmatter).data.questions;
 }
@@ -118,7 +142,8 @@ export function getAllDocuments(dir: string = CONTENT_DIR): ContentDocument[] {
   }));
   // Placeholder notes hold instructions to the owner, not facts, so the chat never sees them.
   const notes = NOTE_NAMES.map((n) => getNote(n, dir)).filter((n) => !n.placeholder).map((n) => ({
-    id: `note:${n.name}`, kind: "note" as const, title: n.title, href: n.name === "resume" ? "/resume" : "/about", text: n.bodyText,
+    id: `note:${n.name}`, kind: "note" as const, title: n.title, href: n.name === "resume" ? "/resume" : "/about",
+    text: n.name === "resume" ? resumeText(getResume(dir)) : n.bodyText,
   }));
   return [...projects, ...jobs, ...notes];
 }

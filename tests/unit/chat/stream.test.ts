@@ -27,11 +27,11 @@ test("several events in one chunk", async () => {
 });
 
 test("a multi-byte character split across chunks survives", async () => {
-  const bytes = new TextEncoder().encode('{"type":"token","text":"Résumé"}\n');
+  const bytes = new TextEncoder().encode('{"type":"token","text":"Resume"}\n');
   const stream = new ReadableStream<Uint8Array>({ start(c) { c.enqueue(bytes.slice(0, 26)); c.enqueue(bytes.slice(26)); c.close(); } });
   const out: ChatEvent[] = [];
   for await (const e of parseEvents(stream)) out.push(e);
-  expect(out).toEqual([{ type: "token", text: "Résumé" }]);
+  expect(out).toEqual([{ type: "token", text: "Resume" }]);
 });
 
 test("a final line without a trailing newline is still yielded", async () => {

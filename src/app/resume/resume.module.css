@@ -1,0 +1,170 @@
+.header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 16px 24px;
+  margin-bottom: 36px;
+}
+
+.h1 {
+  margin: 0;
+  font-size: clamp(2.25rem, 4vw, 3rem);
+  font-weight: 800;
+  letter-spacing: -0.03em;
+}
+
+.contact {
+  margin: 6px 0 0;
+  color: var(--c-muted);
+  font-size: var(--t-sm);
+  overflow-wrap: anywhere;
+}
+
+.contact a {
+  color: var(--c-blue-text);
+  text-underline-offset: 3px;
+}
+
+.download {
+  display: inline-flex;
+  align-items: center;
+  padding: 10px 16px;
+  border-radius: 12px;
+  background: var(--c-night);
+  color: #fff;
+  font-weight: 600;
+  text-decoration: none;
+  transition: background 0.2s;
+}
+
+.download:hover {
+  background: var(--c-blue-text);
+}
+
+.section {
+  display: grid;
+  grid-template-columns: 150px minmax(0, 1fr);
+  gap: 8px 32px;
+  padding: 26px 0;
+  border-top: 1px solid var(--c-line);
+}
+
+.section h2 {
+  margin: 2px 0 0;
+  font-size: var(--t-sm);
+  font-weight: 700;
+  color: var(--c-muted);
+}
+
+.entries {
+  display: grid;
+  gap: 22px;
+  min-width: 0;
+}
+
+.entryHead {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 2px 16px;
+}
+
+.entryHead h3 {
+  margin: 0;
+  font-size: var(--t-lg);
+  font-weight: 700;
+  letter-spacing: -0.01em;
+  overflow-wrap: anywhere;
+}
+
+.entryHead h3 a {
+  text-decoration: none;
+}
+
+.entryHead h3 a:hover {
+  color: var(--c-blue-text);
+}
+
+.when {
+  flex: none;
+  color: var(--c-muted);
+  font-size: var(--t-sm);
+  font-variant-numeric: tabular-nums;
+}
+
+.sub {
+  margin: 2px 0 0;
+  color: var(--c-muted);
+  font-weight: 500;
+  overflow-wrap: anywhere;
+}
+
+.details,
+.summary {
+  margin: 8px 0 0;
+  overflow-wrap: anywhere;
+}
+
+.bullets ul,
+.bulletList {
+  margin: 8px 0 0;
+  padding-left: 18px;
+}
+
+.bullets li,
+.bulletList li {
+  max-width: 68ch;
+  overflow-wrap: anywhere;
+}
+
+.bullets li + li,
+.bulletList li + li {
+  margin-top: 4px;
+}
+
+/* The trailing location line in job files ("Plano, Texas.") isn't needed on the Resume. */
+.bullets p {
+  display: none;
+}
+
+.skills {
+  display: grid;
+  gap: 10px;
+  margin: 0;
+}
+
+.skills div {
+  display: grid;
+  grid-template-columns: 110px minmax(0, 1fr);
+  gap: 16px;
+}
+
+.skills dt {
+  font-weight: 700;
+}
+
+.skills dd {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
+.plainList {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: grid;
+  gap: 4px;
+}
+
+@media (max-width: 819px) {
+  .section {
+    grid-template-columns: minmax(0, 1fr);
+    padding: 22px 0;
+  }
+  .skills div {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0;
+  }
+}
