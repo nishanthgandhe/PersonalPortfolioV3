@@ -52,7 +52,7 @@ export default function ChatDock() {
             {value.length > MAX_QUESTION_LENGTH - 100 ? (
               <span className={tooLong ? styles.over : undefined}>{value.length}/{MAX_QUESTION_LENGTH}</span>
             ) : (
-              "Answers come from my Resume, project write-ups and notes"
+              "Answers come from my resume, project write-ups and notes"
             )}
           </span>
           <button type="submit" className={styles.send} disabled={!canSend} aria-label="Send">
