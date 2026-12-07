@@ -1,0 +1,113 @@
+.intro {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 260px;
+  gap: 40px;
+  align-items: start;
+}
+
+.text {
+  min-width: 0;
+}
+
+.portrait {
+  width: 100%;
+  height: auto;
+  margin-top: 6px;
+  border-radius: 16px;
+  box-shadow: 0 18px 40px -24px rgba(19, 24, 54, 0.45);
+  rotate: 1.5deg;
+  transition: rotate 0.5s var(--ease-out);
+}
+
+.portrait:hover {
+  rotate: 0deg;
+}
+
+.presenting {
+  max-width: 760px;
+  margin: 8px 0 12px;
+}
+
+.presenting img {
+  display: block;
+  width: 100%;
+  height: auto;
+  border-radius: 16px;
+}
+
+.presenting figcaption {
+  margin-top: 10px;
+  color: var(--c-muted);
+  font-size: var(--t-sm);
+}
+
+/* Interests: a short list reads better as a row of tags than as bullets. */
+.interests ul {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.interests ul li,
+.interests ul li + li {
+  margin: 0;
+  padding: 6px 14px;
+  border: 1px solid var(--c-line);
+  border-radius: 999px;
+  background: #fff;
+}
+
+/* Classes: the groups flow into columns on wide screens. */
+.classes {
+  columns: 2 220px;
+  column-gap: 40px;
+}
+
+.classes > p {
+  column-span: all;
+  margin-bottom: 14px;
+}
+
+.classes h3 {
+  break-after: avoid;
+  margin: 0 0 4px;
+  padding-top: 2px;
+  color: var(--c-muted);
+  font-size: var(--t-sm);
+  font-weight: 700;
+}
+
+.classes ul {
+  break-inside: avoid;
+  margin: 0 0 18px;
+  padding: 0;
+  list-style: none;
+}
+
+.classes li,
+.classes li + li {
+  margin: 0;
+  padding: 1px 0;
+  line-height: 1.5;
+}
+
+@media (max-width: 819px) {
+  .intro {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 20px;
+  }
+  .portrait {
+    order: -1;
+    max-width: 240px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .portrait {
+    rotate: 0deg;
+    transition: none;
+  }
+}

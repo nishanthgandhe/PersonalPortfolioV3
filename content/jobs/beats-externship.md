@@ -8,5 +8,3 @@ summary: Scraped and analyzed consumer data for the consumer insights team.
 ---
 - Wrote Python and Selenium scripts to scrape consumer data from multiple web sources.
 - Ran exploratory data analysis and sentiment analysis with Pandas, NumPy and Matplotlib.
-
-Remote.

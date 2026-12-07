@@ -82,17 +82,29 @@ test("robots disallows the API", async ({ request }) => {
   expect(await (await request.get("/robots.txt")).text()).toMatch(/Disallow: \/api\//);
 });
 
-test("Capital One's entry shows its blueprint diagram when opened", async ({ page }) => {
+test("experience entries open to bullets only: no diagrams, no locations", async ({ page }) => {
   await page.goto("/experience");
   await page.getByText("Capital One", { exact: true }).click();
-  const sheet = page.locator("#capital-one figure");
-  await expect(sheet).toBeVisible();
-  await expect(sheet).toContainText("from wallet tap to verified identity");
-  await expect(sheet).toContainText("Internship");
-  await expect(sheet).toContainText("Summer 2026");
+  await expect(page.locator("#capital-one li").first()).toBeVisible();
+  await expect(page.locator("main figure")).toHaveCount(0);
+  await expect(page.getByRole("main").getByText(/Plano|College Station|Remote\./)).toHaveCount(0);
 });
 
 test("About me shows the owner's bio", async ({ page }) => {
   await page.goto("/about");
   await expect(page.getByRole("main").getByText(/Engineering Honors Program/)).toBeVisible();
+});
+
+test("About me has two photos, classes and interests, and no random facts", async ({ page }) => {
+  await page.goto("/about");
+  const main = page.getByRole("main");
+  await expect(main.getByRole("img", { name: /Nishanth smiling/ })).toBeVisible();
+  await expect(main.getByRole("img", { name: /Nishanth presenting/ })).toBeVisible();
+  await expect(main.getByRole("heading", { level: 2 })).toHaveText(["Background", "Interests", "Classes"]);
+  await expect(main.getByText("Software Security")).toBeVisible();
+  await expect(main.getByText(/pickleball/i)).toBeVisible();
+  await expect(main.getByText(/Random facts/i)).toHaveCount(0);
+  for (const img of await main.locator("img").all()) {
+    expect(await img.evaluate((e: HTMLImageElement) => e.complete && e.naturalWidth > 0)).toBe(true);
+  }
 });

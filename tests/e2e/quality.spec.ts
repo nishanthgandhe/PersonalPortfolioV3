@@ -79,6 +79,7 @@ test.describe("without JavaScript", () => {
     await expect(page.getByText(/Spring Boot/).first()).toBeVisible();
     await page.goto("/about");
     await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
+    await expect(page.getByRole("img", { name: /Nishanth smiling/ })).toBeVisible();
   });
 });
 

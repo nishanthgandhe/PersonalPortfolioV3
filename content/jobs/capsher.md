@@ -9,5 +9,3 @@ summary: Real-time pipelines with SignalR and 3D data charts across an Angular a
 - Implemented dark-mode transitions across a multi-layered Angular front end and C#/.NET backend.
 - Engineered asynchronous communication pipelines with SignalR for real-time service integration.
 - Built interactive 3D charts with Chart.js, with a custom parser for DCL input.
-
-College Station, Texas.

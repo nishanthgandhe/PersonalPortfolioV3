@@ -14,21 +14,32 @@ test("featured projects are the six from the spec, in order", () => {
     ["heimdall", "cryptopipeline", "clinical-nlp", "xmlgenius", "unisim-mcp", "stellar-fingerprints"]);
 });
 
-test("every main project has a diagram, and Capital One has one on its job", () => {
+test("every main project has a diagram; jobs have none", () => {
   const main = getProjects().filter((p) => !p.more);
   expect(main.filter((p) => !p.diagram).map((p) => p.slug)).toEqual([]);
   expect(new Set(main.map((p) => p.diagram!.figure)).size).toBe(main.length);
-  expect(getJobs().filter((j) => j.diagram).map((j) => j.slug)).toEqual(["capital-one"]);
+  expect(getJobs().filter((j) => j.diagram)).toEqual([]);
 });
 
 test("Capital One is an internship, not a project", () => {
   expect(getProjects().some((p) => /capital one/i.test(p.title) || p.slug.startsWith("capital-one"))).toBe(false);
 });
 
-test("about is written; classes, interests and facts are still placeholders", () => {
-  expect(getNote("about").placeholder).toBe(false);
+test("about, classes and interests are written; facts stays a placeholder", () => {
   expect(getNote("about").bodyText).toMatch(/Engineering Honors Program/);
-  for (const n of ["classes", "interests", "facts"] as const) expect(getNote(n).placeholder).toBe(true);
+  for (const n of ["about", "classes", "interests"] as const) expect(getNote(n).placeholder).toBe(false);
+  expect(getNote("facts").placeholder).toBe(true);
+  const classes = getNote("classes").bodyText;
+  for (const c of ["Machine Learning", "Cloud Computing", "Cybersecurity Risk", "Operating Systems", "Discrete Math",
+    "Computational Algorithms", "Data Structures and Algorithms", "Computer Organization and Architecture", "Computer Systems",
+    "Software Programming", "Statistical Computing", "Principles of Data Science", "Linear Algebra", "Software Security"]) {
+    expect(classes).toContain(c);
+  }
+  expect(getNote("interests").bodyText).toMatch(/manhwa[\s\S]*cooking[\s\S]*pickleball[\s\S]*projects[\s\S]*music/i);
+});
+
+test("experience entries carry no locations", () => {
+  for (const j of getJobs()) expect(j.bodyText).not.toMatch(/Texas|Remote\.|Plano|College Station/);
 });
 
 test("American spelling: tire, not tyre", () => {

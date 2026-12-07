@@ -1,5 +1,26 @@
 ---
 title: Classes
-placeholder: true
 ---
-List classes you've taken or are taking, one per line, with a few words on each if you like (for example "CSCE 477, Cybersecurity: built Heimdall with my team"). Remove `placeholder: true` when it's done.
+The main classes I've taken at Texas A&M, grouped by area.
+
+### AI and data
+- Machine Learning
+- Principles of Data Science
+- Statistical Computing
+
+### Systems and cloud
+- Operating Systems
+- Computer Systems
+- Computer Organization and Architecture
+- Cloud Computing
+
+### Security
+- Software Security
+- Cybersecurity Risk
+
+### Foundations
+- Data Structures and Algorithms
+- Computational Algorithms
+- Software Programming
+- Discrete Math
+- Linear Algebra
