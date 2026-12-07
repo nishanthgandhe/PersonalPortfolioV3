@@ -1,0 +1,39 @@
+import path from "node:path";
+import { expect, test } from "vitest";
+import { ContentError, getAllDocuments, getProjects, getSuggestedQuestions } from "@/lib/content/load";
+
+const fx = (name: string) => path.join(__dirname, "fixtures", name);
+const OK = fx("ok");
+
+test("projects load sorted by order with html and text bodies", () => {
+  const ps = getProjects(OK);
+  expect(ps.map((p) => p.slug)).toEqual(["alpha", "beta"]);
+  expect(ps[0].bodyHtml).toContain("<h2");
+  expect(ps[0].bodyText).not.toContain("<");
+  expect(ps[1].links).toEqual([]);
+  expect(ps[1].placeholder).toBe(false);
+});
+
+test("missing required field names the file", () => {
+  expect(() => getProjects(fx("missing-title"))).toThrow(/missing-title.*projects.*\.md/);
+});
+
+test("duplicate slug fails", () => {
+  expect(() => getProjects(fx("dup-slug"))).toThrow(ContentError);
+});
+
+test("diagram declared without svg fails", () => {
+  expect(() => getProjects(fx("no-svg"))).toThrow(/diagrams/);
+});
+
+test("getAllDocuments covers projects, jobs and notes with hrefs", () => {
+  const docs = getAllDocuments(OK);
+  expect(docs.find((d) => d.id === "project:alpha")?.href).toBe("/projects/alpha");
+  expect(docs.find((d) => d.id === "job:acme")?.href).toBe("/experience#acme");
+  expect(docs.find((d) => d.id === "note:resume")?.href).toBe("/resume");
+  expect(docs.find((d) => d.id === "note:classes")?.href).toBe("/about");
+});
+
+test("suggested questions are a non-empty string list", () => {
+  expect(getSuggestedQuestions(OK)).toEqual(["What is Alpha?"]);
+});
