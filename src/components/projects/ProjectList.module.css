@@ -64,12 +64,17 @@
 
 .detail {
   display: grid;
-  grid-template-rows: 0fr;
+  grid-template-rows: 1fr;
   transition: grid-template-rows 0.6s var(--ease-out);
 }
 
-.item[data-open="true"] .detail {
-  grid-template-rows: 1fr;
+/* Collapsing needs JavaScript to reopen, so it only applies when scripts run. */
+:global(.js) .item[data-open="false"] .detail {
+  grid-template-rows: 0fr;
+}
+
+:global(.js) .item[data-open="false"] .figure {
+  display: none;
 }
 
 .detailInner {
@@ -84,8 +89,12 @@
   min-width: 0;
 }
 
-.item[data-open="true"] .detailInner {
+.detailInner {
   padding-bottom: 32px;
+}
+
+:global(.js) .item[data-open="false"] .detailInner {
+  padding-bottom: 0;
 }
 
 .results {
@@ -146,7 +155,7 @@
 }
 
 .actions a {
-  color: var(--c-blue);
+  color: var(--c-blue-text);
   text-underline-offset: 3px;
 }
 

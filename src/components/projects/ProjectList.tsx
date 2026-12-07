@@ -1,19 +1,21 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useState } from "react";
+import { useState, useSyncExternalStore } from "react";
 import { useChat } from "@/components/chat/ChatProvider";
 import BlueprintSheet from "@/components/diagram/BlueprintSheet";
 import type { ProjectView } from "./views";
 import styles from "./ProjectList.module.css";
+
+const noopSubscribe = () => () => {};
 
 type Props = { projects: ProjectView[]; openSlug?: string };
 
 export default function ProjectList({ projects, openSlug }: Props) {
   const { ask } = useChat();
   const [open, setOpen] = useState<string | undefined>(openSlug);
-  const [hydrated, setHydrated] = useState(false);
-  useEffect(() => setHydrated(true), []);
+  // false while server rendering and hydrating, true afterwards: closed details become inert only once JS runs.
+  const hydrated = useSyncExternalStore(noopSubscribe, () => true, () => false);
 
   function toggle(slug: string) {
     const next = open === slug ? undefined : slug;
@@ -75,17 +77,10 @@ export default function ProjectList({ projects, openSlug }: Props) {
                     )}
                   </div>
                 </div>
-                {p.diagram && isOpen && (
+                {p.diagram && (
                   <div className={styles.figure}>
                     <BlueprintSheet svg={p.diagram.svg} title={p.title} figure={p.diagram.figure} date={p.date} caption={p.diagram.caption} />
                   </div>
-                )}
-                {p.diagram && !isOpen && (
-                  <noscript>
-                    <div className={styles.figure}>
-                      <BlueprintSheet animate={false} svg={p.diagram.svg} title={p.title} figure={p.diagram.figure} date={p.date} caption={p.diagram.caption} />
-                    </div>
-                  </noscript>
                 )}
               </div>
             </div>

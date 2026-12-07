@@ -57,9 +57,17 @@
   stroke-linecap: round;
   stroke-linejoin: round;
   filter: url(#pencil);
+}
+
+/* With JavaScript, strokes wait hidden until the sheet scrolls into view, then draw in. */
+:global(.js) .sheet[data-drawn="false"] .drawing :global(.ln) {
   stroke-dasharray: 1 1.2;
   stroke-dashoffset: 1.1;
   visibility: hidden;
+}
+
+:global(.js) .sheet[data-drawn="false"] .drawing :global(text) {
+  opacity: 0;
 }
 
 .drawing :global(.ln.note) {
@@ -74,7 +82,6 @@
   font-family: var(--font-hand), cursive;
   font-size: 15px;
   fill: var(--c-sketch-line);
-  opacity: 0;
   transition: opacity 0.5s ease;
 }
 
@@ -88,7 +95,8 @@
 }
 
 .sheet[data-drawn="true"] .drawing :global(.ln) {
-  visibility: visible;
+  stroke-dasharray: 1 1.2;
+  stroke-dashoffset: 1.1;
   animation: draw 0.9s var(--ease-draw) forwards;
   animation-delay: calc(var(--i, 0) * 120ms + 250ms);
 }
@@ -113,11 +121,7 @@
 
 @media (prefers-reduced-motion: reduce) {
   .sheet .drawing :global(.ln) {
-    visibility: visible;
-    stroke-dashoffset: 0;
-    animation: none;
-  }
-  .sheet .drawing :global(text) {
-    opacity: 1;
+    stroke-dasharray: none !important;
+    animation: none !important;
   }
 }

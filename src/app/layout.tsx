@@ -11,15 +11,26 @@ import styles from "./layout.module.css";
 const ui = Schibsted_Grotesk({ variable: "--font-ui", subsets: ["latin"] });
 const hand = Architects_Daughter({ variable: "--font-hand", subsets: ["latin"], weight: "400" });
 
-export const metadata: Metadata = {
-  title: "Nishanth Gandhe",
-};
+export function generateMetadata(): Metadata {
+  const resume = getNote("resume");
+  const title = resume.fullName ?? resume.title;
+  return {
+    title: { default: title, template: `%s · ${title}` },
+    description: resume.summary,
+    openGraph: { title, description: resume.summary, type: "website" },
+  };
+}
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   const resume = getNote("resume");
   const name = resume.fullName ?? resume.title;
   return (
-    <html lang="en" className={`${ui.variable} ${hand.variable}`}>
+    // The inline script marks the page as scripted before first paint; collapsed project details and
+    // not-yet-drawn diagrams only apply under `.js`, so without JavaScript everything is open and drawn.
+    <html lang="en" className={`${ui.variable} ${hand.variable}`} suppressHydrationWarning>
+      <head>
+        <script dangerouslySetInnerHTML={{ __html: "document.documentElement.classList.add('js')" }} />
+      </head>
       <body>
         {/* Shared pencil wobble for blueprint diagram strokes */}
         <svg width="0" height="0" style={{ position: "absolute" }} aria-hidden="true" focusable="false">
@@ -28,10 +39,6 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
             <feDisplacementMap in="SourceGraphic" scale={2.2} />
           </filter>
         </svg>
-        <noscript>
-          {/* Without JavaScript nothing triggers the draw-in, so show diagrams fully drawn. */}
-          <style>{"[data-drawn] .ln{visibility:visible!important;stroke-dashoffset:0!important}[data-drawn] svg text{opacity:1!important}"}</style>
-        </noscript>
         <ChatProvider>
           <div className={styles.app}>
             <Sidebar name={name} tagline={resume.tagline} links={resume.links} />

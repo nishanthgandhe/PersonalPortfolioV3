@@ -1,0 +1,61 @@
+import AxeBuilder from "@axe-core/playwright";
+import { test, expect } from "@playwright/test";
+import { ndjson } from "./helpers";
+
+const noHorizontalScroll = (page: import("@playwright/test").Page) =>
+  page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth);
+
+for (const path of ["/", "/projects", "/projects/heimdall", "/experience", "/about", "/resume", "/contact"]) {
+  test(`no a11y violations and no horizontal scroll: ${path}`, async ({ page }) => {
+    await page.goto(path);
+    await page.waitForTimeout(1200); // let entrance animations settle before measuring contrast
+    const { violations } = await new AxeBuilder({ page }).analyze();
+    expect(violations.map((v) => `${v.id}: ${v.nodes.map((n) => n.target.join(" ")).join(", ")}`)).toEqual([]);
+    expect(await noHorizontalScroll(page)).toBe(true);
+  });
+}
+
+test("long words and long answers wrap on phone", async ({ page }, info) => {
+  test.skip(info.project.name !== "phone");
+  await page.route("/api/chat", (r) => r.fulfill({ status: 200, contentType: "application/x-ndjson",
+    body: ndjson({ type: "token", text: `${"Supercalifragilistic".repeat(8)} and a very long answer ${"word ".repeat(300)}` }, { type: "done" }) }));
+  await page.goto("/");
+  await page.getByRole("button", { name: "What do you do for fun?" }).click();
+  await expect(page.getByText(/very long answer/)).toBeVisible();
+  expect(await noHorizontalScroll(page)).toBe(true);
+});
+
+test("a long project title and question wrap on phone", async ({ page }, info) => {
+  test.skip(info.project.name !== "phone");
+  await page.goto("/");
+  const long = "Whatabout" + "averyveryverylongword".repeat(6) + "?";
+  await page.getByRole("textbox", { name: /Ask about/ }).fill(long);
+  await page.keyboard.press("Enter");
+  await expect(page.getByText(long)).toBeVisible();
+  expect(await noHorizontalScroll(page)).toBe(true);
+});
+
+test.describe("without JavaScript", () => {
+  test.use({ javaScriptEnabled: false });
+  test("project, experience and about text is readable", async ({ page }) => {
+    await page.goto("/projects");
+    await expect(page.getByText(/hash-chained audit log/i).first()).toBeVisible();
+    // Clipped text still counts as "visible", so check the details really take up space.
+    expect(await page.locator("#project-heimdall").evaluate((e) => e.getBoundingClientRect().height)).toBeGreaterThan(200);
+    await expect(page.getByText("one day in the pipeline").first()).toBeVisible();
+    const stroke = page.locator("#project-cryptopipeline .ln").first();
+    expect(await stroke.evaluate((e) => getComputedStyle(e).visibility)).toBe("visible");
+    await page.goto("/experience");
+    await expect(page.getByText(/Spring Boot/).first()).toBeVisible();
+    await page.goto("/about");
+    await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
+  });
+});
+
+test.describe("reduced motion", () => {
+  test.use({ reducedMotion: "reduce" });
+  test("diagram is fully drawn immediately", async ({ page }) => {
+    await page.goto("/projects/heimdall");
+    await expect(page.locator("[data-drawn='true']").first()).toBeVisible();
+  });
+});

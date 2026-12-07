@@ -35,7 +35,7 @@ export default function ChatDock() {
   }
 
   return (
-    <div className={styles.dock}>
+    <section className={styles.dock} aria-label="Chat">
       <form className={styles.box} onSubmit={send}>
         <textarea
           ref={ref}
@@ -62,6 +62,6 @@ export default function ChatDock() {
           </button>
         </div>
       </form>
-    </div>
+    </section>
   );
 }

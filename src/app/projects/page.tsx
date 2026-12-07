@@ -2,7 +2,7 @@ import ProjectList from "@/components/projects/ProjectList";
 import { getProjectViews } from "@/components/projects/views";
 import styles from "./projects.module.css";
 
-export const metadata = { title: "Projects · Nishanth Gandhe" };
+export const metadata = { title: "Projects" };
 
 export default function ProjectsPage() {
   return (

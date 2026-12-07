@@ -9,6 +9,7 @@
   --c-muted: #5a6283;
   --c-line: #dfe3ef;
   --c-blue: #3d6bff;
+  --c-blue-text: #2f5cf0; /* system blue darkened for small text: 4.97:1 on the page */
   --c-glow: #e6ecff;
   --c-amber: #e8a33d;
   --c-sketch-note: #f2b45a;

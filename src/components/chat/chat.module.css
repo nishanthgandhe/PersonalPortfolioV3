@@ -144,7 +144,7 @@
 
 .body a,
 .sources a {
-  color: var(--c-blue);
+  color: var(--c-blue-text);
   text-underline-offset: 3px;
 }
 
