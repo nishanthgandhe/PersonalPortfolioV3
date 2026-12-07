@@ -1,0 +1,71 @@
+{
+  "detector": {
+    "ignoreRules": [],
+    "ignoreFiles": [],
+    "ignoreValues": [
+      {
+        "rule": "codex-grid-background",
+        "value": "*",
+        "files": [
+          ".superpowers/brainstorm/62276-1796584357/content/directions.html"
+        ],
+        "createdAt": "2026-12-06T19:14:20.500Z",
+        "reason": "Claude's call: the grid depicts engineering graph paper, a literal measurement surface, in a throwaway brainstorm mockup (option A)"
+      },
+      {
+        "rule": "codex-grid-background",
+        "value": "*",
+        "files": [
+          ".superpowers/brainstorm/62276-1796584357/content/proto-a-notebook.html"
+        ],
+        "createdAt": "2026-12-07T02:19:17.810Z",
+        "reason": "Claude's call: depicts engineering graph paper (a literal measurement surface, the user's chosen notebook look) in a throwaway brainstorm mockup"
+      },
+      {
+        "rule": "codex-grid-background",
+        "value": "*",
+        "files": [
+          ".superpowers/brainstorm/62276-1796584357/content/proto-f2-chat.html"
+        ],
+        "createdAt": "2026-12-07T02:19:17.853Z",
+        "reason": "Claude's call: depicts engineering graph paper (a literal measurement surface, the user's chosen notebook look) in a throwaway brainstorm mockup"
+      },
+      {
+        "rule": "codex-grid-background",
+        "value": "*",
+        "files": [
+          ".superpowers/brainstorm/62276-1796584357/content/directions-v2.html"
+        ],
+        "createdAt": "2026-12-07T02:19:17.893Z",
+        "reason": "Claude's call: depicts engineering graph paper (a literal measurement surface, the user's chosen notebook look) in a throwaway brainstorm mockup"
+      },
+      {
+        "rule": "bounce-easing",
+        "value": "*",
+        "files": [
+          ".superpowers/brainstorm/62276-1796584357/content/proto-g-webtoon.html"
+        ],
+        "createdAt": "2026-12-07T02:19:17.933Z",
+        "reason": "Claude's call: comic SFX slam/pop overshoot is literal, genre-appropriate motion in a throwaway webtoon mockup"
+      },
+      {
+        "rule": "layout-transition",
+        "value": "*",
+        "files": [
+          ".superpowers/brainstorm/62276-1796584357/content/proto-b-map.html"
+        ],
+        "createdAt": "2026-12-07T02:19:17.973Z",
+        "reason": "Claude's call: throwaway brainstorm prototype the user rejected; will not ship"
+      },
+      {
+        "rule": "layout-transition",
+        "value": "*",
+        "files": [
+          ".superpowers/brainstorm/62276-1796584357/content/proto-e-tryit.html"
+        ],
+        "createdAt": "2026-12-07T02:19:18.011Z",
+        "reason": "Claude's call: throwaway brainstorm prototype the user rejected; will not ship"
+      }
+    ]
+  }
+}
