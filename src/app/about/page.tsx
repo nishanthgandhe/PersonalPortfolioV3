@@ -36,16 +36,6 @@ export default function AboutPage() {
         />
       </section>
 
-      <figure className={about.presenting}>
-        <Image
-          src="/images/presenting.jpg"
-          width={1200}
-          height={900}
-          sizes="(max-width: 819px) 100vw, 760px"
-          alt="Nishanth presenting in a suit next to a slide titled Safety Measures"
-        />
-        <figcaption>Presenting the UniSim MCP server with my team.</figcaption>
-      </figure>
 
       {(["interests", "classes"] as const).map((name) => (
         <section key={name} className={styles.section} aria-labelledby={`about-${name}`}>

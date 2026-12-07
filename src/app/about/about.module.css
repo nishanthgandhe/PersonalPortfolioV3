@@ -23,24 +23,6 @@
   rotate: 0deg;
 }
 
-.presenting {
-  max-width: 760px;
-  margin: 8px 0 12px;
-}
-
-.presenting img {
-  display: block;
-  width: 100%;
-  height: auto;
-  border-radius: 16px;
-}
-
-.presenting figcaption {
-  margin-top: 10px;
-  color: var(--c-muted);
-  font-size: var(--t-sm);
-}
-
 /* Interests: a short list reads better as a row of tags than as bullets. */
 .interests ul {
   display: flex;

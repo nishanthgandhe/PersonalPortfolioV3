@@ -95,11 +95,11 @@ test("About me shows the owner's bio", async ({ page }) => {
   await expect(page.getByRole("main").getByText(/Engineering Honors Program/)).toBeVisible();
 });
 
-test("About me has two photos, classes and interests, and no random facts", async ({ page }) => {
+test("About me has the portrait, classes and interests, and no random facts", async ({ page }) => {
   await page.goto("/about");
   const main = page.getByRole("main");
   await expect(main.getByRole("img", { name: /Nishanth smiling/ })).toBeVisible();
-  await expect(main.getByRole("img", { name: /Nishanth presenting/ })).toBeVisible();
+  await expect(main.locator("img")).toHaveCount(1);
   await expect(main.getByRole("heading", { level: 2 })).toHaveText(["Background", "Interests", "Classes"]);
   await expect(main.getByText("Software Security")).toBeVisible();
   await expect(main.getByText(/pickleball/i)).toBeVisible();
