@@ -62,10 +62,6 @@
 }
 
 .job {
-  display: grid;
-  grid-template-columns: 180px minmax(0, 1fr);
-  gap: 8px 32px;
-  padding: 26px 4px;
   border-bottom: 1px solid var(--c-line);
   scroll-margin-top: 80px;
 }
@@ -74,23 +70,95 @@
   background: linear-gradient(90deg, var(--c-glow), transparent 70%);
 }
 
+.jobSummary {
+  display: grid;
+  grid-template-columns: 180px minmax(0, 1fr) 20px;
+  gap: 4px 32px;
+  padding: 24px 4px;
+  cursor: pointer;
+  list-style: none;
+}
+
+.jobSummary::-webkit-details-marker {
+  display: none;
+}
+
 .when {
   color: var(--c-muted);
   font-size: var(--t-sm);
-  padding-top: 4px;
+  padding-top: 6px;
 }
 
-.job h2 {
+.jobHead {
+  display: grid;
+  gap: 2px;
+  min-width: 0;
+}
+
+.jobHead h2 {
   margin: 0;
   font-size: var(--t-xl);
   font-weight: 700;
   letter-spacing: -0.02em;
+  overflow-wrap: anywhere;
+  transition: transform 0.35s var(--ease-out), color 0.2s;
+}
+
+.jobSummary:hover h2,
+.job details[open] h2 {
+  color: var(--c-blue);
+}
+
+.jobSummary:hover h2 {
+  transform: translateX(6px);
 }
 
 .role {
-  margin: 2px 0 10px;
   color: var(--c-muted);
   font-weight: 500;
+}
+
+.oneLine {
+  margin-top: 4px;
+  max-width: 60ch;
+  overflow-wrap: anywhere;
+}
+
+.chevron {
+  align-self: center;
+  width: 9px;
+  height: 9px;
+  border-right: 2px solid var(--c-muted);
+  border-bottom: 2px solid var(--c-muted);
+  rotate: 45deg;
+  translate: 0 -3px;
+  transition: rotate 0.35s var(--ease-out), translate 0.35s var(--ease-out);
+}
+
+.job details[open] .chevron {
+  rotate: 225deg;
+  translate: 0 2px;
+}
+
+.jobBody {
+  padding: 0 4px 26px calc(180px + 32px + 4px);
+}
+
+/* Smooth open/close where the browser supports animating <details> content. */
+.job details::details-content {
+  block-size: 0;
+  overflow: hidden;
+  transition: block-size 0.45s var(--ease-out), content-visibility 0.45s allow-discrete;
+}
+
+.job details[open]::details-content {
+  block-size: auto;
+}
+
+@supports (interpolate-size: allow-keywords) {
+  .jobs {
+    interpolate-size: allow-keywords;
+  }
 }
 
 .download {
@@ -145,12 +213,24 @@
 
 @media (max-width: 819px) {
   .job {
-    grid-template-columns: minmax(0, 1fr);
     scroll-margin-top: 70px;
   }
+  .jobSummary {
+    grid-template-columns: minmax(0, 1fr) 20px;
+  }
   .when {
+    grid-column: 1;
     padding-top: 0;
-    order: -1;
+  }
+  .jobHead {
+    grid-column: 1;
+  }
+  .chevron {
+    grid-column: 2;
+    grid-row: 1 / span 2;
+  }
+  .jobBody {
+    padding-left: 4px;
   }
   .contacts a {
     flex-direction: column;

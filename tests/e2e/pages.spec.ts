@@ -1,15 +1,40 @@
 import { test, expect } from "@playwright/test";
 
-test("experience lists Capital One first with its details", async ({ page }) => {
+test("experience lists Capital One first, closed until clicked", async ({ page }) => {
   await page.goto("/experience");
   await expect(page.locator("main article[id]").first()).toHaveAttribute("id", "capital-one");
   await expect(page.locator("main article[id]")).toHaveCount(6);
+  await expect(page.getByText(/Spring Boot/)).toBeHidden();
+  await page.getByText("Capital One", { exact: true }).click();
   await expect(page.getByText(/Spring Boot/).first()).toBeVisible();
+  await page.getByText("Capital One", { exact: true }).click();
+  await expect(page.getByText(/Spring Boot/)).toBeHidden();
 });
 
-test("experience anchors from chat sources land on the job", async ({ page }) => {
+test("each job shows its role, dates and one-line summary while closed", async ({ page }) => {
+  await page.goto("/experience");
+  const job = page.locator("#state-farm");
+  await expect(job.getByText("Software Engineering Intern")).toBeVisible();
+  await expect(job.getByText(/May 2025/)).toBeVisible();
+  await expect(job.getByText(/400% faster feature flag system/)).toBeVisible();
+});
+
+test("experience anchors from chat sources open and land on the job", async ({ page }) => {
   await page.goto("/experience#state-farm");
   await expect(page.locator("#state-farm")).toBeInViewport();
+  await expect(page.locator("#state-farm details")).toHaveAttribute("open", "");
+  await expect(page.getByText(/Electron, React, Python and C/)).toBeVisible();
+});
+
+test("a chat source link opens the job on Experience", async ({ page }) => {
+  await page.route("/api/chat", (r) => r.fulfill({ status: 200, contentType: "application/x-ndjson",
+    body: JSON.stringify({ type: "retrieval", sources: [{ id: "job:capital-one", title: "Software Engineering Intern, Capital One", href: "/experience#capital-one", passage: "mDL" }] }) + "\n"
+      + JSON.stringify({ type: "token", text: "I built mDL sign-in." }) + "\n" + JSON.stringify({ type: "done" }) + "\n" }));
+  await page.goto("/");
+  await page.getByRole("button", { name: "What did you build at Capital One?" }).click();
+  await page.getByRole("link", { name: "Software Engineering Intern, Capital One" }).click();
+  await expect(page).toHaveURL(/\/experience#capital-one$/);
+  await expect(page.locator("#capital-one details")).toHaveAttribute("open", "");
 });
 
 test("résumé offers a download and readable text", async ({ page }) => {

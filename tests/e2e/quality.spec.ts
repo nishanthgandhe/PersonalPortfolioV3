@@ -75,6 +75,7 @@ test.describe("without JavaScript", () => {
     const stroke = page.locator("#project-cryptopipeline .ln").first();
     expect(await stroke.evaluate((e) => getComputedStyle(e).visibility)).toBe("visible");
     await page.goto("/experience");
+    await page.getByText("Capital One", { exact: true }).click(); // native <details>: no JS needed
     await expect(page.getByText(/Spring Boot/).first()).toBeVisible();
     await page.goto("/about");
     await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
