@@ -67,3 +67,21 @@
 .panel a:focus-visible {
   outline-color: #9db4ff;
 }
+
+/* Without JavaScript the menu button can't open anything, so show the links inline instead. */
+@media (max-width: 819px) {
+  :global(html:not(.js)) .bar {
+    flex-wrap: wrap;
+  }
+  :global(html:not(.js)) .menu {
+    display: none;
+  }
+  :global(html:not(.js)) .panel[data-open="false"] {
+    position: static;
+    display: flex;
+    flex-wrap: wrap;
+    flex-basis: 100%;
+    padding: 8px 0 0;
+    box-shadow: none;
+  }
+}

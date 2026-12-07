@@ -12,7 +12,7 @@ diagram: { figure: "Fig. 2", caption: "from wallet tap to verified identity" }
 ---
 ## The problem
 
-Capital One wanted customers to prove who they are with the mobile driver's license (mDL) already in their Apple or Google Wallet, instead of photographing a plastic card.
+Signing in with a mobile driver's license (mDL) from Apple or Google Wallet meant connecting those wallet APIs to Capital One's existing platform, handling the credential securely, and confirming the person presenting it is really its owner.
 
 ## What I built
 

@@ -9,4 +9,4 @@ stack: [C++]
 links:
   - { label: GitHub, href: "https://github.com/ngandhe-school/CSCE312_project3_loadBalancer" }
 ---
-A load balancer written in C++ for a Texas A&M computer organization course.
+A load balancer written in C++ for CSCE 312 at Texas A&M.

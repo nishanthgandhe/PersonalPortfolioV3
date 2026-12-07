@@ -43,6 +43,8 @@ export function ChatProvider({ children }: { children: ReactNode }) {
   const streamingRef = useRef(false);
   const pathnameRef = useRef(pathname);
   const nextId = useRef(0);
+  const pending = useRef<string | null>(null);
+  const askRef = useRef<(q: string) => void>(() => {});
   useEffect(() => { messagesRef.current = messages; }, [messages]);
   useEffect(() => { pathnameRef.current = pathname; }, [pathname]);
 
@@ -52,8 +54,13 @@ export function ChatProvider({ children }: { children: ReactNode }) {
 
   const ask = useCallback((question: string) => {
     const q = question.trim();
-    if (!q || q.length > MAX_QUESTION_LENGTH || streamingRef.current) return;
+    if (!q || q.length > MAX_QUESTION_LENGTH) return;
     if (pathnameRef.current !== "/") router.push("/");
+    if (streamingRef.current) {
+      // One answer at a time: hold the latest question and send it when this answer finishes.
+      pending.current = q;
+      return;
+    }
 
     const user: UserMessage = { id: `m${nextId.current++}`, role: "user", text: q };
     const reply: AssistantMessage = { id: `m${nextId.current++}`, role: "assistant", text: "", sources: [], state: "streaming" };
@@ -72,15 +79,23 @@ export function ChatProvider({ children }: { children: ReactNode }) {
         });
         if (!res.ok || !res.body) throw new Error(`chat request failed: ${res.status}`);
         for await (const ev of parseEvents(res.body)) update(reply.id, (m) => applyEvent(m, ev));
-        update(reply.id, (m) => (m.state === "streaming" ? { ...m, state: "done" } : m));
+        // A stream that ended without saying anything (e.g. the server was cut off) must not look broken.
+        update(reply.id, (m) =>
+          m.state !== "streaming" ? m
+            : !m.text && m.sources.length === 0 ? applyEvent(m, { type: "offline", text: OFFLINE_TEXT })
+            : { ...m, state: "done" });
       } catch {
         update(reply.id, (m) => applyEvent(m, { type: "offline", text: OFFLINE_TEXT }));
       } finally {
         streamingRef.current = false;
         setStreaming(false);
+        const next = pending.current;
+        pending.current = null;
+        if (next) askRef.current(next);
       }
     })();
   }, [router, update]);
+  useEffect(() => { askRef.current = ask; }, [ask]);
 
   const reset = useCallback(() => {
     if (!streamingRef.current) setMessages([]);

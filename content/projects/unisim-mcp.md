@@ -10,7 +10,7 @@ links:
 ---
 ## The problem
 
-UniSim Design is chemical process simulation software. Driving it means clicking through cases by hand, and there was no way for an AI assistant to work with it.
+UniSim Design is Honeywell's process simulation software. I wanted an AI assistant to be able to open cases, inspect streams and solve them through Honeywell's Python SDK.
 
 ## What I built
 

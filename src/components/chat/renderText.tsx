@@ -4,7 +4,7 @@ import { Fragment, type ReactNode } from "react";
 const TOKEN = /\*\*(.+?)\*\*|\[([^\]]+)\]\(([^)\s]+)\)/g;
 
 function safeHref(href: string) {
-  return /^(\/(?!\/)|https:\/\/|mailto:)/.test(href) ? href : undefined;
+  return /^(\/(?![\/\\])|https:\/\/|mailto:)/.test(href) ? href : undefined;
 }
 
 function inline(text: string, key: string): ReactNode[] {

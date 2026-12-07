@@ -37,7 +37,13 @@ function renderBody(markdown: string) {
 
 function readFile<S extends z.ZodTypeAny>(file: string, schema: S) {
   if (!fs.existsSync(file)) throw new ContentError(file, "file not found");
-  const { data, content } = matter(fs.readFileSync(file, "utf8"));
+  let parsedFile: matter.GrayMatterFile<string>;
+  try {
+    parsedFile = matter(fs.readFileSync(file, "utf8"));
+  } catch (e) {
+    throw new ContentError(file, `frontmatter YAML: ${(e as Error).message}`);
+  }
+  const { data, content } = parsedFile;
   const parsed = schema.safeParse(data);
   if (!parsed.success) {
     const issues = parsed.error.issues.map((i) => `${i.path.join(".") || "(root)"} ${i.message}`).join("; ");
@@ -110,7 +116,8 @@ export function getAllDocuments(dir: string = CONTENT_DIR): ContentDocument[] {
     id: `job:${j.slug}`, kind: "job" as const, title: `${j.role}, ${j.company}`, href: `/experience#${j.slug}`,
     text: [`${j.role} at ${j.company} (${j.start} to ${j.end}).`, j.summary, j.bodyText].join("\n"),
   }));
-  const notes = NOTE_NAMES.map((n) => getNote(n, dir)).map((n) => ({
+  // Placeholder notes hold instructions to the owner, not facts, so the chat never sees them.
+  const notes = NOTE_NAMES.map((n) => getNote(n, dir)).filter((n) => !n.placeholder).map((n) => ({
     id: `note:${n.name}`, kind: "note" as const, title: n.title, href: n.name === "resume" ? "/resume" : "/about", text: n.bodyText,
   }));
   return [...projects, ...jobs, ...notes];

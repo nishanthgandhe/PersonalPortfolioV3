@@ -37,3 +37,13 @@ test("getAllDocuments covers projects, jobs and notes with hrefs", () => {
 test("suggested questions are a non-empty string list", () => {
   expect(getSuggestedQuestions(OK)).toEqual(["What is Alpha?"]);
 });
+
+test("a YAML syntax error names the file", () => {
+  expect(() => getProjects(fx("bad-yaml"))).toThrow(/bad-yaml.*broken\.md/);
+});
+
+test("placeholder notes are left out of the chat's documents", () => {
+  const docs = getAllDocuments(fx("placeholder-notes"));
+  expect(docs.find((d) => d.id === "note:about")).toBeUndefined();
+  expect(docs.find((d) => d.id === "note:classes")).toBeDefined();
+});

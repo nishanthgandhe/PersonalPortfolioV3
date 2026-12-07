@@ -2,8 +2,9 @@ import AxeBuilder from "@axe-core/playwright";
 import { test, expect } from "@playwright/test";
 import { ndjson } from "./helpers";
 
+// Mobile emulation widens innerWidth to fit overflowing content, so compare against clientWidth.
 const noHorizontalScroll = (page: import("@playwright/test").Page) =>
-  page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth);
+  page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth);
 
 for (const path of ["/", "/projects", "/projects/heimdall", "/experience", "/about", "/resume", "/contact"]) {
   test(`no a11y violations and no horizontal scroll: ${path}`, async ({ page }) => {
@@ -33,6 +34,34 @@ test("a long project title and question wrap on phone", async ({ page }, info) =
   await page.keyboard.press("Enter");
   await expect(page.getByText(long)).toBeVisible();
   expect(await noHorizontalScroll(page)).toBe(true);
+});
+
+test("long project titles, summaries and source titles wrap on phone", async ({ page }, info) => {
+  test.skip(info.project.name !== "phone");
+  const long = "Averyveryverylongprojectnamewithnobreaks".repeat(3);
+  await page.goto("/projects");
+  await page.evaluate((t) => {
+    document.querySelector("main button span")!.textContent = t;
+    document.querySelectorAll("main button span")[1]!.textContent = t + " " + t;
+  }, long);
+  expect(await noHorizontalScroll(page)).toBe(true);
+  await page.route("/api/chat", (r) => r.fulfill({ status: 200, contentType: "application/x-ndjson",
+    body: ndjson({ type: "retrieval", sources: [{ id: "a", title: long, href: "/projects/heimdall", passage: long }] },
+      { type: "token", text: "ok" }, { type: "done" }) }));
+  await page.goto("/");
+  await page.getByRole("button", { name: "How does Heimdall work?" }).click();
+  await expect(page.getByRole("link", { name: long })).toBeVisible();
+  expect(await noHorizontalScroll(page)).toBe(true);
+});
+
+test.describe("without JavaScript on a phone", () => {
+  test.use({ javaScriptEnabled: false });
+  test("the tabs are still reachable", async ({ page }, info) => {
+    test.skip(info.project.name !== "phone");
+    await page.goto("/");
+    await page.getByRole("navigation", { name: "Main" }).getByRole("link", { name: "Experience" }).click();
+    await expect(page).toHaveURL(/\/experience$/);
+  });
 });
 
 test.describe("without JavaScript", () => {

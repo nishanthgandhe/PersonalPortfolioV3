@@ -68,12 +68,13 @@ test("sources show as a passage count and link to the right tab", async ({ page 
 
 test("answer text cannot inject HTML", async ({ page }) => {
   await page.route("/api/chat", (route) => route.fulfill({ status: 200, contentType: "application/x-ndjson",
-    body: ndjson({ type: "token", text: "<img src=x onerror=alert(1)> [bad](javascript:alert(1)) done" }, { type: "done" }) }));
+    body: ndjson({ type: "token", text: "<img src=x onerror=alert(1)> [bad](javascript:alert(1)) [evil](/\\evil.com) done" }, { type: "done" }) }));
   await page.goto("/");
   await page.getByRole("button", { name: "What do you do for fun?" }).click();
   await expect(page.getByText(/done$/)).toBeVisible();
   await expect(page.locator("main img")).toHaveCount(0);
   await expect(page.locator('a[href^="javascript"]')).toHaveCount(0);
+  await expect(page.getByRole("link", { name: "evil" })).toHaveCount(0);
 });
 
 test("Ask me about it on a project asks on the Ask me tab", async ({ page }) => {
@@ -97,4 +98,30 @@ test("Shift+Enter adds a new line instead of sending", async ({ page }) => {
   await composer(page).press("Shift+Enter");
   await expect(composer(page)).toHaveValue("line one\n");
   await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
+});
+
+test("an empty response still shows a calm reply instead of a blank answer", async ({ page }) => {
+  await page.route("/api/chat", (route) => route.fulfill({ status: 200, contentType: "application/x-ndjson", body: "" }));
+  await page.goto("/");
+  await page.getByRole("button", { name: "What do you do for fun?" }).click();
+  await expect(page.getByText(/chat is resting/)).toBeVisible();
+});
+
+test("a question asked while an answer is streaming is sent after it, not dropped", async ({ page }) => {
+  let calls = 0;
+  await page.route("/api/chat", async (route) => {
+    calls++;
+    const n = calls;
+    if (n === 1) await new Promise((r) => setTimeout(r, 1200));
+    await route.fulfill({ status: 200, contentType: "application/x-ndjson", body: ndjson({ type: "token", text: `Answer ${n}.` }, { type: "done" }) });
+  });
+  await page.goto("/");
+  await page.getByRole("button", { name: "How does Heimdall work?" }).click();
+  await goTab(page, "Projects");
+  await page.getByRole("button", { name: /CryptoPipeline/ }).click();
+  await page.getByRole("link", { name: "Ask me about it (CryptoPipeline)" }).click();
+  await expect(page).toHaveURL(/\/$/);
+  await expect(page.getByText("How does CryptoPipeline work?").last()).toBeVisible();
+  await expect(page.getByText("Answer 1.")).toBeVisible();
+  await expect(page.getByText("Answer 2.")).toBeVisible();
 });
