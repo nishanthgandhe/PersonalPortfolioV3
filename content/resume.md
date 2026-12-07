@@ -1,9 +1,9 @@
 ---
 title: Resume
 fullName: Nishanth Gandhe
-tagline: Builds backends, ML and AI guardrails
-intro: I build backends, ML pipelines and guardrails for AI agents, and I'm a CS senior at Texas A&M. Everything here comes from my own notes, so ask away.
-summary: I'm Nishanth Gandhe, a computer science senior at Texas A&M who builds backends, ML systems and guardrails for AI agents.
+tagline: Computer Science @ Texas A&M
+intro: I'm a senior studying Computer Science at Texas A&M, and I like finding ways for technology to solve hard problems, mostly through AI, cybersecurity and software development. Ask me about my projects, my internships or anything else.
+summary: I'm Nishanth Gandhe, a Computer Science senior at Texas A&M interested in AI, cybersecurity and software development.
 phone: 214-686-8162
 location: Dallas area (Irving, Texas)
 links:

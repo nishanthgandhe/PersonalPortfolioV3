@@ -144,6 +144,11 @@
   padding: 0 4px 26px calc(180px + 32px + 4px);
 }
 
+.jobFigure {
+  max-width: 560px;
+  margin-top: 22px;
+}
+
 /* Smooth open/close where the browser supports animating <details> content. */
 .job details::details-content {
   block-size: 0;

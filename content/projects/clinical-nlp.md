@@ -2,7 +2,7 @@
 title: ICD-codable clinical notes
 summary: A Bio_ClinicalBERT classifier that tells whether a doctor's note can be assigned an ICD code, trained from only 20 hand-labeled examples.
 date: Spring 2026
-order: 4
+order: 3
 featured: true
 stack: [Python, Bio_ClinicalBERT, MIMIC-III, scikit-learn, XGBoost]
 results:

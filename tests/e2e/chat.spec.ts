@@ -6,7 +6,7 @@ const composer = (page: import("@playwright/test").Page) =>
 
 test("greeting and suggested questions render", async ({ page }) => {
   await page.goto("/");
-  await expect(page.getByRole("heading", { level: 1 })).toContainText("Hi, I'm Nishanth.");
+  await expect(page.getByRole("heading", { level: 1 })).toContainText("Howdy! I'm Nishanth.");
   await expect(page.getByRole("heading", { level: 1 })).toContainText("Ask me anything.");
   await expect(page.getByRole("button", { name: "How does Heimdall work?" })).toBeVisible();
 });
@@ -57,13 +57,13 @@ test("sources show as a passage count and link to the right tab", async ({ page 
   await page.route("/api/chat", (route) => route.fulfill({ status: 200, contentType: "application/x-ndjson",
     body: ndjson({ type: "retrieval", sources: [
         { id: "job:capital-one", title: "Software Engineering Intern, Capital One", href: "/experience#capital-one", passage: "Engineered an mDL authentication flow" },
-        { id: "project:capital-one-mdl", title: "Mobile driver's license sign-in", href: "/projects/capital-one-mdl", passage: "Spring Boot" }] },
+        { id: "job:capital-one", title: "Software Engineering Intern, Capital One", href: "/experience#capital-one", passage: "Spring Boot" }] },
       { type: "token", text: "I built **mobile driver's license** sign-in." }, { type: "done" }) }));
   await page.goto("/");
   await page.getByRole("button", { name: "What did you build at Capital One?" }).click();
   await expect(page.getByText(/Found 2 passages/)).toBeVisible();
   await expect(page.locator("main b").getByText("mobile driver's license", { exact: true })).toBeVisible();
-  await expect(page.getByRole("link", { name: "Mobile driver's license sign-in" })).toHaveAttribute("href", "/projects/capital-one-mdl");
+  await expect(page.getByRole("link", { name: "Software Engineering Intern, Capital One" })).toHaveAttribute("href", "/experience#capital-one");
 });
 
 test("answer text cannot inject HTML", async ({ page }) => {

@@ -4,11 +4,12 @@ test("experience lists Capital One first, closed until clicked", async ({ page }
   await page.goto("/experience");
   await expect(page.locator("main article[id]").first()).toHaveAttribute("id", "capital-one");
   await expect(page.locator("main article[id]")).toHaveCount(6);
-  await expect(page.getByText(/Spring Boot/)).toBeHidden();
+  const bullet = page.locator("#capital-one li").filter({ hasText: /Spring Boot/ });
+  await expect(bullet).toBeHidden();
   await page.getByText("Capital One", { exact: true }).click();
-  await expect(page.getByText(/Spring Boot/).first()).toBeVisible();
+  await expect(bullet).toBeVisible();
   await page.getByText("Capital One", { exact: true }).click();
-  await expect(page.getByText(/Spring Boot/)).toBeHidden();
+  await expect(bullet).toBeHidden();
 });
 
 test("each job shows its role, dates and one-line summary while closed", async ({ page }) => {
@@ -79,4 +80,19 @@ test("pages have their own titles", async ({ page }) => {
 
 test("robots disallows the API", async ({ request }) => {
   expect(await (await request.get("/robots.txt")).text()).toMatch(/Disallow: \/api\//);
+});
+
+test("Capital One's entry shows its blueprint diagram when opened", async ({ page }) => {
+  await page.goto("/experience");
+  await page.getByText("Capital One", { exact: true }).click();
+  const sheet = page.locator("#capital-one figure");
+  await expect(sheet).toBeVisible();
+  await expect(sheet).toContainText("from wallet tap to verified identity");
+  await expect(sheet).toContainText("Internship");
+  await expect(sheet).toContainText("Summer 2026");
+});
+
+test("About me shows the owner's bio", async ({ page }) => {
+  await page.goto("/about");
+  await expect(page.getByRole("main").getByText(/Engineering Honors Program/)).toBeVisible();
 });

@@ -2,8 +2,9 @@
 title: Load balancer
 summary: A load balancer written in C++ for CSCE 312.
 date: Spring 2026
-order: 9
+order: 20
 featured: false
+more: true
 placeholder: true
 stack: [C++]
 links:

@@ -1,5 +1,6 @@
+import BlueprintSheet from "@/components/diagram/BlueprintSheet";
 import OpenFromHash from "@/components/experience/OpenFromHash";
-import { getJobs } from "@/lib/content/load";
+import { getDiagramSvg, getJobs } from "@/lib/content/load";
 import styles from "../page.module.css";
 
 export const metadata = { title: "Experience" };
@@ -9,7 +10,9 @@ export default function ExperiencePage() {
     <>
       <h1 className={styles.h1}>Experience</h1>
       <div className={styles.jobs}>
-        {getJobs().map((j) => (
+        {getJobs().map((j) => {
+          const svg = j.diagram ? getDiagramSvg(j.slug) : undefined;
+          return (
           <article key={j.slug} id={j.slug} className={styles.job}>
             <details>
               <summary className={styles.jobSummary}>
@@ -21,10 +24,19 @@ export default function ExperiencePage() {
                 </span>
                 <span className={styles.chevron} aria-hidden="true" />
               </summary>
-              <div className={`${styles.prose} ${styles.jobBody}`} dangerouslySetInnerHTML={{ __html: j.bodyHtml }} />
+              <div className={styles.jobBody}>
+                <div className={styles.prose} dangerouslySetInnerHTML={{ __html: j.bodyHtml }} />
+                {j.diagram && svg && (
+                  <div className={styles.jobFigure}>
+                    <BlueprintSheet svg={svg} title={j.diagram.title ?? j.company} label={j.diagram.label ?? "Internship"}
+                      figure={j.diagram.figure} date={j.diagram.date ?? j.start} caption={j.diagram.caption} />
+                  </div>
+                )}
+              </div>
             </details>
           </article>
-        ))}
+          );
+        })}
       </div>
       <OpenFromHash />
     </>

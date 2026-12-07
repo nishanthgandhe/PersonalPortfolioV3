@@ -14,6 +14,7 @@ export const projectFrontmatter = z.object({
   links: z.array(link).default([]),
   results: z.array(result).default([]),
   diagram: z.object({ figure: z.string().min(1), caption: z.string().min(1) }).optional(),
+  more: z.boolean().default(false), // smaller hobby work, listed compactly under "More projects"
   placeholder: z.boolean().default(false),
 });
 
@@ -25,6 +26,7 @@ export const jobFrontmatter = z.object({
   end: z.coerce.string().min(1),
   order: z.number(),
   summary: z.string().min(1),
+  diagram: z.object({ title: z.string().min(1).optional(), label: z.string().min(1).optional(), date: z.coerce.string().min(1).optional(), figure: z.string().min(1), caption: z.string().min(1) }).optional(),
   placeholder: z.boolean().default(false),
 });
 

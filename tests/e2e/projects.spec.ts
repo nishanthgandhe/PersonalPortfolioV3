@@ -32,3 +32,25 @@ test("unknown project shows the not-found page and is not indexed", async ({ pag
   expect(await page.locator('meta[name="robots"][content*="noindex"]').count()).toBeGreaterThan(0);
   await expect(page.getByRole("main").getByRole("link", { name: "See all projects" })).toHaveAttribute("href", "/projects");
 });
+
+test("main list has no Capital One; hobby work sits in a compact More projects section", async ({ page }) => {
+  await page.goto("/projects");
+  const main = page.getByRole("main");
+  await expect(main.getByRole("button", { name: /XMLGenius/ })).toBeVisible();
+  await expect(main.getByRole("button", { name: /driver's license|Capital One/i })).toHaveCount(0);
+  const more = main.getByRole("region", { name: "More projects" });
+  await expect(more).toBeVisible();
+  await expect(more.locator("li")).toHaveCount(12);
+  await expect(more.getByRole("link", { name: /Dr\. Strange/ })).toHaveAttribute("href", "https://github.com/nishanthgandhe/DrStrangeMagicHands");
+  await expect(more.getByRole("button")).toHaveCount(0);
+});
+
+test("a More projects anchor lands on that project", async ({ page }) => {
+  await page.goto("/projects#dr-strange-hands");
+  await expect(page.locator("#dr-strange-hands")).toBeInViewport();
+});
+
+test("More projects have no detail page", async ({ page }) => {
+  await page.goto("/projects/dr-strange-hands");
+  await expect(page.getByRole("heading", { name: "That page doesn't exist" })).toBeVisible();
+});

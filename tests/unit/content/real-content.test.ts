@@ -2,7 +2,8 @@ import { expect, test } from "vitest";
 import { getAllDocuments, getJobs, getNote, getProjects, getResume, getSuggestedQuestions } from "@/lib/content/load";
 
 test("real content validates", () => {
-  expect(getProjects().length).toBe(10);
+  expect(getProjects().filter((p) => !p.more).length).toBe(9);
+  expect(getProjects().filter((p) => p.more).length).toBe(12);
   expect(getJobs().length).toBe(6);
   for (const n of ["resume", "about", "classes", "interests", "facts"] as const) expect(getNote(n).title).toBeTruthy();
   expect(getSuggestedQuestions().length).toBeGreaterThanOrEqual(4);
@@ -10,15 +11,41 @@ test("real content validates", () => {
 
 test("featured projects are the six from the spec, in order", () => {
   expect(getProjects().filter((p) => p.featured).map((p) => p.slug)).toEqual(
-    ["heimdall", "capital-one-mdl", "cryptopipeline", "clinical-nlp", "unisim-mcp", "stellar-fingerprints"]);
+    ["heimdall", "cryptopipeline", "clinical-nlp", "xmlgenius", "unisim-mcp", "stellar-fingerprints"]);
 });
 
-test("diagrams exist for exactly the three launch projects", () => {
-  expect(getProjects().filter((p) => p.diagram).map((p) => p.slug).sort()).toEqual(["capital-one-mdl", "cryptopipeline", "heimdall"]);
+test("diagrams: Heimdall and CryptoPipeline as projects, Capital One on its job", () => {
+  expect(getProjects().filter((p) => p.diagram).map((p) => p.slug).sort()).toEqual(["cryptopipeline", "heimdall"]);
+  expect(getJobs().filter((j) => j.diagram).map((j) => j.slug)).toEqual(["capital-one"]);
 });
 
-test("owner-only notes are marked placeholder until written", () => {
-  for (const n of ["about", "classes", "interests", "facts"] as const) expect(getNote(n).placeholder).toBe(true);
+test("Capital One is an internship, not a project", () => {
+  expect(getProjects().some((p) => /capital one/i.test(p.title) || p.slug.startsWith("capital-one"))).toBe(false);
+});
+
+test("about is written; classes, interests and facts are still placeholders", () => {
+  expect(getNote("about").placeholder).toBe(false);
+  expect(getNote("about").bodyText).toMatch(/Engineering Honors Program/);
+  for (const n of ["classes", "interests", "facts"] as const) expect(getNote(n).placeholder).toBe(true);
+});
+
+test("American spelling: tire, not tyre", () => {
+  const all = getAllDocuments().map((d) => `${d.title} ${d.href} ${d.text}`).join("\n");
+  expect(all).not.toMatch(/tyre/i);
+  expect(getProjects().find((p) => p.slug === "f1-tire-model")?.title).toMatch(/tire/);
+});
+
+test("club website links to aggiedatascience.org", () => {
+  expect(getProjects().find((p) => p.slug === "aggie-data-science")?.links.map((l) => l.href)).toContain("https://aggiedatascience.org");
+});
+
+test("sidebar tagline uses the owner's own line", () => {
+  expect(getNote("resume").tagline).toBe("Computer Science @ Texas A&M");
+});
+
+test("chat sources for 'more' projects point at the More projects section", () => {
+  const doc = getAllDocuments().find((d) => d.id === "project:dr-strange-hands")!;
+  expect(doc.href).toBe("/projects#dr-strange-hands");
 });
 
 test("Resume note carries contact links and a summary", () => {

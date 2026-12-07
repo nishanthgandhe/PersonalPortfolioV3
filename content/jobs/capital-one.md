@@ -4,6 +4,7 @@ role: Software Engineering Intern
 start: May 2026
 end: Aug 2026
 order: 1
+diagram: { title: "Mobile driver's license sign-in", date: Summer 2026, figure: "Fig. 2", caption: "from wallet tap to verified identity" }
 summary: Built mobile driver's license sign-in with Apple and Google Wallet, and the liveness check behind it.
 ---
 - Engineered an mDL authentication flow integrating the Apple and Google Wallet APIs into the existing platform.

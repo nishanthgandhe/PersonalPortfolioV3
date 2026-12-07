@@ -9,7 +9,7 @@ export type ProjectView = Pick<Project, "slug" | "title" | "summary" | "date" | 
 
 export function getProjectViews(): ProjectView[] {
   const questions = getSuggestedQuestions();
-  return getProjects().map((p) => {
+  return getProjects().filter((p) => !p.more).map((p) => {
     const svg = p.diagram ? getDiagramSvg(p.slug) : undefined;
     const suggested = questions.find((q) => q.toLowerCase().includes(p.title.toLowerCase()));
     return {
@@ -19,4 +19,10 @@ export function getProjectViews(): ProjectView[] {
       askQuestion: suggested ?? (p.featured ? `Tell me about ${p.title}` : undefined),
     };
   });
+}
+
+export type MoreProjectView = Pick<Project, "slug" | "title" | "summary" | "date" | "stack" | "links">;
+
+export function getMoreProjectViews(): MoreProjectView[] {
+  return getProjects().filter((p) => p.more).map(({ slug, title, summary, date, stack, links }) => ({ slug, title, summary, date, stack, links }));
 }

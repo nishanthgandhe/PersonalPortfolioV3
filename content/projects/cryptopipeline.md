@@ -2,7 +2,7 @@
 title: CryptoPipeline
 summary: An ML forecasting platform for 22+ cryptocurrencies that pulls data, retrains and serves forecasts on its own.
 date: Summer 2025
-order: 3
+order: 2
 featured: true
 stack: [Python, XGBoost, FastAPI, PostgreSQL, Supabase, Next.js, TypeScript, GitHub Actions]
 links:

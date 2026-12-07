@@ -86,9 +86,13 @@ export function getProject(slug: string, dir: string = CONTENT_DIR): Project | u
 }
 
 export function getJobs(dir: string = CONTENT_DIR): Job[] {
-  const items = readDir(path.join(dir, "jobs"), jobFrontmatter).map(({ file, fileSlug, data, bodyHtml, bodyText }) => ({
-    file, job: { ...data, slug: data.slug ?? fileSlug, bodyHtml, bodyText } as Job,
-  }));
+  const items = readDir(path.join(dir, "jobs"), jobFrontmatter).map(({ file, fileSlug, data, bodyHtml, bodyText }) => {
+    const slug = data.slug ?? fileSlug;
+    if (data.diagram && !fs.existsSync(diagramPath(dir, slug))) {
+      throw new ContentError(file, `declares a diagram but ${diagramPath(dir, slug)} is missing (public/diagrams/${slug}.svg)`);
+    }
+    return { file, job: { ...data, slug, bodyHtml, bodyText } as Job };
+  });
   assertUniqueSlugs(items.map((i) => ({ slug: i.job.slug, file: i.file })));
   return items.map((i) => i.job).sort((a, b) => a.order - b.order);
 }
@@ -133,7 +137,7 @@ export function getDiagramSvg(slug: string, dir: string = CONTENT_DIR): string |
 
 export function getAllDocuments(dir: string = CONTENT_DIR): ContentDocument[] {
   const projects = getProjects(dir).map((p) => ({
-    id: `project:${p.slug}`, kind: "project" as const, title: p.title, href: `/projects/${p.slug}`,
+    id: `project:${p.slug}`, kind: "project" as const, title: p.title, href: p.more ? `/projects#${p.slug}` : `/projects/${p.slug}`,
     text: [p.summary, p.bodyText, p.results.map((r) => `${r.value} ${r.label}`).join(". "), p.stack.join(", ")].filter(Boolean).join("\n"),
   }));
   const jobs = getJobs(dir).map((j) => ({
