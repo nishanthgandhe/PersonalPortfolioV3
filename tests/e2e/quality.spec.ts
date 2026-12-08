@@ -1,5 +1,5 @@
 import AxeBuilder from "@axe-core/playwright";
-import { test, expect } from "@playwright/test";
+import { test, expect } from "./fixtures";
 import { ndjson } from "./helpers";
 
 // Mobile emulation widens innerWidth to fit overflowing content, so compare against clientWidth.

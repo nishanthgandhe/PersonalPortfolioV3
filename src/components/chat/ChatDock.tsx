@@ -1,6 +1,7 @@
 "use client";
 
 import { useRef, useState, type FormEvent, type KeyboardEvent } from "react";
+import { useIntro } from "@/components/intro/useIntro";
 import { MAX_QUESTION_LENGTH } from "@/lib/chat/protocol";
 import { useChat } from "./ChatProvider";
 import styles from "./chat.module.css";
@@ -9,6 +10,8 @@ export default function ChatDock() {
   const { ask, streaming } = useChat();
   const [value, setValue] = useState("");
   const ref = useRef<HTMLTextAreaElement>(null);
+  const boxRef = useRef<HTMLFormElement>(null);
+  const intro = useIntro(boxRef);
   const tooLong = value.length > MAX_QUESTION_LENGTH;
   const canSend = value.trim().length > 0 && !tooLong && !streaming;
 
@@ -36,7 +39,13 @@ export default function ChatDock() {
 
   return (
     <section className={styles.dock} aria-label="Chat">
-      <form className={styles.box} onSubmit={send}>
+      <form ref={boxRef} className={styles.box} onSubmit={send} data-intro-live={intro.typed ? "true" : undefined}>
+        {intro.typed !== null && (
+          <span className={styles.introTyped} data-intro-typed aria-hidden="true">
+            {intro.typed}
+            {!intro.pressed && <span className={styles.introCaret} />}
+          </span>
+        )}
         <textarea
           ref={ref}
           rows={1}
@@ -55,7 +64,8 @@ export default function ChatDock() {
               "Answers come from my resume, project write-ups and notes"
             )}
           </span>
-          <button type="submit" className={styles.send} disabled={!canSend} aria-label="Send">
+          <button type="submit" className={styles.send} disabled={!canSend} aria-label="Send"
+            data-intro-press={intro.pressed ? "true" : undefined}>
             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
               <path d="M12 19V5M5 12l7-7 7 7" />
             </svg>

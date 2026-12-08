@@ -109,3 +109,18 @@
 :global(html:not(.js)) .newChat {
   display: none;
 }
+
+:global(html.intro) .bar {
+  visibility: hidden;
+}
+
+:global(html.intro-done) .bar {
+  animation: barIn 0.5s var(--ease-out) both;
+}
+
+@keyframes barIn {
+  from {
+    opacity: 0;
+    transform: translateY(-12px);
+  }
+}

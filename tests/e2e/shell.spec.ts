@@ -1,4 +1,4 @@
-import { test, expect } from "@playwright/test";
+import { test, expect } from "./fixtures";
 
 test("sidebar lists tabs in order and marks the active one", async ({ page }, info) => {
   test.skip(info.project.name === "phone");

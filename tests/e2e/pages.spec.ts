@@ -1,4 +1,4 @@
-import { test, expect } from "@playwright/test";
+import { test, expect } from "./fixtures";
 
 test("experience lists Capital One first, closed until clicked", async ({ page }) => {
   await page.goto("/experience");

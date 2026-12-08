@@ -26,3 +26,8 @@
     padding: 32px 20px 28px;
   }
 }
+
+/* Opening intro: only the centered chat box shows until it hands over. */
+:global(html.intro) .main {
+  visibility: hidden;
+}

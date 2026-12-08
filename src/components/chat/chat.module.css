@@ -228,6 +228,7 @@
 }
 
 .box {
+  position: relative;
   max-width: 824px;
   margin: 0 auto;
   padding: 14px 12px 10px 20px;
@@ -315,5 +316,74 @@
   }
   .hint:not(:has(span)) {
     visibility: hidden;
+  }
+}
+
+/* ---------- opening intro (first home-page load of a visit; see useIntro) ---------- */
+:global(html.intro) .dock {
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  display: grid;
+  align-content: center;
+  padding: 0 24px;
+  background: var(--c-page);
+}
+
+:global(html.intro) .box {
+  width: min(560px, 100%);
+  margin: 0 auto;
+  animation: introIn 0.5s var(--ease-out) both;
+}
+
+:global(html.intro) .box textarea {
+  caret-color: transparent;
+}
+
+:global(html.intro) .box textarea::placeholder {
+  color: transparent;
+}
+
+.introTyped {
+  position: absolute;
+  top: 14px;
+  left: 20px;
+  right: 60px;
+  font-size: var(--t-base);
+  line-height: 1.5;
+  color: var(--c-ink);
+  pointer-events: none;
+}
+
+.introCaret {
+  display: inline-block;
+  width: 2px;
+  height: 1.1em;
+  margin-left: 2px;
+  vertical-align: -0.15em;
+  background: var(--c-blue);
+  animation: blink 1s steps(2) infinite;
+}
+
+.box[data-intro-live] .send {
+  opacity: 1;
+  background: var(--c-blue);
+}
+
+.send[data-intro-press] {
+  transform: scale(0.88);
+}
+
+/* Hold the greeting's entrance until the intro hands over, so it rises as the "answer". */
+:global(html.intro) .hello h1 > span > span,
+:global(html.intro) .hello p,
+:global(html.intro) .suggestions {
+  animation: none;
+}
+
+@keyframes introIn {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
   }
 }

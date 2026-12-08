@@ -21,6 +21,16 @@ export function generateMetadata(): Metadata {
   };
 }
 
+/**
+ * Runs before first paint. Marks the page as scripted, and on the first home-page load of a visit (no
+ * question in the URL, motion allowed) starts the opening intro. If the app never takes over, a timer
+ * ends the intro so the page can't stay hidden.
+ */
+const PRE_PAINT = `(function(){var d=document.documentElement;d.classList.add('js');try{
+if(location.pathname==='/'&&!location.search&&!sessionStorage.getItem('ng-intro')&&!matchMedia('(prefers-reduced-motion: reduce)').matches){
+sessionStorage.setItem('ng-intro','1');d.classList.add('intro');setTimeout(function(){d.classList.remove('intro')},6000);}
+}catch(e){}})()`;
+
 export default function RootLayout({ children }: LayoutProps<"/">) {
   const resume = getNote("resume");
   const name = resume.fullName ?? resume.title;
@@ -29,7 +39,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
     // not-yet-drawn diagrams only apply under `.js`, so without JavaScript everything is open and drawn.
     <html lang="en" className={`${ui.variable} ${hand.variable}`} suppressHydrationWarning>
       <head>
-        <script dangerouslySetInnerHTML={{ __html: "document.documentElement.classList.add('js')" }} />
+        <script dangerouslySetInnerHTML={{ __html: PRE_PAINT }} />
       </head>
       <body>
         {/* Shared pencil wobble for blueprint diagram strokes */}

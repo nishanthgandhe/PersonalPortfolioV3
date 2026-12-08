@@ -1,4 +1,4 @@
-import { test, expect } from "@playwright/test";
+import { test, expect } from "./fixtures";
 import { goTab, ndjson, newChat } from "./helpers";
 
 const composer = (page: import("@playwright/test").Page) =>
