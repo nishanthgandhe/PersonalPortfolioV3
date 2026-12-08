@@ -22,6 +22,8 @@ export type ChatDeps = {
 };
 
 const HOW = /\b(how|work|works|architecture|design|built|build)\b/i;
+/** Questions about how something works get the project's blueprint alongside the answer. */
+export const wantsDiagram = (question: string) => HOW.test(question);
 const HEADERS = { "content-type": CHAT_CONTENT_TYPE, "cache-control": "no-store" };
 
 function stream(run: (send: (e: ChatEvent) => void) => Promise<void>): Response {
@@ -96,7 +98,7 @@ export async function handleChat(req: Request, deps: ChatDeps | null): Promise<R
 
     const sources = toSources(found.matches);
     send({ type: "retrieval", sources });
-    const diagram = HOW.test(question) ? deps.diagramFor(found.matches[0].sourceId) : undefined;
+    const diagram = wantsDiagram(question) ? deps.diagramFor(found.matches[0].sourceId) : undefined;
     if (diagram) send({ type: "diagram", diagram });
 
     if (!(await store.bumpUsage("llm:day", 86400, LIMITS.llmPerDay))) {

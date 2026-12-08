@@ -13,7 +13,9 @@
     "prebuild": "npm run models && npm run sync",
     "pretest": "npm run models",
     "check:size": "node scripts/check-function-size.mjs",
-    "sync": "tsx --conditions=react-server scripts/sync-content.ts"
+    "sync": "tsx --conditions=react-server scripts/sync-content.ts",
+    "answers": "tsx --conditions=react-server scripts/generate-suggested.ts",
+    "eval:chat": "tsx --conditions=react-server scripts/eval-chat.ts"
   },
   "dependencies": {
     "@huggingface/transformers": "^4.3.2",
