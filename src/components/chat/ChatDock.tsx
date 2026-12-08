@@ -39,11 +39,12 @@ export default function ChatDock() {
 
   return (
     <section className={styles.dock} aria-label="Chat">
-      <form ref={boxRef} className={styles.box} onSubmit={send} data-intro-live={intro.typed ? "true" : undefined}>
+      <form ref={boxRef} className={styles.box} onSubmit={send} data-intro-live={intro.typed && !intro.leaving ? "true" : undefined}
+        data-intro-leaving={intro.leaving ? "true" : undefined}>
         {intro.typed !== null && (
           <span className={styles.introTyped} data-intro-typed aria-hidden="true">
             {intro.typed}
-            {!intro.pressed && <span className={styles.introCaret} />}
+            {!intro.sent && <span className={styles.introCaret} />}
           </span>
         )}
         <textarea

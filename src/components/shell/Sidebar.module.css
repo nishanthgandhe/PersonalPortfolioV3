@@ -143,12 +143,11 @@
 }
 
 :global(html.intro-done) .side {
-  animation: sideIn 0.6s var(--ease-out) both;
+  animation: sideIn 0.95s cubic-bezier(0.22, 1, 0.36, 1) 0.12s both;
 }
 
 @keyframes sideIn {
   from {
-    opacity: 0;
-    transform: translateX(-24px);
+    transform: translateX(-100%);
   }
 }

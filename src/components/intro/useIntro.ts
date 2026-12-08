@@ -5,17 +5,26 @@ import { useEffect, useState, type RefObject } from "react";
 export const INTRO_QUESTION = "Who is Nishanth?";
 const START_MS = 450;
 const PER_CHAR_MS = 50;
-const PRESS_MS = 200;
-const SEND_MS = 380;
+const PRESS_MS = 250;
+const RELEASE_MS = 420;
+const SEND_MS = 620;
+/** How long the sent question takes to lift away, and the box to glide to the dock. */
+export const LEAVE_MS = 450;
+const GLIDE_MS = 1050;
+const SETTLED_MS = 2600;
 
 /**
  * Drives the opening intro while <html> has the `intro` class: types the question into the (centered)
  * chat box, "sends" it, then reveals the site and glides the box down to its usual place.
- * A click or key press skips straight to the end.
+ * The handoff is one motion: the sent question lifts away while the box glides down, and the sidebar
+ * and greeting start moving during the glide (their delays live in the CSS under `html.intro-done`).
+ * A click or key press skips straight to the handoff.
  */
 export function useIntro(box: RefObject<HTMLElement | null>) {
   const [typed, setTyped] = useState<string | null>(null);
   const [pressed, setPressed] = useState(false);
+  const [leaving, setLeaving] = useState(false);
+  const [sent, setSent] = useState(false);
 
   useEffect(() => {
     const html = document.documentElement;
@@ -33,8 +42,10 @@ export function useIntro(box: RefObject<HTMLElement | null>) {
       const before = el?.getBoundingClientRect();
       html.classList.remove("intro");
       html.classList.add("intro-done");
-      setTyped(null);
       setPressed(false);
+      setLeaving(true);
+      timers.push(window.setTimeout(() => { setTyped(null); setLeaving(false); }, LEAVE_MS));
+      timers.push(window.setTimeout(() => html.classList.remove("intro-done"), SETTLED_MS));
       const after = el?.getBoundingClientRect();
       if (el && before && after && after.width > 0) {
         el.animate(
@@ -42,7 +53,7 @@ export function useIntro(box: RefObject<HTMLElement | null>) {
             { transform: `translate(${before.left - after.left}px, ${before.top - after.top}px)`, width: `${before.width}px` },
             { transform: "none", width: `${after.width}px` },
           ],
-          { duration: 700, easing: "cubic-bezier(0.2, 0.8, 0.2, 1)" },
+          { duration: GLIDE_MS, easing: "cubic-bezier(0.55, 0, 0.15, 1)" },
         );
       }
     }
@@ -55,7 +66,8 @@ export function useIntro(box: RefObject<HTMLElement | null>) {
       timers.push(window.setTimeout(() => setTyped(INTRO_QUESTION.slice(0, i)), t));
       t += PER_CHAR_MS;
     }
-    timers.push(window.setTimeout(() => setPressed(true), t + PRESS_MS));
+    timers.push(window.setTimeout(() => { setPressed(true); setSent(true); }, t + PRESS_MS));
+    timers.push(window.setTimeout(() => setPressed(false), t + RELEASE_MS));
     timers.push(window.setTimeout(finish, t + SEND_MS));
     return () => {
       timers.forEach(clearTimeout);
@@ -64,5 +76,5 @@ export function useIntro(box: RefObject<HTMLElement | null>) {
     };
   }, [box]);
 
-  return { typed, pressed };
+  return { typed, pressed, sent, leaving };
 }

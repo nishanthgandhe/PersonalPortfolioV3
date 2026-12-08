@@ -47,3 +47,28 @@ test.describe("reduced motion", () => {
     await expect(heading(page)).toBeVisible();
   });
 });
+
+test("the handoff is one overlapping motion, not a cut", async ({ page }) => {
+  await page.goto("/");
+  await page.waitForFunction(() => !document.documentElement.classList.contains("intro"), null, { timeout: 4000 });
+  const state = await page.evaluate(() => {
+    const running = (el: Element | null) =>
+      !!el && el.getAnimations({ subtree: false }).some((a) => a.playState === "running" || a.pending);
+    const box = document.querySelector("section[aria-label='Chat'] form");
+    const glide = box?.getAnimations().find((a) => a.playState === "running" || a.pending);
+    const timing = glide?.effect?.getComputedTiming();
+    return {
+      typedStillThere: !!document.querySelector("[data-intro-typed]"),
+      boxGliding: !!glide,
+      glideMs: Number(timing?.duration ?? 0),
+      // the sidebar on desktop, the top bar on phones
+      sidebarMoving: [...document.querySelectorAll("aside, header")].some(
+        (el) => getComputedStyle(el).display !== "none" && running(el),
+      ),
+    };
+  });
+  expect(state.typedStillThere).toBe(true);
+  expect(state.boxGliding).toBe(true);
+  expect(state.glideMs).toBeGreaterThanOrEqual(900);
+  expect(state.sidebarMoving).toBe(true);
+});

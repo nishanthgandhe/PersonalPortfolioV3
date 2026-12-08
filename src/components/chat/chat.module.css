@@ -346,6 +346,7 @@
 
 .introTyped {
   position: absolute;
+  transition: opacity 0.4s var(--ease-out), transform 0.45s var(--ease-out);
   top: 14px;
   left: 20px;
   right: 60px;
@@ -365,6 +366,16 @@
   animation: blink 1s steps(2) infinite;
 }
 
+/* The sent question lifts away as the box starts its glide; the placeholder waits until it's gone. */
+.box[data-intro-leaving] .introTyped {
+  opacity: 0;
+  transform: translateY(-10px);
+}
+
+.box[data-intro-leaving] textarea::placeholder {
+  color: transparent;
+}
+
 .box[data-intro-live] .send {
   opacity: 1;
   background: var(--c-blue);
@@ -379,6 +390,26 @@
 :global(html.intro) .hello p,
 :global(html.intro) .suggestions {
   animation: none;
+}
+
+/* During the glide, the greeting rises in after the sidebar starts, as the "answer". */
+:global(html.intro-done) .hello h1 > span > span {
+  animation-delay: 0.32s;
+  animation-duration: 1s;
+}
+
+:global(html.intro-done) .hello h1 > span:nth-child(2) > span {
+  animation-delay: 0.44s;
+}
+
+:global(html.intro-done) .hello p {
+  animation-delay: 0.68s;
+  animation-duration: 0.8s;
+}
+
+:global(html.intro-done) .suggestions {
+  animation-delay: 0.82s;
+  animation-duration: 0.8s;
 }
 
 @keyframes introIn {
