@@ -1,0 +1,59 @@
+// @vitest-environment node
+import { afterEach, expect, test, vi } from "vitest";
+import { geminiProvider, groqProvider, cloudflareProvider, ProviderError, buildChain } from "@/lib/llm/providers";
+import { getServerEnv } from "@/lib/server/env";
+
+const prompt = { system: "S", user: "U" };
+const sse = (lines: string[]) =>
+  new Response(new ReadableStream({
+    start(c) { for (const l of lines) c.enqueue(new TextEncoder().encode(l)); c.close(); },
+  }), { status: 200, headers: { "content-type": "text/event-stream" } });
+
+async function collect(it: AsyncIterable<string>) { const out: string[] = []; for await (const t of it) out.push(t); return out; }
+
+afterEach(() => vi.restoreAllMocks());
+
+test("Gemini sends the key in a header and yields text from SSE parts", async () => {
+  const f = vi.spyOn(globalThis, "fetch").mockResolvedValue(sse([
+    'data: {"candidates":[{"content":{"parts":[{"text":"Hel"}]}}]}\n\n',
+    'data: {"candidates":[{"content":{"parts":[{"text":"lo"}]}}]}\n\n',
+  ]));
+  const out = await collect(geminiProvider("SECRET", "gemini-x").stream(prompt, new AbortController().signal));
+  expect(out.join("")).toBe("Hello");
+  const [url, init] = f.mock.calls[0] as [string, RequestInit];
+  expect(url).toContain("/models/gemini-x:streamGenerateContent?alt=sse");
+  expect(url).not.toContain("SECRET");
+  expect((init.headers as Record<string, string>)["x-goog-api-key"]).toBe("SECRET");
+  const body = JSON.parse(init.body as string);
+  expect(body.systemInstruction.parts[0].text).toBe("S");
+  expect(body.generationConfig.maxOutputTokens).toBe(400);
+});
+
+test("OpenAI-style SSE yields deltas and stops at [DONE]", async () => {
+  const f = vi.spyOn(globalThis, "fetch").mockResolvedValue(sse([
+    'data: {"choices":[{"delta":{"content":"Hi"}}]}\n\ndata: {"choices":[{"delta":{"content":" there"}}]}\n\n',
+    "data: [DONE]\n\n",
+    'data: {"choices":[{"delta":{"content":"IGNORED"}}]}\n\n',
+  ]));
+  const out = await collect(groqProvider("K", "llama").stream(prompt, new AbortController().signal));
+  expect(out.join("")).toBe("Hi there");
+  const [url, init] = f.mock.calls[0] as [string, RequestInit];
+  expect(url).toBe("https://api.groq.com/openai/v1/chat/completions");
+  expect((init.headers as Record<string, string>).authorization).toBe("Bearer K");
+});
+
+test("Cloudflare uses the account's OpenAI-compatible endpoint", async () => {
+  const f = vi.spyOn(globalThis, "fetch").mockResolvedValue(sse(['data: {"choices":[{"delta":{"content":"ok"}}]}\n\n', "data: [DONE]\n\n"]));
+  expect((await collect(cloudflareProvider("ACC", "T", "@cf/m").stream(prompt, new AbortController().signal))).join("")).toBe("ok");
+  expect(f.mock.calls[0][0]).toBe("https://api.cloudflare.com/client/v4/accounts/ACC/ai/v1/chat/completions");
+});
+
+test("a 429 throws ProviderError before any text", async () => {
+  vi.spyOn(globalThis, "fetch").mockResolvedValue(new Response("slow down", { status: 429 }));
+  await expect(collect(groqProvider("K", "m").stream(prompt, new AbortController().signal))).rejects.toBeInstanceOf(ProviderError);
+});
+
+test("the chain follows LLM_ORDER and skips providers without keys", () => {
+  const chain = buildChain(getServerEnv({ LLM_ORDER: "groq,gemini,cloudflare", GROQ_API_KEY: "g", GEMINI_API_KEY: "m" }));
+  expect(chain.map((p) => p.name)).toEqual(["groq", "gemini"]);
+});
