@@ -39,6 +39,8 @@ export default function ChatDock() {
 
   return (
     <section className={styles.dock} aria-label="Chat">
+      {/* Cloudflare Turnstile shows a challenge here only if it can't confirm a visitor invisibly. */}
+      <div data-turnstile className={styles.turnstile} />
       <form ref={boxRef} className={styles.box} onSubmit={send} data-intro-live={intro.typed && !intro.leaving ? "true" : undefined}
         data-intro-leaving={intro.leaving ? "true" : undefined}>
         {intro.typed !== null && (
@@ -47,6 +49,7 @@ export default function ChatDock() {
             {!intro.sent && <span className={styles.introCaret} />}
           </span>
         )}
+        <input data-hp name="website" type="text" tabIndex={-1} autoComplete="off" aria-hidden="true" className={styles.hp} defaultValue="" />
         <textarea
           ref={ref}
           rows={1}

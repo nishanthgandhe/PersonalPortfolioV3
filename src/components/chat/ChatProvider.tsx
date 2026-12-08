@@ -6,7 +6,38 @@ import {
   HISTORY_TURNS, MAX_QUESTION_LENGTH, OFFLINE_TEXT,
   type AssistantMessage, type ChatRequest, type Turn, type UserMessage,
 } from "@/lib/chat/protocol";
+import { clearSessionToken, getSessionToken } from "@/lib/chat/session-client";
 import { applyEvent, parseEvents } from "@/lib/chat/stream";
+
+const SITE_KEY = process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY;
+
+/** Where Turnstile may show a challenge: the slot above the chat box, or a hidden fallback. */
+function turnstileSlot(): HTMLElement {
+  const slot = document.querySelector<HTMLElement>("[data-turnstile]");
+  if (slot) return slot;
+  const el = document.createElement("div");
+  el.hidden = true;
+  document.body.appendChild(el);
+  return el;
+}
+
+/** POSTs a question with a session token when the bot check is on; renews an expired session once. */
+async function postQuestion(body: ChatRequest, signal: AbortSignal): Promise<Response> {
+  const send = async () => {
+    const sessionToken = SITE_KEY ? await getSessionToken(SITE_KEY, turnstileSlot()) : undefined;
+    return fetch("/api/chat", {
+      method: "POST",
+      headers: { "content-type": "application/json" },
+      // hp is the honeypot field in the chat box: people never see it, so it's empty unless a bot filled it in.
+      body: JSON.stringify({ ...body, hp: document.querySelector<HTMLInputElement>("[data-hp]")?.value ?? "", ...(sessionToken ? { sessionToken } : {}) }),
+      signal,
+    });
+  };
+  const res = await send();
+  if (res.status !== 401 || !SITE_KEY) return res;
+  clearSessionToken();
+  return send();
+}
 
 export type ChatMessage = UserMessage | AssistantMessage;
 
@@ -75,12 +106,7 @@ export function ChatProvider({ children }: { children: ReactNode }) {
 
     void (async () => {
       try {
-        const res = await fetch("/api/chat", {
-          method: "POST",
-          headers: { "content-type": "application/json" },
-          body: JSON.stringify(body),
-          signal: abort.signal,
-        });
+        const res = await postQuestion(body, abort.signal);
         if (!res.ok || !res.body) throw new Error(`chat request failed: ${res.status}`);
         for await (const ev of parseEvents(res.body)) update(reply.id, (m) => applyEvent(m, ev));
         // A stream that ended without saying anything (e.g. the server was cut off) must not look broken.
