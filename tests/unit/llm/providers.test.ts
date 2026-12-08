@@ -57,3 +57,9 @@ test("the chain follows LLM_ORDER and skips providers without keys", () => {
   const chain = buildChain(getServerEnv({ LLM_ORDER: "groq,gemini,cloudflare", GROQ_API_KEY: "g", GEMINI_API_KEY: "m" }));
   expect(chain.map((p) => p.name)).toEqual(["groq", "gemini"]);
 });
+
+test("Gemini thinking is off, so the token budget goes to the answer", async () => {
+  const f = vi.spyOn(globalThis, "fetch").mockResolvedValue(sse(['data: {"candidates":[{"content":{"parts":[{"text":"x"}]}}]}\n\n']));
+  await collect(geminiProvider("K", "gemini-x").stream(prompt, new AbortController().signal));
+  expect(JSON.parse((f.mock.calls[0][1] as RequestInit).body as string).generationConfig.thinkingConfig).toEqual({ thinkingBudget: 0 });
+});

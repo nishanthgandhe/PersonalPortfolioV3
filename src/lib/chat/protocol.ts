@@ -31,6 +31,8 @@ export type UserMessage = { id: string; role: "user"; text: string };
 
 export const CHAT_CONTENT_TYPE = "application/x-ndjson";
 export const MAX_QUESTION_LENGTH = 500;
+/** Earlier answers come back in the history; they're longer than questions (the prompt clips them again). */
+export const MAX_HISTORY_REPLY_LENGTH = 2000;
 export const HISTORY_TURNS = 6;
 
 export const OFFLINE_TEXT = "The chat is resting for a moment. Everything's still in the other tabs.";

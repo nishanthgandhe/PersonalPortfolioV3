@@ -3,7 +3,7 @@
 import { usePathname, useRouter } from "next/navigation";
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import {
-  HISTORY_TURNS, MAX_QUESTION_LENGTH, OFFLINE_TEXT,
+  HISTORY_TURNS, MAX_HISTORY_REPLY_LENGTH, MAX_QUESTION_LENGTH, OFFLINE_TEXT,
   type AssistantMessage, type ChatRequest, type Turn, type UserMessage,
 } from "@/lib/chat/protocol";
 import { clearSessionToken, getSessionToken } from "@/lib/chat/session-client";
@@ -59,7 +59,7 @@ export function useChat(): ChatApi {
 function toHistory(messages: ChatMessage[]): Turn[] {
   return messages
     .filter((m) => m.role === "user" || m.state === "done")
-    .map((m) => ({ role: m.role, content: m.text }))
+    .map((m) => ({ role: m.role, content: m.role === "assistant" ? m.text.trim().slice(0, MAX_HISTORY_REPLY_LENGTH) : m.text }))
     .slice(-HISTORY_TURNS);
 }
 

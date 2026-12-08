@@ -39,3 +39,17 @@ test("keys are short, stable HMAC hashes that don't contain the input", () => {
   expect(hashKey("9.9.9.9", "other")).not.toBe(k);
   expect(LIMITS).toEqual({ sessionPerHour: 20, ipPerHour: 40, sessionsPerIpPerHour: 10, llmPerDay: 300, duplicateWindowSec: 15 });
 });
+
+test("a long earlier answer in the history is accepted (follow-ups after long answers)", () => {
+  const raw = body({ messages: [{ role: "user", content: "How does Heimdall work?" }, { role: "assistant", content: "a".repeat(1200) }, { role: "user", content: "what stack?" }], hp: "" });
+  expect(screen(headers(), raw).ok).toBe(true);
+  expect(screen(headers(), body({ messages: [{ role: "user", content: "a".repeat(501) }] })).ok).toBe(false);
+});
+
+test("real phones whose model names contain 'bot' get through; crawlers don't", () => {
+  const cubot = "Mozilla/5.0 (Linux; Android 12; CUBOT_X30 Build/SP1A) AppleWebKit/537.36 Chrome/131 Mobile Safari/537.36";
+  expect(screen(headers({ "user-agent": cubot }), ask("hi")).ok).toBe(true);
+  for (const ua of ["Mozilla/5.0 (compatible; Googlebot/2.1; +http://www.google.com/bot.html)", "Mozilla/5.0 AppleWebKit/537.36 (KHTML, like Gecko; compatible; GPTBot/1.2)"]) {
+    expect(screen(headers({ "user-agent": ua }), ask("hi")).ok).toBe(false);
+  }
+});

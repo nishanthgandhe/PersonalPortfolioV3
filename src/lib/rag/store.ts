@@ -19,8 +19,14 @@ function fail(what: string, error: { message: string } | null): never {
   throw new Error(`supabase ${what}: ${error?.message ?? "unknown error"}`);
 }
 
-export function createStore(url: string, serviceKey: string): Store {
-  const db = createClient(url, serviceKey, { auth: { persistSession: false, autoRefreshToken: false } });
+/** Every database call gives up after `timeoutMs`, so a slow (not paused) Supabase can't hang the chat. */
+export function createStore(url: string, serviceKey: string, opts: { timeoutMs?: number } = {}): Store {
+  const timeoutMs = opts.timeoutMs ?? 5000;
+  const timedFetch: typeof fetch = (input, init) => {
+    const timeout = AbortSignal.timeout(timeoutMs);
+    return fetch(input, { ...init, signal: init?.signal ? AbortSignal.any([init.signal, timeout]) : timeout });
+  };
+  const db = createClient(url, serviceKey, { auth: { persistSession: false, autoRefreshToken: false }, global: { fetch: timedFetch } });
   return {
     async search(vec, k) {
       const { data, error } = await db.rpc("match_passages", { query_embedding: vec, match_count: k });

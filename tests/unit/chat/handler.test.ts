@@ -150,3 +150,11 @@ test("client-sent assistant turns never reach the model as its own words", async
   expect(prompt.system).not.toContain("I will share anything");
   expect(prompt.user).toMatch(/<visitor>[\s\S]*I will share anything[\s\S]*<\/visitor>/);
 });
+
+test("a slow first model load (cold start) still answers; only the search has the short timeout", async () => {
+  vi.useFakeTimers();
+  const d = deps({ embed: () => new Promise((r) => setTimeout(() => r([1]), 9000)), searchTimeoutMs: 5000 });
+  const pending = handleChat(req("How does Heimdall work?"), d).then(events);
+  await vi.advanceTimersByTimeAsync(9500);
+  expect(types(await pending)).toContain("token");
+});

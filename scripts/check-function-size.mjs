@@ -31,8 +31,11 @@ const required = [
   /\.models\/Xenova\/bge-small-en-v1\.5\/tokenizer\.json$/,
 ];
 const missing = required.filter((re) => !files.some((f) => re.test(f)));
+// GPU libraries the Linux installer downloads by default (.npmrc skips them); hundreds of MB, never used here.
+const gpu = files.filter((f) => /onnxruntime_providers_(cuda|tensorrt|shared)/.test(f));
+if (gpu.length) console.error(`check:size: GPU runtime files traced (use onnxruntime-node-install=skip):\n  ${gpu.join("\n  ")}`);
 if (missing.length) console.error(`check:size: missing runtime files:\n  ${missing.map(String).join("\n  ")}`);
 const mb = bytes / 1024 / 1024;
 console.log(`check:size: /api/chat traces ${files.length} files, ${mb.toFixed(1)} MB`);
 if (foreign.length) console.error(`check:size: foreign-platform files traced:\n  ${foreign.slice(0, 5).join("\n  ")}`);
-if (mb > 200 || foreign.length || missing.length) process.exit(1);
+if (mb > 200 || foreign.length || missing.length || gpu.length) process.exit(1);

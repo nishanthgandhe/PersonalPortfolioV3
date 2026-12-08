@@ -47,7 +47,8 @@ export function geminiProvider(key: string, model: string): Provider {
         body: JSON.stringify({
           systemInstruction: { parts: [{ text: p.system }] },
           contents: [{ role: "user", parts: [{ text: p.user }] }],
-          generationConfig: { maxOutputTokens: MAX_TOKENS, temperature: TEMPERATURE },
+          // 2.5 models count thinking against maxOutputTokens; off, so the whole budget is the answer.
+          generationConfig: { maxOutputTokens: MAX_TOKENS, temperature: TEMPERATURE, thinkingConfig: { thinkingBudget: 0 } },
         }),
       });
       for await (const data of parseSSE(body)) {

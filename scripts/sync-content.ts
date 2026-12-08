@@ -19,7 +19,7 @@ async function main() {
     return;
   }
   try {
-    const res = await syncContent(createStore(env.supabaseUrl, env.supabaseServiceKey), getPassages(), embedPassages);
+    const res = await syncContent(createStore(env.supabaseUrl, env.supabaseServiceKey, { timeoutMs: 60_000 }), getPassages(), embedPassages);
     console.log(`sync: upserted ${res.upserted}, removed ${res.removed}, unchanged ${res.unchanged}`);
   } catch (e) {
     console.error(`sync: FAILED — the chat will be offline until the next deploy\n  ${(e as Error).message}`);

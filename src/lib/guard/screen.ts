@@ -1,18 +1,20 @@
 import { createHmac } from "node:crypto";
 import { z } from "zod";
-import { HISTORY_TURNS, MAX_QUESTION_LENGTH, type ChatRequest } from "@/lib/chat/protocol";
+import { HISTORY_TURNS, MAX_HISTORY_REPLY_LENGTH, MAX_QUESTION_LENGTH, type ChatRequest } from "@/lib/chat/protocol";
 
 /** Sized for a personal site with a handful of visitors: generous for people, stingy for scripts. */
 export const LIMITS = { sessionPerHour: 20, ipPerHour: 40, sessionsPerIpPerHour: 10, llmPerDay: 300, duplicateWindowSec: 15 };
 
 const MAX_BODY_BYTES = 16 * 1024;
-const NON_BROWSER = /curl|wget|python|httpclient|okhttp|go-http|java\/|libwww|scrapy|bot|spider|crawl/i;
+// "bot" only as its own word or a crawler's "SomethingBot/1.0", so phones like CUBOT_X30 aren't caught.
+const NON_BROWSER = /curl|wget|python|httpclient|okhttp|go-http|java\/|libwww|scrapy|\bbot\b|bot\/|spider|crawl/i;
 
-const turn = z.object({
-  role: z.enum(["user", "assistant"]),
-  // Same unit as the chat box's counter (UTF-16 length): zod's .max() counts code points instead.
-  content: z.string().trim().min(1).refine((s) => s.length <= MAX_QUESTION_LENGTH, "too long"),
-});
+// Lengths use the chat box's unit (UTF-16 length): zod's .max() counts code points instead.
+const text = (max: number) => z.string().trim().min(1).refine((s) => s.length <= max, "too long");
+const turn = z.discriminatedUnion("role", [
+  z.object({ role: z.literal("user"), content: text(MAX_QUESTION_LENGTH) }),
+  z.object({ role: z.literal("assistant"), content: text(MAX_HISTORY_REPLY_LENGTH) }),
+]);
 
 export const chatRequestSchema = z.object({
   messages: z.array(turn).min(1).max(HISTORY_TURNS * 2)

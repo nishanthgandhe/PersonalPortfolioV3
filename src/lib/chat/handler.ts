@@ -19,6 +19,7 @@ export type ChatDeps = {
   diagramFor: (sourceId: string) => DiagramRef | undefined;
   now: () => number;
   searchTimeoutMs?: number;
+  embedTimeoutMs?: number;
 };
 
 const HOW = /\b(how|work|works|architecture|design|built|build)\b/i;
@@ -90,7 +91,11 @@ export async function handleChat(req: Request, deps: ChatDeps | null): Promise<R
 
     let found: Awaited<ReturnType<typeof retrieve>>;
     try {
-      found = await withTimeout(retrieve(question, history, { embed: deps.embed, search: store.search }), deps.searchTimeoutMs ?? 5000);
+      // The first question on a cold instance loads the model (several seconds), so it gets its own, longer budget.
+      found = await retrieve(question, history, {
+        embed: (q) => withTimeout(deps.embed(q), deps.embedTimeoutMs ?? 20_000),
+        search: (vec, k) => withTimeout(store.search(vec, k), deps.searchTimeoutMs ?? 5000),
+      });
     } catch {
       return send({ type: "offline", text: OFFLINE_TEXT });
     }

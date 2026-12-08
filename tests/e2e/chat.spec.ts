@@ -214,3 +214,22 @@ test.describe("bot check and session", () => {
     await expect(page.getByText(/chat is resting/)).toBeVisible();
   });
 });
+
+test("a follow-up after a very long answer sends history the server accepts", async ({ page }) => {
+  const bodies: { messages: { role: string; content: string }[] }[] = [];
+  await page.route("/api/chat", async (r) => {
+    bodies.push(JSON.parse(r.request().postData() ?? "{}"));
+    const text = bodies.length === 1 ? "word ".repeat(600) : "Short follow-up.";
+    await r.fulfill({ status: 200, contentType: "application/x-ndjson", body: ndjson({ type: "token", text }, { type: "done" }) });
+  });
+  await page.goto("/");
+  await composer(page).fill("tell me everything");
+  await composer(page).press("Enter");
+  await expect(page.getByText(/word word word/).first()).toBeVisible();
+  await composer(page).fill("and then?");
+  await composer(page).press("Enter");
+  await expect(page.getByText("Short follow-up.")).toBeVisible();
+  const reply = bodies[1].messages.find((m) => m.role === "assistant");
+  expect(reply?.content.length).toBeGreaterThan(0);
+  expect(reply!.content.length).toBeLessThanOrEqual(2000);
+});
