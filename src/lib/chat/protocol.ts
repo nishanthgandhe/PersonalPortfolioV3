@@ -1,7 +1,7 @@
 // Shared contract between the chat UI (Plan 1) and the RAG backend (Plan 2). Do not rename.
 
 export type Turn = { role: "user" | "assistant"; content: string };
-export type ChatRequest = { messages: Turn[]; sessionToken?: string };
+export type ChatRequest = { messages: Turn[]; sessionToken?: string; hp?: string }; // hp: honeypot, always empty from real visitors
 export type Source = { id: string; title: string; href: string; passage: string };
 export type DiagramRef = { slug: string; title: string; figure: string; date: string; caption: string };
 
