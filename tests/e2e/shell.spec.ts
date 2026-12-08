@@ -41,3 +41,24 @@ test("sidebar shows the owner's name from the Resume file", async ({ page }, inf
   await page.goto("/");
   await expect(page.getByRole("complementary").getByText("Nishanth Gandhe", { exact: true })).toBeVisible();
 });
+
+test("the active tab is underlined, and the mark slides to a newly chosen tab", async ({ page }, info) => {
+  test.skip(info.project.name === "phone", "the sidebar is desktop-only");
+  const fits = (tab: string) =>
+    page.evaluate((label) => {
+      const mark = document.querySelector("aside [data-tab-mark]")?.getBoundingClientRect();
+      const link = [...document.querySelectorAll("aside nav a")].find((a) => a.textContent === label);
+      const text = link?.querySelector("span")?.getBoundingClientRect();
+      if (!mark || !text) return false;
+      return (
+        Math.abs(mark.left - text.left) < 1.5 &&
+        Math.abs(mark.width - text.width) < 1.5 &&
+        mark.top >= text.bottom && mark.top - text.bottom < 8 && mark.height <= 3
+      );
+    }, tab);
+  await page.goto("/projects");
+  await expect.poll(() => fits("Projects")).toBe(true);
+  await page.locator("aside nav").getByRole("link", { name: "Experience" }).click();
+  await expect(page).toHaveURL(/\/experience$/);
+  await expect.poll(() => fits("Experience"), { timeout: 3000 }).toBe(true);
+});

@@ -22,6 +22,17 @@ body {
   text-rendering: optimizeLegibility;
 }
 
+/* Browser surfaces in the palette: selection, caret and scrollbars. */
+::selection {
+  background: #cdd9ff;
+  color: var(--c-ink);
+}
+
+html {
+  scrollbar-color: #c3c9dc transparent;
+  caret-color: var(--c-blue);
+}
+
 h1,
 h2,
 h3 {

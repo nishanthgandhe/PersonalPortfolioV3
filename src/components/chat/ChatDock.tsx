@@ -53,7 +53,7 @@ export default function ChatDock() {
           value={value}
           onChange={(e) => { setValue(e.target.value); grow(); }}
           onKeyDown={onKeyDown}
-          placeholder="Ask about my projects, my work, or anything else"
+          placeholder="Ask a question about me or my work"
           aria-label="Ask about my projects, my work, or anything else"
           aria-describedby="chat-hint"
         />

@@ -1,6 +1,6 @@
 /* ---------- greeting ---------- */
 .hello {
-  padding-top: 7vh;
+  padding-top: clamp(0px, 4vh, 40px);
 }
 
 .hello h1 {

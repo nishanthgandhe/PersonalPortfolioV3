@@ -66,8 +66,19 @@
   scroll-margin-top: 80px;
 }
 
+/* A linked job flashes once so the eye lands on it, then settles back to the page. */
 .job:target {
-  background: linear-gradient(90deg, var(--c-glow), transparent 70%);
+  animation: arrive 2.4s var(--ease-out) 0.3s;
+}
+
+@keyframes arrive {
+  from,
+  25% {
+    background-color: var(--c-glow);
+  }
+  to {
+    background-color: transparent;
+  }
 }
 
 .jobSummary {
@@ -84,6 +95,7 @@
 }
 
 .when {
+  font-variant-numeric: tabular-nums;
   color: var(--c-muted);
   font-size: var(--t-sm);
   padding-top: 6px;
@@ -196,27 +208,57 @@
 }
 
 .contacts a {
-  display: flex;
-  justify-content: space-between;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto 18px;
+  align-items: center;
   gap: 16px;
-  padding: 18px 2px;
+  padding: 22px 4px;
   text-decoration: none;
-  font-size: var(--t-lg);
-  font-weight: 600;
+  font-size: var(--t-xl);
+  font-weight: 700;
+  letter-spacing: -0.02em;
   overflow-wrap: anywhere;
+}
+
+.contacts a b {
+  font: inherit;
+  transition: transform 0.35s var(--ease-out), color 0.2s;
 }
 
 .contacts a span {
   color: var(--c-muted);
   font-weight: 400;
   font-size: var(--t-sm);
+  letter-spacing: 0;
 }
 
-.contacts a:hover {
-  color: var(--c-blue-text);
+.contacts a svg {
+  color: var(--c-muted);
+  transition: transform 0.35s var(--ease-out), color 0.2s;
+}
+
+.contacts a:hover b {
+  color: var(--c-blue);
+  transform: translateX(8px);
+}
+
+.contacts a:hover svg {
+  color: var(--c-blue);
+  transform: translate(2px, -2px);
 }
 
 @media (max-width: 819px) {
+  .contacts a {
+    grid-template-columns: minmax(0, 1fr) 18px;
+    gap: 2px 16px;
+  }
+  .contacts a span {
+    grid-row: 2;
+  }
+  .contacts a svg {
+    grid-column: 2;
+    grid-row: 1 / span 2;
+  }
   .job {
     scroll-margin-top: 70px;
   }

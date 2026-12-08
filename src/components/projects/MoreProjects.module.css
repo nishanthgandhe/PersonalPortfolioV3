@@ -67,6 +67,7 @@
 }
 
 .date {
+  font-variant-numeric: tabular-nums;
   flex: none;
   color: var(--c-muted);
   font-size: var(--t-sm);
@@ -74,6 +75,9 @@
 
 .summary {
   margin: 4px 0 0;
+  font-size: var(--t-sm);
+  line-height: 1.55;
+  text-wrap: pretty;
   overflow-wrap: anywhere;
 }
 

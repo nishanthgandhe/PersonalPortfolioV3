@@ -59,7 +59,9 @@
 
 .panel a[aria-current="page"] {
   color: #fff;
-  background: var(--c-night-raised);
+  font-weight: 600;
+  text-decoration: underline 2px var(--c-blue);
+  text-underline-offset: 7px;
 }
 
 .menu:focus-visible,

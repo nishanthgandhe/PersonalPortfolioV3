@@ -15,11 +15,17 @@ type Props = { name: string; tagline?: string; links: ContactLink[] };
 export default function Sidebar({ name, tagline, links }: Props) {
   const pathname = usePathname();
   const navRef = useRef<HTMLElement>(null);
-  const [pill, setPill] = useState<{ y: number; h: number } | null>(null);
+  const [mark, setMark] = useState<{ x: number; y: number; w: number } | null>(null);
 
+  // The mark sits just under the active tab's label and slides when the tab changes.
   useLayoutEffect(() => {
     const active = navRef.current?.querySelector<HTMLAnchorElement>('a[aria-current="page"]');
-    setPill(active ? { y: active.offsetTop, h: active.offsetHeight } : null);
+    const label = active?.querySelector("span");
+    setMark(
+      active && label
+        ? { x: active.offsetLeft + label.offsetLeft, y: active.offsetTop + label.offsetTop + label.offsetHeight + 3, w: label.offsetWidth }
+        : null,
+    );
   }, [pathname]);
 
   return (
@@ -29,17 +35,18 @@ export default function Sidebar({ name, tagline, links }: Props) {
         {tagline && <span>{tagline}</span>}
       </div>
       <NewChatButton className={styles.newChat} />
-      <nav ref={navRef} aria-label="Main" className={styles.nav} data-ready={pill ? "true" : undefined}>
-        {pill && (
+      <nav ref={navRef} aria-label="Main" className={styles.nav} data-ready={mark ? "true" : undefined}>
+        {mark && (
           <span
-            className={styles.pill}
+            className={styles.mark}
+            data-tab-mark
             aria-hidden="true"
-            style={{ transform: `translateY(${pill.y}px)`, height: pill.h }}
+            style={{ transform: `translate(${mark.x}px, ${mark.y}px) scaleX(${mark.w / 100})` }}
           />
         )}
         {TABS.map((t) => (
           <Link key={t.href} href={t.href} aria-current={isActive(pathname, t.href) ? "page" : undefined}>
-            {t.label}
+            <span>{t.label}</span>
           </Link>
         ))}
       </nav>

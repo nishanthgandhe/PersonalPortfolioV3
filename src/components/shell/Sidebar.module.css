@@ -34,15 +34,17 @@
   gap: 2px;
 }
 
-/* Plain on purpose: the owner flagged the mockup's glow block for the polish pass. */
-.pill {
+/* The active tab: a short system-blue rule under its label that slides between tabs. */
+.mark {
   position: absolute;
   top: 0;
   left: 0;
-  right: 0;
-  background: var(--c-night-raised);
-  border-radius: 9px;
-  transition: transform 0.45s var(--ease-out), height 0.45s var(--ease-out);
+  width: 100px; /* scaled to the label's width, so only transform animates */
+  height: 2px;
+  background: var(--c-blue);
+  transform-origin: 0 0;
+  pointer-events: none;
+  transition: transform 0.5s var(--ease-out);
 }
 
 .nav a {
@@ -59,8 +61,16 @@
   transition: color 0.2s;
 }
 
+.nav a span {
+  transition: transform 0.3s var(--ease-out);
+}
+
 .nav a:hover {
   color: #fff;
+}
+
+.nav a:not([aria-current]):hover span {
+  transform: translateX(3px);
 }
 
 .nav a[aria-current="page"] {
@@ -68,9 +78,10 @@
   font-weight: 600;
 }
 
-/* Before the pill is measured (or without JavaScript), the active link carries the background itself. */
-.nav:not([data-ready]) a[aria-current="page"] {
-  background: var(--c-night-raised);
+/* Before the mark is measured (or without JavaScript), the active label carries its own underline. */
+.nav:not([data-ready]) a[aria-current="page"] span {
+  text-decoration: underline 2px var(--c-blue);
+  text-underline-offset: 6px;
 }
 
 .nav a:focus-visible,

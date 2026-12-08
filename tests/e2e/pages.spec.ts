@@ -17,7 +17,7 @@ test("each job shows its role, dates and one-line summary while closed", async (
   const job = page.locator("#state-farm");
   await expect(job.getByText("Software Engineering Intern")).toBeVisible();
   await expect(job.getByText(/May 2025/)).toBeVisible();
-  await expect(job.getByText(/400% faster feature flag system/)).toBeVisible();
+  await expect(job.getByText(/feature flag system 400% faster/)).toBeVisible();
 });
 
 test("experience anchors from chat sources open and land on the job", async ({ page }) => {
@@ -107,4 +107,11 @@ test("About me has the portrait, classes and interests, and no random facts", as
   for (const img of await main.locator("img").all()) {
     expect(await img.evaluate((e: HTMLImageElement) => e.complete && e.naturalWidth > 0)).toBe(true);
   }
+});
+
+test("a linked job flashes a highlight, then settles back to the page", async ({ page }) => {
+  await page.goto("/experience#capital-one");
+  await page.waitForTimeout(3200);
+  const bg = await page.locator("#capital-one").evaluate((el) => getComputedStyle(el).backgroundImage);
+  expect(bg).toBe("none");
 });
