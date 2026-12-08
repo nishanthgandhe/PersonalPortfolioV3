@@ -20,7 +20,19 @@ for (const f of files) {
     if (st.isFile()) bytes += st.size;
   } catch {}
 }
+// What the embedding model needs at runtime on Vercel (Linux x64). Tracing misses these unless
+// next.config.ts lists them, so a build without them would only fail in production.
+const required = [
+  /onnxruntime-node\/dist\/index\.js$/,
+  /onnxruntime-node\/bin\/napi-v\d+\/linux\/x64\/onnxruntime_binding\.node$/,
+  /onnxruntime-node\/bin\/napi-v\d+\/linux\/x64\/libonnxruntime\.so/,
+  /onnxruntime-common\/package\.json$/,
+  /\.models\/Xenova\/bge-small-en-v1\.5\/.*\.onnx$/,
+  /\.models\/Xenova\/bge-small-en-v1\.5\/tokenizer\.json$/,
+];
+const missing = required.filter((re) => !files.some((f) => re.test(f)));
+if (missing.length) console.error(`check:size: missing runtime files:\n  ${missing.map(String).join("\n  ")}`);
 const mb = bytes / 1024 / 1024;
 console.log(`check:size: /api/chat traces ${files.length} files, ${mb.toFixed(1)} MB`);
 if (foreign.length) console.error(`check:size: foreign-platform files traced:\n  ${foreign.slice(0, 5).join("\n  ")}`);
-if (mb > 200 || foreign.length) process.exit(1);
+if (mb > 200 || foreign.length || missing.length) process.exit(1);
