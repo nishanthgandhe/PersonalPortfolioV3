@@ -10,9 +10,10 @@
     "test": "vitest run",
     "e2e": "playwright test",
     "models": "node scripts/fetch-model.mjs",
-    "prebuild": "npm run models",
+    "prebuild": "npm run models && npm run sync",
     "pretest": "npm run models",
-    "check:size": "node scripts/check-function-size.mjs"
+    "check:size": "node scripts/check-function-size.mjs",
+    "sync": "tsx --conditions=react-server scripts/sync-content.ts"
   },
   "dependencies": {
     "@huggingface/transformers": "^4.3.2",
