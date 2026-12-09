@@ -6,6 +6,7 @@ import {
   HISTORY_TURNS, MAX_HISTORY_REPLY_LENGTH, MAX_QUESTION_LENGTH, OFFLINE_TEXT,
   type AssistantMessage, type ChatRequest, type Turn, type UserMessage,
 } from "@/lib/chat/protocol";
+import { loadThread, saveThread } from "@/lib/chat/persist";
 import { clearSessionToken, getSessionToken } from "@/lib/chat/session-client";
 import { applyEvent, parseEvents } from "@/lib/chat/stream";
 
@@ -79,6 +80,23 @@ export function ChatProvider({ children }: { children: ReactNode }) {
   const controller = useRef<AbortController | null>(null);
   useEffect(() => { messagesRef.current = messages; }, [messages]);
   useEffect(() => { pathnameRef.current = pathname; }, [pathname]);
+
+  // Bring the conversation back after a full page load (not a refresh), then keep the saved copy current.
+  const restored = useRef(false);
+  useEffect(() => {
+    const nav = performance.getEntriesByType("navigation")[0] as PerformanceNavigationTiming | undefined;
+    const saved = loadThread(sessionStorage, nav?.type);
+    restored.current = true;
+    if (saved.length === 0) return;
+    // New ids must not collide with restored ones (New chat doesn't restart the counter).
+    nextId.current = Math.max(...saved.map((m) => Number(m.id.slice(1)) || 0)) + 1;
+    messagesRef.current = saved;
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- sessionStorage only exists in the browser, after hydration
+    setMessages(saved);
+  }, []);
+  useEffect(() => {
+    if (restored.current) saveThread(sessionStorage, messages);
+  }, [messages]);
 
   const update = useCallback((id: string, fn: (m: AssistantMessage) => AssistantMessage) => {
     setMessages((prev) => prev.map((m) => (m.id === id && m.role === "assistant" ? fn(m) : m)));
