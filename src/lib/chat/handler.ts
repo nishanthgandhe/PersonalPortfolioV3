@@ -1,5 +1,6 @@
 import { CHAT_CONTENT_TYPE, OFFLINE_TEXT, type ChatEvent, type DiagramRef } from "./protocol";
 import { FALLBACK_NOTE, RATE_LIMIT_TEXT, UNKNOWN_TEXT } from "./copy";
+import { smallTalkReply } from "./smalltalk";
 import type { SuggestedAnswer } from "./suggested";
 import { hashKey, LIMITS, screen } from "@/lib/guard/screen";
 import { verifySession } from "@/lib/guard/session";
@@ -80,6 +81,12 @@ export async function handleChat(req: Request, deps: ChatDeps | null): Promise<R
       (await store.bumpUsage(`i:${hashKey(screened.ip, secret)}`, 3600, LIMITS.ipPerHour)) &&
       (await store.bumpUsage(`d:${session.sid}:${hashKey(question.toLowerCase(), secret)}`, LIMITS.duplicateWindowSec, 1));
     if (!allowed) return send({ type: "error", text: RATE_LIMIT_TEXT });
+
+    const chit = smallTalkReply(question);
+    if (chit) {
+      for (const text of slices(chit)) send({ type: "token", text });
+      return;
+    }
 
     const cached = deps.suggested(question);
     if (cached) {

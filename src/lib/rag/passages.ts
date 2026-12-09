@@ -95,6 +95,12 @@ export function getPassages(dir: string = CONTENT_DIR): Passage[] {
   // Placeholder notes hold instructions to the owner, not facts, so the chat never sees them.
   const notes = NOTE_NAMES.map((n) => getNote(n, dir)).filter((n) => !n.placeholder).flatMap((n) => {
     if (n.name === "resume") return toPassages("note:resume", n.title, "/resume", resumeBlocks(getResume(dir)));
+    // A short note stays whole, with its subheadings kept as labels: split into tiny pieces, a question
+    // like "what classes have you taken?" only reached two of them.
+    const whole = markdownToText(n.bodyMarkdown.replace(/^#{2,3}\s+(.+?)\s*#*\s*$/gm, "\n$1:\n"));
+    if (`${n.title} — ${n.title}\n${whole}`.length <= MAX_PASSAGE_CHARS) {
+      return toPassages(`note:${n.name}`, n.title, "/about", [{ heading: n.title, text: whole }]);
+    }
     return toPassages(`note:${n.name}`, n.title, "/about", sections(n.bodyMarkdown, { heading: n.title, text: "" }));
   });
   return [...projects, ...jobs, ...notes];
