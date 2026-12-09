@@ -233,3 +233,61 @@ test("a follow-up after a very long answer sends history the server accepts", as
   expect(reply?.content.length).toBeGreaterThan(0);
   expect(reply!.content.length).toBeLessThanOrEqual(2000);
 });
+
+test.describe("the conversation across full page loads", () => {
+  const answer = (page: import("@playwright/test").Page) => page.route("/api/chat", (route) => route.fulfill({ status: 200, contentType: "application/x-ndjson",
+    body: ndjson({ type: "retrieval", sources: [{ id: "note:contact", title: "Contact", href: "/contact", passage: "My LinkedIn" }] },
+      { type: "token", text: "My LinkedIn is on the Contact page." }, { type: "done" }) }));
+
+  test("survives a full page load to another page and back", async ({ page }) => {
+    await answer(page);
+    await page.goto("/");
+    await composer(page).fill("whats his linkedin");
+    await composer(page).press("Enter");
+    await expect(page.getByText("My LinkedIn is on the Contact page.")).toBeVisible();
+    await page.goto("/contact"); // a hard navigation, like the one after a new deploy
+    await goTab(page, "Ask me");
+    await expect(page.getByText("whats his linkedin")).toBeVisible();
+    await expect(page.getByText("My LinkedIn is on the Contact page.")).toBeVisible();
+    await page.goto("/");
+    await expect(page.getByText("My LinkedIn is on the Contact page.")).toBeVisible();
+  });
+
+  test("a follow-up after the page load still sends the earlier turns", async ({ page }) => {
+    await answer(page);
+    await page.goto("/");
+    await composer(page).fill("whats his linkedin");
+    await composer(page).press("Enter");
+    await expect(page.getByText("My LinkedIn is on the Contact page.")).toBeVisible();
+    await page.goto("/");
+    const sent = page.waitForRequest("/api/chat");
+    await composer(page).fill("and his github?");
+    await composer(page).press("Enter");
+    const body = (await sent).postDataJSON() as { messages: { content: string }[] };
+    expect(body.messages.map((m) => m.content)).toEqual(["whats his linkedin", "My LinkedIn is on the Contact page.", "and his github?"]);
+  });
+
+  test("refresh still starts a fresh chat", async ({ page }) => {
+    await answer(page);
+    await page.goto("/");
+    await composer(page).fill("whats his linkedin");
+    await composer(page).press("Enter");
+    await expect(page.getByText("My LinkedIn is on the Contact page.")).toBeVisible();
+    await page.reload();
+    await expect(page.getByRole("button", { name: "How does Heimdall work?" })).toBeVisible();
+    await expect(page.getByText("whats his linkedin")).toHaveCount(0);
+  });
+
+  test("New chat is remembered too: a page load afterwards shows the greeting", async ({ page }) => {
+    await answer(page);
+    await page.goto("/");
+    await composer(page).fill("whats his linkedin");
+    await composer(page).press("Enter");
+    await expect(page.getByText("My LinkedIn is on the Contact page.")).toBeVisible();
+    await newChat(page);
+    await page.goto("/contact");
+    await page.goto("/");
+    await expect(page.getByRole("button", { name: "How does Heimdall work?" })).toBeVisible();
+    await expect(page.getByText("whats his linkedin")).toHaveCount(0);
+  });
+});
