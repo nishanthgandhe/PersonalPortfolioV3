@@ -53,3 +53,8 @@ test("rule 7 asks for the owner marker on personal questions the notes don't ans
   expect(system).toContain("about Nishanth but the notes don't answer it");
   expect(system).toMatch(/always use the "I don't know" wording/i);
 });
+
+test("rule 7 never flags the private topics from rule 2", () => {
+  const { system } = buildPrompt({ question: "q", history: [], matches: [] });
+  expect(system).toMatch(/never add it for the private topics in rule 2/i);
+});
