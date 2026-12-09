@@ -21,7 +21,18 @@ export function fakeOwnerStore(opts: { nearest?: number } = {}) {
       questions.set(id, row);
       return { ...row };
     },
-    async incrementCount(id) { const q = questions.get(id)!; q.count++; return { ...q }; },
+    async incrementCount(id) {
+      const q = questions.get(id);
+      if (!q || (q.status !== "waiting" && q.status !== "pinged")) return null;
+      q.count++;
+      return { ...q };
+    },
+    async transition(id, expected, patch) {
+      const q = questions.get(id);
+      if (!q || q.status !== expected) return null;
+      Object.assign(q, patch);
+      return { ...q };
+    },
     async getQuestion(id) { const q = questions.get(id); return q ? { ...q } : null; },
     async updateQuestion(id, patch) { const q = questions.get(id); if (q) Object.assign(q, patch); },
     async waiting(limit) { return [...questions.values()].filter((q) => q.status === "waiting").sort((a, b) => a.createdAt.localeCompare(b.createdAt)).slice(0, limit).map((q) => ({ ...q })); },

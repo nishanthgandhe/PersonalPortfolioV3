@@ -1,5 +1,5 @@
-import type { Discord, DiscordMessage } from "./api";
-import { answeredMessage, answerModal, ignoredMessage, MAX_ANSWER_LENGTH, neverMessage, parseCustomId, pingMessage, type OwnerAction } from "./messages";
+import type { Discord } from "./api";
+import { answerModal, MAX_ANSWER_LENGTH, messageFor, parseCustomId, type OwnerAction } from "./messages";
 import { verifyDiscordRequest } from "./verify";
 import type { OwnerQuestion, OwnerStore, QuestionStatus } from "@/lib/owner/store";
 import type { Passage } from "@/lib/rag/passages";
@@ -39,14 +39,18 @@ const DEFERRED_UPDATE = { type: 6 };
 
 export const learnedId = (questionId: string) => `learned:${questionId}#0`;
 
+/** Visitor text quoted inside a note: one line, no quotes or angle brackets that could pose as markup. */
+const quoteVisitor = (s: string) => [...s.replace(/\s+/g, " ").replace(/["<>]/g, "'").trim()].slice(0, 300).join("");
+
+/** His answer is the fact; the visitor's question is quoted as context only (the prompt says so too). */
 export function learnedPassage(q: OwnerQuestion, answer: string): Passage {
   return {
     id: learnedId(q.id),
     sourceId: `learned:${q.id}`,
     title: "Answered by Nishanth",
     href: "/about",
-    heading: q.question,
-    text: `Answered by Nishanth — ${q.question}\n${answer}`,
+    heading: "Answered by Nishanth",
+    text: `Answered by Nishanth\nA visitor asked: “${quoteVisitor(q.question)}”. Nishanth's answer: ${answer.replace(/\s+/g, " ").trim()}`,
   };
 }
 
@@ -76,19 +80,30 @@ export async function handleInteraction(req: Request, deps: InteractionDeps | nu
 
   const { store, discord } = deps;
   const token = i.token ?? "";
-  const later = (work: () => Promise<DiscordMessage>) => {
-    deps.defer(async () => {
+
+  /**
+   * Claims the new status atomically now (so a second, different tap is "already handled"), then
+   * does the slow part after the response. If that fails, the status is put back and the DM is
+   * redrawn for whatever the status really is, so his buttons always match.
+   */
+  async function change(patch: { status: QuestionStatus; answer?: string | null }, work: (claimed: OwnerQuestion) => Promise<void>): Promise<Response> {
+    const claimed = await store.transition(q!.id, q!.status, patch);
+    if (!claimed) return ephemeral("This question was already handled.");
+    deps!.defer(async () => {
       try {
-        await discord.editOriginal(token, await work());
+        await work(claimed);
+        await discord.editOriginal(token, messageFor(claimed));
       } catch (e) {
         console.error("discord: action failed:", (e as Error).message);
         try {
-          await discord.editOriginal(token, { ...pingMessage(q), content: `${pingMessage(q).content}\n⚠️ That didn't save. Try again.` });
+          const back = (await store.transition(claimed.id, claimed.status, { status: q!.status, answer: q!.answer })) ?? (await store.getQuestion(claimed.id)) ?? q!;
+          const m = messageFor(back);
+          await discord.editOriginal(token, { ...m, content: `${m.content}\n⚠️ That didn't save. Try again.` });
         } catch { /* nothing more to do */ }
       }
     });
     return json(DEFERRED_UPDATE);
-  };
+  }
 
   switch (parsed.action) {
     case "answer":
@@ -99,37 +114,22 @@ export async function handleInteraction(req: Request, deps: InteractionDeps | nu
       const answer = (i.data?.components?.[0]?.components?.[0]?.value ?? "").trim();
       if (answer.length < 2) return ephemeral("The answer was empty, so nothing was saved.");
       if (answer.length > MAX_ANSWER_LENGTH) return ephemeral(`Answers can be at most ${MAX_ANSWER_LENGTH} characters.`);
-      return later(async () => {
-        const p = learnedPassage(q, answer);
+      return change({ status: "answered", answer }, async (c) => {
+        const p = learnedPassage(c, answer);
         const [embedding] = await deps.embedPassages([p.text]);
         await store.saveLearned({ ...p, content_hash: hashPassage(p), embedding });
-        await store.updateQuestion(q.id, { status: "answered", answer });
-        return answeredMessage(q, answer);
       });
     }
     case "never":
-      return later(async () => {
-        const [embedding] = await deps.embedPassages([q.question]);
-        await store.addNeverShare({ question: q.question, embedding, origin: "owner", ownerQuestionId: q.id });
-        await store.updateQuestion(q.id, { status: "never" });
-        return neverMessage(q);
+      return change({ status: "never" }, async (c) => {
+        const [embedding] = await deps.embedPassages([c.question]);
+        await store.addNeverShare({ question: c.question, embedding, origin: "owner", ownerQuestionId: c.id });
       });
     case "undo":
-      return later(async () => {
-        await store.removeNeverShareFor(q.id);
-        await store.updateQuestion(q.id, { status: "pinged" });
-        return pingMessage(q);
-      });
+      return change({ status: "pinged" }, (c) => store.removeNeverShareFor(c.id));
     case "ignore":
-      return later(async () => {
-        await store.updateQuestion(q.id, { status: "ignored" });
-        return ignoredMessage(q);
-      });
+      return change({ status: "ignored" }, async () => {});
     case "remove":
-      return later(async () => {
-        await store.removeLearned(learnedId(q.id));
-        await store.updateQuestion(q.id, { status: "ignored", answer: null });
-        return ignoredMessage(q);
-      });
+      return change({ status: "ignored", answer: null }, (c) => store.removeLearned(learnedId(c.id)));
   }
 }

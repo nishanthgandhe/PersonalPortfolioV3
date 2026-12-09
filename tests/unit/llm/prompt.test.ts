@@ -58,3 +58,8 @@ test("rule 7 never flags the private topics from rule 2", () => {
   const { system } = buildPrompt({ question: "q", history: [], matches: [] });
   expect(system).toMatch(/never add it for the private topics in rule 2/i);
 });
+
+test("in notes Nishanth answered, only his answer is fact", () => {
+  const { system } = buildPrompt({ question: "q", history: [], matches: [] });
+  expect(system).toMatch(/"Answered by Nishanth".*only Nishanth's answer is a fact/i);
+});

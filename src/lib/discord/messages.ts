@@ -25,7 +25,8 @@ export function escapeForDiscord(text: string): string {
     .replace(/</g, `<${ZWSP}`);
 }
 
-const clip = (s: string, n: number) => (s.length > n ? `${s.slice(0, n - 1)}…` : s);
+/** Clips by code point, so an emoji is never cut in half (Discord rejects lone surrogates). */
+const clip = (s: string, n: number) => { const cp = [...s]; return cp.length > n ? `${cp.slice(0, n - 1).join("")}…` : s; };
 const button = (label: string, style: 1 | 2 | 4, id: string) => ({ type: 2, style, label, custom_id: id });
 const row = (...buttons: object[]) => ({ type: 1, components: buttons });
 const message = (content: string, components: unknown[] = []): DiscordMessage =>
@@ -56,10 +57,21 @@ export function answerModal(q: OwnerQuestion, prefill?: string) {
     custom_id: customId("modal", q.id),
     title: "Answer for the chat",
     components: [row({
-      type: 4, custom_id: "answer", style: 2, label: clip(q.question, 45),
+      type: 4, custom_id: "answer", style: 2, label: clip(q.question.replace(/\s+/g, " ").trim(), 45),
       min_length: 2, max_length: MAX_ANSWER_LENGTH, required: true,
       placeholder: "Answer in full sentences, the way you'd tell someone.",
       ...(prefill ? { value: prefill.slice(0, MAX_ANSWER_LENGTH) } : {}),
     })],
   };
+}
+
+/** The DM as it should look for the question's current status. */
+export function messageFor(q: OwnerQuestion): DiscordMessage {
+  switch (q.status) {
+    case "answered": return answeredMessage(q, q.answer ?? "");
+    case "never": return neverMessage(q);
+    case "ignored":
+    case "expired": return ignoredMessage(q);
+    default: return pingMessage(q);
+  }
 }

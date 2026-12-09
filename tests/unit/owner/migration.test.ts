@@ -28,3 +28,7 @@ test("both match functions exist and are closed to anon and authenticated", () =
     expect(sql).toContain(`revoke all on function public.${f}(vector) from anon, authenticated`);
   }
 });
+
+test("'asked again' only counts questions still open", () => {
+  expect(sql).toMatch(/update public\.owner_questions set count = count \+ 1, updated_at = now\(\) where id = p_id and status in \('waiting', 'pinged'\) returning \*/);
+});

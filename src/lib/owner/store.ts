@@ -21,7 +21,10 @@ export type OwnerStore = {
   /** The closest question still waiting on him (waiting or pinged). */
   nearestOpen(vec: number[]): Promise<{ question: OwnerQuestion; similarity: number } | null>;
   addQuestion(q: { question: string; context: string | null; embedding: number[] }): Promise<OwnerQuestion>;
-  incrementCount(id: string): Promise<OwnerQuestion>;
+  /** Counts another ask of a still-open question; null if it's no longer open. */
+  incrementCount(id: string): Promise<OwnerQuestion | null>;
+  /** Compare-and-set: applies `patch` only if the status is still `expected`; null otherwise. */
+  transition(id: string, expected: QuestionStatus, patch: Partial<Pick<OwnerQuestion, "status" | "answer">>): Promise<OwnerQuestion | null>;
   getQuestion(id: string): Promise<OwnerQuestion | null>;
   updateQuestion(id: string, patch: Partial<Pick<OwnerQuestion, "status" | "channelId" | "messageId" | "answer">>): Promise<void>;
   /** Oldest first. */
@@ -81,9 +84,18 @@ export function createOwnerStore(url: string, serviceKey: string, opts: { timeou
     },
     async incrementCount(id) {
       const { data, error } = await db.rpc("increment_owner_question", { p_id: id });
+      if (error) fail("incrementCount", error);
       const row = (data as Row[] | null)?.[0];
-      if (error || !row) fail("incrementCount", error);
-      return toQuestion(row);
+      return row ? toQuestion(row) : null;
+    },
+    async transition(id, expected, patch) {
+      const row: Record<string, unknown> = { updated_at: new Date().toISOString() };
+      if (patch.status !== undefined) row.status = patch.status;
+      if (patch.answer !== undefined) row.answer = patch.answer;
+      // One UPDATE … WHERE status = expected: two taps can't both win.
+      const { data, error } = await questions().update(row).eq("id", id).eq("status", expected).select(COLUMNS).maybeSingle();
+      if (error) fail("transition", error);
+      return data ? toQuestion(data as Row) : null;
     },
     async getQuestion(id) {
       const { data, error } = await questions().select(COLUMNS).eq("id", id).maybeSingle();

@@ -25,13 +25,16 @@ export async function forwardQuestion(
   { store, discord, defer }: ForwardDeps,
 ): Promise<ForwardResult> {
   const near = await store.nearestOpen(input.embedding);
-  if (near && near.similarity >= GROUP_THRESHOLD) {
-    const updated = await store.incrementCount(near.question.id);
+  const updated = near && near.similarity >= GROUP_THRESHOLD ? await store.incrementCount(near.question.id) : null;
+  if (updated) {
     if (updated.channelId && updated.messageId) {
       const { channelId, messageId } = updated;
       defer(async () => {
-        try { await discord.editMessage(channelId, messageId, pingMessage(updated)); }
-        catch (e) { console.error("owner: couldn't update a grouped DM:", (e as Error).message); }
+        try {
+          // He may have answered or closed it since; then his DM must keep its own buttons.
+          const now = await store.getQuestion(updated.id);
+          if (now && (now.status === "waiting" || now.status === "pinged")) await discord.editMessage(channelId, messageId, pingMessage(now));
+        } catch (e) { console.error("owner: couldn't update a grouped DM:", (e as Error).message); }
       });
     }
     return "grouped";

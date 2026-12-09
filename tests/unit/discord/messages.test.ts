@@ -45,3 +45,13 @@ test("the answer form is capped at 1500 characters and can be prefilled", () => 
   expect(input).toContain(customId("modal", id));
   expect((modal as { title: string }).title.length).toBeLessThanOrEqual(45);
 });
+
+const loneSurrogate = /[\uD800-\uDBFF](?![\uDC00-\uDFFF])|(?<![\uD800-\uDBFF])[\uDC00-\uDFFF]/;
+test("clipping never splits an emoji, and the form label is one line", () => {
+  const m = pingMessage(q({ context: "a".repeat(298) + "😀😀😀" }));
+  expect(loneSurrogate.test(m.content)).toBe(false);
+  const label = (answerModal(q({ question: "Line one\nline two " + "b".repeat(24) + "😀😀😀" })).components[0] as { components: { label: string }[] }).components[0].label;
+  expect(label).not.toContain("\n");
+  expect(loneSurrogate.test(label)).toBe(false);
+  expect([...label].length).toBeLessThanOrEqual(45);
+});

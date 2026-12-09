@@ -75,3 +75,26 @@ test("the catch-up expires old questions, then sends the oldest first up to the 
   expect(d.dms[0].content).toContain("w0");
   expect([...s.questions.values()].filter((x) => x.status === "pinged")).toHaveLength(OWNER_LIMITS.dmPerDay);
 });
+
+test("a question answered meanwhile isn't grouped into, and its DM isn't overwritten", async () => {
+  const s = fakeOwnerStore({ nearest: 0.95 }); const d = fakeDiscord(); const q = deferQueue();
+  const deps = { store: s.store, discord: d.discord, defer: q.defer };
+  await forwardQuestion(input("What's your favorite movie?"), deps); await q.run();
+  const [first] = s.questions.values();
+  // He answers before the near-duplicate arrives: the RPC refuses to count it, so it's a new question.
+  await s.store.updateQuestion(first.id, { status: "answered" });
+  vi.spyOn(s.store, "nearestOpen").mockResolvedValueOnce({ question: { ...first, status: "pinged" }, similarity: 0.95 });
+  expect(await forwardQuestion(input("fav film?", "s2"), deps)).toBe("pinged");
+  expect(d.edits).toHaveLength(0);
+});
+
+test("a grouped DM edit is skipped if he answered before it ran", async () => {
+  const s = fakeOwnerStore({ nearest: 0.95 }); const d = fakeDiscord(); const q = deferQueue();
+  const deps = { store: s.store, discord: d.discord, defer: q.defer };
+  await forwardQuestion(input("What's your favorite movie?"), deps); await q.run();
+  expect(await forwardQuestion(input("fav film?", "s2"), deps)).toBe("grouped");
+  const [first] = s.questions.values();
+  await s.store.updateQuestion(first.id, { status: "answered" });
+  await q.run();
+  expect(d.edits).toHaveLength(0);
+});

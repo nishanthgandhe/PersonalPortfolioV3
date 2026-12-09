@@ -54,13 +54,14 @@ as $$
   limit 1;
 $$;
 
--- Atomic "asked again": concurrent visitors can't lose a count.
+-- Atomic "asked again": concurrent visitors can't lose a count, and an answered or closed question
+-- is never counted into (no row comes back, so the caller treats the visitor's question as new).
 create or replace function public.increment_owner_question(p_id uuid)
 returns setof public.owner_questions
 language sql volatile
 set search_path = public
 as $$
-  update public.owner_questions set count = count + 1, updated_at = now() where id = p_id returning *;
+  update public.owner_questions set count = count + 1, updated_at = now() where id = p_id and status in ('waiting', 'pinged') returning *;
 $$;
 
 revoke all on function public.match_never_share(vector) from anon, authenticated;
