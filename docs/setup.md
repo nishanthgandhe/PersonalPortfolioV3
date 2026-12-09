@@ -56,7 +56,7 @@ This is for a message if the daily database ping ever fails.
 
 In your own Discord server, open a channel's settings (⚙) → **Integrations** → **Webhooks** → **New Webhook** → **Copy Webhook URL** → `ALERT_WEBHOOK_URL`.
 
-Leave `GEMINI_MODEL`, `GROQ_MODEL`, `CLOUDFLARE_MODEL` and `LLM_ORDER` empty unless a model gets retired. The defaults are in `src/lib/server/env.ts`.
+Leave `GEMINI_MODEL`, `GROQ_MODEL`, `CLOUDFLARE_MODEL` and `LLM_ORDER` empty unless a model gets retired (all three providers retire models often; Dec 2026 defaults: `gemini-3.5-flash-lite`, `openai/gpt-oss-20b`, `@cf/meta/llama-3.3-70b-instruct-fp8-fast`). The defaults are in `src/lib/server/env.ts`.
 
 **At this point, tell Claude.** It checks that each variable is set (never what it says), checks the model names against your accounts, loads your content into Supabase, runs the safety eval, and generates the saved answers to the suggested questions.
 

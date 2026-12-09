@@ -47,8 +47,9 @@ export function geminiProvider(key: string, model: string): Provider {
         body: JSON.stringify({
           systemInstruction: { parts: [{ text: p.system }] },
           contents: [{ role: "user", parts: [{ text: p.user }] }],
-          // 2.5 models count thinking against maxOutputTokens; off, so the whole budget is the answer.
-          generationConfig: { maxOutputTokens: MAX_TOKENS, temperature: TEMPERATURE, thinkingConfig: { thinkingBudget: 0 } },
+          // Thinking counts against maxOutputTokens; minimal keeps the whole budget for the answer.
+          // (Gemini 3.x rejects the older thinkingBudget: 0.)
+          generationConfig: { maxOutputTokens: MAX_TOKENS, temperature: TEMPERATURE, thinkingConfig: { thinkingLevel: "minimal" } },
         }),
       });
       for await (const data of parseSSE(body)) {
@@ -60,7 +61,7 @@ export function geminiProvider(key: string, model: string): Provider {
   };
 }
 
-export function openAICompatibleProvider(name: string, url: string, key: string, model: string): Provider {
+export function openAICompatibleProvider(name: string, url: string, key: string, model: string, extra: Record<string, unknown> = {}): Provider {
   return {
     name,
     async *stream(p, signal) {
@@ -74,6 +75,7 @@ export function openAICompatibleProvider(name: string, url: string, key: string,
           max_tokens: MAX_TOKENS,
           temperature: TEMPERATURE,
           messages: [{ role: "system", content: p.system }, { role: "user", content: p.user }],
+          ...extra,
         }),
       });
       for await (const data of parseSSE(body)) {
@@ -84,8 +86,10 @@ export function openAICompatibleProvider(name: string, url: string, key: string,
   };
 }
 
+// gpt-oss reasons before answering, and reasoning counts against max_tokens: keep it brief.
 export const groqProvider = (key: string, model: string) =>
-  openAICompatibleProvider("groq", "https://api.groq.com/openai/v1/chat/completions", key, model);
+  openAICompatibleProvider("groq", "https://api.groq.com/openai/v1/chat/completions", key, model,
+    model.startsWith("openai/gpt-oss") ? { reasoning_effort: "low" } : {});
 
 export const cloudflareProvider = (accountId: string, token: string, model: string) =>
   openAICompatibleProvider("cloudflare", `https://api.cloudflare.com/client/v4/accounts/${encodeURIComponent(accountId)}/ai/v1/chat/completions`, token, model);

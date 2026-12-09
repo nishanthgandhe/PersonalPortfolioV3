@@ -34,11 +34,15 @@ export async function retrieve(question: string, history: Turn[], deps: Retrieve
 }
 
 /** One source per link, using its best passage, without the "Title — Heading" context line. */
+/** Sources scoring more than this below the best match are context for the model, not citations. */
+export const SOURCE_GAP = 0.06;
+
 export function toSources(matches: Match[]): Source[] {
   const seen = new Set<string>();
   const out: Source[] = [];
+  const best = Math.max(...matches.map((m) => m.similarity));
   for (const m of matches) {
-    if (seen.has(m.href)) continue;
+    if (seen.has(m.href) || m.similarity < best - SOURCE_GAP) continue;
     seen.add(m.href);
     out.push({ id: m.id, title: m.title, href: m.href, passage: m.text.slice(m.text.indexOf("\n") + 1) });
   }

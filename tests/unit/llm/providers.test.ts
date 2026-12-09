@@ -58,8 +58,19 @@ test("the chain follows LLM_ORDER and skips providers without keys", () => {
   expect(chain.map((p) => p.name)).toEqual(["groq", "gemini"]);
 });
 
-test("Gemini thinking is off, so the token budget goes to the answer", async () => {
+test("Gemini thinking is minimal, so the token budget goes to the answer", async () => {
   const f = vi.spyOn(globalThis, "fetch").mockResolvedValue(sse(['data: {"candidates":[{"content":{"parts":[{"text":"x"}]}}]}\n\n']));
   await collect(geminiProvider("K", "gemini-x").stream(prompt, new AbortController().signal));
-  expect(JSON.parse((f.mock.calls[0][1] as RequestInit).body as string).generationConfig.thinkingConfig).toEqual({ thinkingBudget: 0 });
+  expect(JSON.parse((f.mock.calls[0][1] as RequestInit).body as string).generationConfig.thinkingConfig).toEqual({ thinkingLevel: "minimal" });
+});
+
+test("gpt-oss on Groq reasons briefly; other models get no reasoning field", async () => {
+  const f = vi.spyOn(globalThis, "fetch").mockImplementation(async () => sse(['data: {"choices":[{"delta":{"content":"ok"}}]}\n\n', "data: [DONE]\n\n"]));
+  await collect(groqProvider("K", "openai/gpt-oss-20b").stream(prompt, new AbortController().signal));
+  await collect(groqProvider("K", "qwen/qwen3.8-27b").stream(prompt, new AbortController().signal));
+  await collect(cloudflareProvider("A", "T", "@cf/meta/llama-3.3-70b-instruct-fp8-fast").stream(prompt, new AbortController().signal));
+  const bodies = f.mock.calls.map((c) => JSON.parse((c[1] as RequestInit).body as string));
+  expect(bodies[0].reasoning_effort).toBe("low");
+  expect(bodies[1]).not.toHaveProperty("reasoning_effort");
+  expect(bodies[2]).not.toHaveProperty("reasoning_effort");
 });

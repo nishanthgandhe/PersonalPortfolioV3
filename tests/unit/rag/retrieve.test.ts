@@ -71,3 +71,12 @@ describe("retrieval", { timeout: 60_000 }, () => {
     expect(sources[0].passage.startsWith("Heimdall — ")).toBe(false);
   });
 });
+
+test("sources shown are only the ones close to the best match", () => {
+  const m = (id: string, similarity: number) => ({
+    id: `${id}#x-0`, sourceId: id, title: id, href: `/${id}`, heading: "x", text: `${id} — x\nbody`, origin: "content" as const, similarity,
+  });
+  const sources = toSources([m("heimdall", 0.757), m("heimdall2", 0.731), m("dr-strange", 0.519), m("criminality", 0.504)]);
+  expect(sources.map((s) => s.title)).toEqual(["heimdall", "heimdall2"]);
+  expect(toSources([m("only", 0.6)]).map((s) => s.title)).toEqual(["only"]);
+});

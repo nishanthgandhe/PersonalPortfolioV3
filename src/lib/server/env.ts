@@ -39,7 +39,7 @@ export function getServerEnv(source: Source = process.env): ServerEnv {
     sessionSecret: val(source, "SESSION_SECRET"),
     turnstileSecret: val(source, "TURNSTILE_SECRET_KEY"),
     geminiKey: val(source, "GEMINI_API_KEY"),
-    geminiModel: val(source, "GEMINI_MODEL") ?? "gemini-2.5-flash",
+    geminiModel: val(source, "GEMINI_MODEL") ?? "gemini-3.5-flash-lite",
     groqKey: val(source, "GROQ_API_KEY"),
     groqModel: val(source, "GROQ_MODEL") ?? "openai/gpt-oss-20b",
     cfAccountId: val(source, "CLOUDFLARE_ACCOUNT_ID"),
