@@ -2,6 +2,7 @@
 // (npm run answers) after content changes; commit the JSON it writes.
 import fs from "node:fs";
 import path from "node:path";
+import { loadLocalEnv } from "../src/lib/server/load-env";
 import { createChatDeps } from "../src/lib/chat/deps";
 import { wantsDiagram } from "../src/lib/chat/handler";
 import type { SuggestedAnswer } from "../src/lib/chat/suggested";
@@ -13,7 +14,7 @@ import { retrieve, toSources } from "../src/lib/rag/retrieve";
 const OUT = path.join(process.cwd(), "content/generated/suggested-answers.json");
 
 async function main() {
-  if (fs.existsSync(".env.local")) process.loadEnvFile(".env.local");
+  loadLocalEnv();
   const deps = createChatDeps();
   if (!deps) {
     console.error("answers: chat not configured (Supabase URL/key and SESSION_SECRET are needed)");

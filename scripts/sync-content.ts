@@ -1,6 +1,6 @@
 // Syncs content passages into Supabase. Runs before every build; does real work only on production
 // deploys (or with --force). It never fails the build: the pages don't need the database.
-import fs from "node:fs";
+import { loadLocalEnv } from "../src/lib/server/load-env";
 import { getServerEnv } from "../src/lib/server/env";
 import { embedPassages } from "../src/lib/rag/embed";
 import { getPassages } from "../src/lib/rag/passages";
@@ -8,7 +8,7 @@ import { createStore } from "../src/lib/rag/store";
 import { shouldSync, syncContent } from "../src/lib/rag/sync";
 
 async function main() {
-  if (fs.existsSync(".env.local") && !process.env.VERCEL) process.loadEnvFile(".env.local");
+  loadLocalEnv();
   if (!shouldSync(process.env, process.argv.slice(2))) {
     console.log("sync: skipped (not a production deploy)");
     return;
