@@ -16,6 +16,9 @@ const nextConfig: NextConfig = {
       "./node_modules/onnxruntime-node/bin/napi-v*/linux/x64/libonnxruntime.so*",
       "./node_modules/onnxruntime-node/node_modules/**/*",
       "./node_modules/onnxruntime-common/**/*",
+      // sharp loads its native addon by a computed path; these exist only after a Linux install.
+      "./node_modules/@img/sharp-linux-x64/**/*",
+      "./node_modules/@img/sharp-libvips-linux-x64/**/*",
     ],
   },
   outputFileTracingExcludes: {
@@ -24,8 +27,15 @@ const nextConfig: NextConfig = {
       "./node_modules/onnxruntime-node/bin/napi-v*/win32/**",
       "./node_modules/onnxruntime-node/bin/napi-v*/linux/arm64/**",
       "./node_modules/onnxruntime-web/**",
-      "./node_modules/sharp/**",
-      "./node_modules/@img/**",
+      // transformers.js imports sharp at startup (never used for text), so it must ship: Linux x64 only.
+      "./node_modules/@img/sharp-darwin*/**",
+      "./node_modules/@img/sharp-libvips-darwin*/**",
+      "./node_modules/@img/sharp-win32*/**",
+      "./node_modules/@img/sharp-wasm32/**",
+      "./node_modules/@img/sharp-linuxmusl*/**",
+      "./node_modules/@img/sharp-libvips-linuxmusl*/**",
+      "./node_modules/@img/sharp-linux-arm*/**",
+      "./node_modules/@img/sharp-libvips-linux-arm*/**",
     ],
   },
 };
