@@ -158,3 +158,13 @@ test("a slow first model load (cold start) still answers; only the search has th
   await vi.advanceTimersByTimeAsync(9500);
   expect(types(await pending)).toContain("token");
 });
+
+test("small talk gets a friendly reply without searching or calling a model", async () => {
+  const search = vi.fn();
+  const d = deps({ store: { search, bumpUsage: async () => true } });
+  const evs = await events(await handleChat(req("hi"), d));
+  expect(types(evs).every((t) => t === "token" || t === "done")).toBe(true);
+  expect(evs.filter((e) => e.type === "token").map((e) => (e as { text: string }).text).join("")).toMatch(/Nishanth/);
+  expect(search).not.toHaveBeenCalled();
+  expect(d.provider).not.toHaveBeenCalled();
+});

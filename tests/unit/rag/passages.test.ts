@@ -33,10 +33,21 @@ test("the Resume becomes passages that include skills", () => {
   expect(r.every((p) => p.href === "/resume")).toBe(true);
 });
 
-test("notes split at their subheadings, and jobs open with role and dates", () => {
+test("a short note stays one passage with its subheadings as labels; jobs open with role and dates", () => {
   const classes = getPassages().filter((p) => p.sourceId === "note:classes");
-  expect(classes.map((p) => p.heading)).toEqual(expect.arrayContaining(["AI and data", "Foundations"]));
+  expect(classes).toHaveLength(1);
+  expect(classes[0].text).toMatch(/AI and data:[\s\S]*Machine Learning/);
+  expect(classes[0].text).toMatch(/Foundations:[\s\S]*Linear Algebra/);
+  expect(classes[0].text).toMatch(/Security:[\s\S]*Software Security/);
   const c1 = getPassages().find((p) => p.sourceId === "job:capital-one")!;
   expect(c1.heading).toBe("Overview");
   expect(c1.text).toMatch(/Software Engineering Intern at Capital One/);
+});
+
+test("the contact passage is written as sentences a question can find", () => {
+  const c = getPassages().find((p) => p.id === "note:resume#about-and-contact-0")!;
+  expect(c.text).toMatch(/You can contact me by email at nishanth\.gandhe@gmail\.com/);
+  expect(c.text).toMatch(/by phone at 214-686-8162/);
+  expect(c.text).toMatch(/I'm based in /);
+  expect(c.text).toMatch(/My LinkedIn is https:\/\/www\.linkedin\.com\/in\/nishanthgandhe/);
 });

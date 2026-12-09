@@ -2,10 +2,13 @@ import type { Source, Turn } from "@/lib/chat/protocol";
 import type { Match, PassageRow } from "./store";
 
 /** Top similarity a question needs before the chat answers it at all. Measured in Task 4 of Plan 2. */
-export const RELEVANCE_THRESHOLD = 0.58;
-const SEARCH_K = 8;
-const PER_SOURCE = 2;
-const KEEP = 4;
+// A floor, not a judge: real questions and off-topic ones overlap between ~0.50 and 0.60 with this
+// model, so below 0.50 is "nothing here at all" and everything else goes to the model, whose rules
+// decline what the notes don't cover (eval:chat checks that).
+export const RELEVANCE_THRESHOLD = 0.5;
+const SEARCH_K = 12;
+const PER_SOURCE = 3;
+const KEEP = 6;
 
 /** The previous visitor question plus this one, so follow-ups like "what stack did it use?" still find their topic. */
 export function retrievalQuery(question: string, history: Turn[]): string {

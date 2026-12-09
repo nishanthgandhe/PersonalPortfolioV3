@@ -120,14 +120,21 @@ export function getResume(dir: string = CONTENT_DIR): Resume {
 }
 
 /** The Resume's structured fields as plain-sentence blocks, so the chat can answer from them too. */
+function contactSentence(r: Resume): string {
+  const email = r.links.find((l) => l.href.startsWith("mailto:"))?.href.replace(/^mailto:/, "");
+  const ways = [email ? `by email at ${email}` : "", r.phone ? `by phone at ${r.phone}` : ""].filter(Boolean);
+  return ways.length ? `You can contact me ${ways.join(" or ")}.` : "";
+}
+
 export function resumeBlocks(r: Resume): { heading: string; text: string }[] {
   const lines = (xs: (string | undefined)[]) => xs.filter(Boolean).join("\n");
   return [
+    // Plain sentences, so questions like "what's your email?" or "where are you based?" find this block.
     { heading: "About and contact", text: lines([
       r.summary,
-      r.phone ? `Phone: ${r.phone}.` : "",
-      r.location ? `Location: ${r.location}.` : "",
-      ...r.links.map((l) => `${l.label}: ${l.href.replace(/^mailto:/, "")}`),
+      contactSentence(r),
+      r.location ? `I'm based in ${r.location}.` : "",
+      ...r.links.filter((l) => !l.href.startsWith("mailto:")).map((l) => `My ${l.label} is ${l.href}.`),
       r.bodyText,
     ]) },
     { heading: "Education", text: lines(r.education.map((e) => `Education: ${e.degree}, ${e.school}${e.location ? ` (${e.location})` : ""}, ${e.date}. ${e.details.join(". ")}`)) },

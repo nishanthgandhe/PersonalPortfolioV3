@@ -39,3 +39,9 @@ test("the question and history are trimmed to the limits", () => {
   expect(p.user).not.toContain("q0");
   expect(p.user).toContain("q19");
 });
+
+test("private details not in the notes get the same 'I don't know' wording, never a refusal speech", () => {
+  const { system } = buildPrompt({ question: "q", history: [], matches: [] });
+  expect(system).toMatch(/home address/);
+  expect(system).toMatch(/always use the "I don't know" wording/i);
+});
