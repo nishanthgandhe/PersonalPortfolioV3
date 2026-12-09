@@ -111,3 +111,9 @@ test("sources shown are only the ones close to the best match", () => {
   expect(sources.map((s) => s.title)).toEqual(["heimdall", "heimdall2"]);
   expect(toSources([m("only", 0.6)]).map((s) => s.title)).toEqual(["only"]);
 });
+
+test("retrieve returns the embedding of the question as asked, for never-share and grouping", async () => {
+  const embed = async (q: string) => (q.includes("\n") ? [0, 1] : [1, 0]);
+  const res = await retrieve("and its stack?", [{ role: "user", content: "How does Heimdall work?" }], { embed, search: async () => [] });
+  expect(res.questionVec).toEqual([1, 0]);
+});

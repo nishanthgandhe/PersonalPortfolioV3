@@ -23,6 +23,10 @@ export type ServerEnv = {
   llmOrder: ProviderName[];
   cronSecret?: string;
   alertWebhookUrl?: string;
+  discordAppId?: string;
+  discordPublicKey?: string;
+  discordBotToken?: string;
+  discordOwnerId?: string;
 };
 
 type Source = Record<string, string | undefined>;
@@ -55,10 +59,19 @@ export function getServerEnv(source: Source = process.env): ServerEnv {
     llmOrder: [...new Set(order)],
     cronSecret: val(source, "CRON_SECRET"),
     alertWebhookUrl: val(source, "ALERT_WEBHOOK_URL"),
+    discordAppId: val(source, "DISCORD_APP_ID"),
+    discordPublicKey: val(source, "DISCORD_PUBLIC_KEY"),
+    discordBotToken: val(source, "DISCORD_BOT_TOKEN"),
+    discordOwnerId: val(source, "DISCORD_OWNER_ID"),
   };
 }
 
 /** The chat can run once it can reach the database and sign session tokens. */
 export function chatReady(env: ServerEnv): boolean {
   return Boolean(env.supabaseUrl && env.supabaseServiceKey && env.sessionSecret);
+}
+
+/** The ask-the-owner loop runs only when Discord and the database are both configured. */
+export function ownerLoopReady(env: ServerEnv): boolean {
+  return Boolean(env.supabaseUrl && env.supabaseServiceKey && env.discordAppId && env.discordPublicKey && env.discordBotToken && env.discordOwnerId);
 }

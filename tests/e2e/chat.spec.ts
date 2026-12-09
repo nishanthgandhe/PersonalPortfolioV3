@@ -291,3 +291,11 @@ test.describe("the conversation across full page loads", () => {
     await expect(page.getByText("whats his linkedin")).toHaveCount(0);
   });
 });
+
+test("the note under the chat box says unanswered questions go to Nishanth, and fits", async ({ page }) => {
+  await page.goto("/about");
+  const hint = page.locator("#chat-hint");
+  await expect(hint).toHaveText("Questions I can't answer are sent to Nishanth");
+  const fits = await hint.evaluate((el) => el.scrollWidth <= el.clientWidth + 1 && el.getBoundingClientRect().right <= window.innerWidth);
+  expect(fits).toBe(true);
+});

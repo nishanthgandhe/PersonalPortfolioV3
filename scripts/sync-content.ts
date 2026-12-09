@@ -6,6 +6,8 @@ import { embedPassages } from "../src/lib/rag/embed";
 import { getPassages } from "../src/lib/rag/passages";
 import { createStore } from "../src/lib/rag/store";
 import { shouldSync, syncContent } from "../src/lib/rag/sync";
+import { createOwnerStore } from "../src/lib/owner/store";
+import { seedNeverShare } from "../src/lib/owner/seeds";
 
 async function main() {
   loadLocalEnv();
@@ -23,6 +25,12 @@ async function main() {
     console.log(`sync: upserted ${res.upserted}, removed ${res.removed}, unchanged ${res.unchanged}`);
   } catch (e) {
     console.error(`sync: FAILED — the chat will be offline until the next deploy\n  ${(e as Error).message}`);
+  }
+  try {
+    const n = await seedNeverShare(createOwnerStore(env.supabaseUrl, env.supabaseServiceKey, { timeoutMs: 60_000 }), embedPassages);
+    console.log(`sync: never-share seeds ${n}`);
+  } catch (e) {
+    console.error(`sync: never-share seeding skipped (has migration 0002 been run?)\n  ${(e as Error).message}`);
   }
 }
 

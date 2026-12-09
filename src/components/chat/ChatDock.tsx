@@ -6,7 +6,8 @@ import { MAX_QUESTION_LENGTH } from "@/lib/chat/protocol";
 import { useChat } from "./ChatProvider";
 import styles from "./chat.module.css";
 
-export default function ChatDock() {
+/** `ownerLoop`: unanswered questions about Nishanth are passed to him, so visitors are told. */
+export default function ChatDock({ ownerLoop = false }: { ownerLoop?: boolean }) {
   const { ask, streaming } = useChat();
   const [value, setValue] = useState("");
   const ref = useRef<HTMLTextAreaElement>(null);
@@ -64,6 +65,8 @@ export default function ChatDock() {
           <span id="chat-hint" className={styles.hint}>
             {value.length > MAX_QUESTION_LENGTH - 100 ? (
               <span className={tooLong ? styles.over : undefined}>{value.length}/{MAX_QUESTION_LENGTH}</span>
+            ) : ownerLoop ? (
+              "Questions I can't answer are sent to Nishanth"
             ) : (
               "Answers come from my resume, project write-ups and notes"
             )}

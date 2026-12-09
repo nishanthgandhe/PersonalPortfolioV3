@@ -15,6 +15,15 @@ export default defineConfig({
     reuseExistingServer: !process.env.CI,
     timeout: 240_000,
     // Cloudflare's always-pass test site key; tests stub the Turnstile script and /api/session.
-    env: { NEXT_PUBLIC_TURNSTILE_SITE_KEY: "1x00000000000000000000AA" },
+    // Placeholder Discord and Supabase settings turn the ask-the-owner loop's UI on; the chat API is mocked.
+    env: {
+      NEXT_PUBLIC_TURNSTILE_SITE_KEY: "1x00000000000000000000AA",
+      SUPABASE_URL: "https://placeholder.supabase.co",
+      SUPABASE_SERVICE_ROLE_KEY: "placeholder",
+      DISCORD_APP_ID: "1",
+      DISCORD_PUBLIC_KEY: "0".repeat(64),
+      DISCORD_BOT_TOKEN: "placeholder",
+      DISCORD_OWNER_ID: "1",
+    },
   },
 });

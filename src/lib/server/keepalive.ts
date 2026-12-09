@@ -6,6 +6,8 @@ export type KeepaliveDeps = {
   env: ServerEnv;
   store: Pick<Store, "ping"> | null;
   alert: (text: string) => Promise<void>;
+  /** Sends questions that missed the daily DM cap (the ask-the-owner loop); absent when it's off. */
+  catchUp?: () => Promise<{ sent: number; expired: number }>;
 };
 
 function authorized(req: Request, secret: string | undefined): boolean {
@@ -22,9 +24,16 @@ export async function handleKeepalive(req: Request, deps: KeepaliveDeps): Promis
   try {
     if (!deps.store) throw new Error("Supabase isn't configured");
     await deps.store.ping();
-    return Response.json({ ok: true }, { headers });
   } catch (e) {
     await deps.alert(`Portfolio chat: the daily database ping failed — ${(e as Error).message}. The chat may be offline until it's fixed.`);
     return Response.json({ ok: false }, { status: 503, headers });
   }
+  if (deps.catchUp) {
+    try {
+      await deps.catchUp();
+    } catch (e) {
+      await deps.alert(`Portfolio chat: couldn't send waiting questions to Discord — ${(e as Error).message}. They'll be tried again tomorrow.`);
+    }
+  }
+  return Response.json({ ok: true }, { headers });
 }

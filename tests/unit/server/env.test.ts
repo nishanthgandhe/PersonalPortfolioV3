@@ -29,3 +29,12 @@ test("TAMU AI settings: key, model and API address", () => {
   expect(env.tamuBaseUrl).toBe("https://chat-api.tamu.ai");
   expect(getServerEnv({ TAMU_AI_BASE_URL: "https://chat-api.example.edu/" }).tamuBaseUrl).toBe("https://chat-api.example.edu");
 });
+
+test("the Discord loop is on only with all four Discord settings and Supabase", async () => {
+  const { ownerLoopReady } = await import("@/lib/server/env");
+  const full = { SUPABASE_URL: "https://x.supabase.co", SUPABASE_SERVICE_ROLE_KEY: "k", DISCORD_APP_ID: "1", DISCORD_PUBLIC_KEY: "ab", DISCORD_BOT_TOKEN: "t", DISCORD_OWNER_ID: "42" };
+  expect(ownerLoopReady(getServerEnv(full))).toBe(true);
+  for (const k of ["DISCORD_APP_ID", "DISCORD_PUBLIC_KEY", "DISCORD_BOT_TOKEN", "DISCORD_OWNER_ID", "SUPABASE_URL"]) {
+    expect(ownerLoopReady(getServerEnv({ ...full, [k]: " " }))).toBe(false);
+  }
+});

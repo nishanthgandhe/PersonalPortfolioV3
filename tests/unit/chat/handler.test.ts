@@ -1,7 +1,9 @@
 // @vitest-environment node
 import { afterEach, expect, test, vi } from "vitest";
 import type { ChatEvent, DiagramRef } from "@/lib/chat/protocol";
-import { FALLBACK_NOTE, RATE_LIMIT_TEXT, UNKNOWN_TEXT } from "@/lib/chat/copy";
+import { FALLBACK_NOTE, NEVER_TEXT, PASSED_TEXT, RATE_LIMIT_TEXT, UNKNOWN_TEXT } from "@/lib/chat/copy";
+import { OWNER_MARKER } from "@/lib/owner/marker";
+import type { ForwardResult } from "@/lib/owner/forward";
 import { handleChat, type ChatDeps } from "@/lib/chat/handler";
 import { loadSuggested } from "@/lib/chat/suggested";
 import { issueSession } from "@/lib/guard/session";
@@ -53,10 +55,16 @@ const types = (evs: ChatEvent[]) => evs.map((e) => e.type);
 
 afterEach(() => vi.useRealTimers());
 
-test("a below-threshold question gets 'I don't know' without calling a model", async () => {
+test("a below-threshold question still reaches the model, with no sources or diagram shown", async () => {
   const d = deps({ store: { search: async () => [{ ...heimdall, similarity: 0.3 }], bumpUsage: async () => true } });
-  const evs = await events(await handleChat(req("What's your favorite movie?"), d));
-  expect(evs).toEqual([{ type: "unknown", text: UNKNOWN_TEXT }, { type: "done" }]);
+  const evs = await events(await handleChat(req("How does your favorite movie work?"), d));
+  expect(types(evs)).toEqual(["token", "token", "token", "done"]);
+  expect(d.provider).toHaveBeenCalledTimes(1);
+});
+
+test("a message with no letters or digits gets 'I don't know' without calling a model", async () => {
+  const d = deps();
+  expect(await events(await handleChat(req("??? !!"), d))).toEqual([{ type: "unknown", text: UNKNOWN_TEXT }, { type: "done" }]);
   expect(d.provider).not.toHaveBeenCalled();
 });
 
@@ -167,4 +175,64 @@ test("small talk gets a friendly reply without searching or calling a model", as
   expect(evs.filter((e) => e.type === "token").map((e) => (e as { text: string }).text).join("")).toMatch(/Nishanth/);
   expect(search).not.toHaveBeenCalled();
   expect(d.provider).not.toHaveBeenCalled();
+});
+
+// --- The ask-the-owner loop.
+const textOf = (evs: ChatEvent[]) => evs.map((e) => (e.type === "token" ? e.text : "")).join("");
+function ownerDeps(result: ForwardResult | Error, opts: { never?: boolean; parts?: string[] } = {}) {
+  const forward = vi.fn(async () => { if (result instanceof Error) throw result; return result; });
+  const isNeverShare = vi.fn(async () => opts.never ?? false);
+  const parts = opts.parts ?? ["I don't know that one.", ` ${OWNER_MARKER.slice(0, 4)}`, OWNER_MARKER.slice(4)];
+  const d = deps({ owner: { isNeverShare, forward } });
+  const called = d.provider as unknown as (p: unknown) => void;
+  d.chain = [{ name: "spy", stream: (p, s) => { called(p); return ok(parts).stream(p, s); } }];
+  return { d, forward, isNeverShare };
+}
+
+test("a marked answer is passed to Nishanth and the visitor is told, with the marker hidden", async () => {
+  const { d, forward } = ownerDeps("pinged");
+  const history = [{ role: "user" as const, content: "What do you do for fun?" }, { role: "assistant" as const, content: "Manga." }];
+  const text = textOf(await events(await handleChat(req("What's your favorite movie?", { history }), d)));
+  expect(text).toBe(`I don't know that one.\n\n${PASSED_TEXT}`);
+  expect(text).not.toContain("⟦");
+  expect(forward).toHaveBeenCalledTimes(1);
+  const arg = (forward.mock.calls[0] as unknown[])[0] as { question: string; context: string | null; embedding: number[]; sessionKey: string };
+  expect(arg).toMatchObject({ question: "What's your favorite movie?", context: "What do you do for fun?", embedding: [1] });
+  expect(arg.sessionKey).toMatch(/^[0-9a-f]{16,}$/);
+});
+
+test.each(["queued", "grouped"] as const)("a %s question also tells the visitor it was passed on", async (r) => {
+  const { d } = ownerDeps(r);
+  expect(textOf(await events(await handleChat(req("What's your favorite movie?"), d)))).toContain(PASSED_TEXT);
+});
+
+test("a dropped question (over the caps) gets no 'passed on' line", async () => {
+  const { d } = ownerDeps("dropped");
+  expect(textOf(await events(await handleChat(req("What's your favorite movie?"), d)))).toBe("I don't know that one.");
+});
+
+test("if forwarding fails, the visitor still gets the answer", async () => {
+  const { d } = ownerDeps(new Error("db down"));
+  expect(textOf(await events(await handleChat(req("What's your favorite movie?"), d)))).toBe("I don't know that one.");
+});
+
+test("an unmarked answer is not forwarded", async () => {
+  const { d, forward } = ownerDeps("pinged", { parts: ["It ", "checks calls."] });
+  expect(textOf(await events(await handleChat(req("How does Heimdall work?"), d)))).toBe("It checks calls.");
+  expect(forward).not.toHaveBeenCalled();
+});
+
+test("a never-share topic gets the plain 'I don't know' with no model call and no ping", async () => {
+  const { d, forward } = ownerDeps("pinged", { never: true });
+  const evs = await events(await handleChat(req("What are your salary expectations?"), d));
+  expect(textOf(evs)).toBe(NEVER_TEXT);
+  expect(types(evs)).not.toContain("retrieval");
+  expect(d.provider).not.toHaveBeenCalled();
+  expect(forward).not.toHaveBeenCalled();
+});
+
+test("without the owner loop, a marker is still hidden and nothing is added", async () => {
+  const d = deps();
+  d.chain = [{ name: "m", stream: (p, s) => ok(["I don't know.", OWNER_MARKER]).stream(p, s) }];
+  expect(textOf(await events(await handleChat(req("What's your favorite movie?"), d)))).toBe("I don't know.");
 });

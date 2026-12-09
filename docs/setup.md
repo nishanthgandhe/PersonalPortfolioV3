@@ -78,3 +78,23 @@ Leave `GEMINI_MODEL`, `GROQ_MODEL`, `CLOUDFLARE_MODEL` and `LLM_ORDER` empty unl
 In Vercel → Project → **Settings** → **Domains**, add `nishanthgandhe.live` (and `www.nishanthgandhe.live` if you want it). Vercel shows the DNS records to set at your domain registrar, usually an `A` record and/or a `CNAME`. Once they're set, Vercel issues the HTTPS certificate on its own.
 
 If the old site is on this domain now, switching the DNS records is the moment the new site replaces it.
+
+## 9. Discord loop (questions the chat can't answer)
+
+When a visitor asks something about you that isn't in your notes, the chat tells them it passed the question on, and a Discord bot DMs you with **Answer**, **Don't share** and **Ignore**. It stays off until all four `DISCORD_*` variables are set.
+
+1. **Create the app.** Go to discord.com/developers/applications → **New Application** (any name, e.g. "Portfolio chat"). On **General Information**, copy **Application ID** → `DISCORD_APP_ID` and **Public Key** → `DISCORD_PUBLIC_KEY`.
+2. **Create the bot.** Open the **Bot** tab → **Reset Token** → copy it → `DISCORD_BOT_TOKEN`. Turn **Public Bot** off so nobody else can add it. It needs no privileged intents.
+3. **Make a private server.** In the Discord app: **+** (Add a Server) → **Create My Own** → **For me and my friends**. A bot can only DM people it shares a server with.
+4. **Add the bot to it.** Back in the developer portal: **OAuth2** → **URL Generator** → tick the `bot` scope only (no permissions needed) → open the generated URL → pick your private server. Leave that server's **Allow direct messages from server members** on (the default).
+5. **Your user id.** Discord → User Settings → **Advanced** → turn on **Developer Mode**. Then right-click your own name → **Copy User ID** → `DISCORD_OWNER_ID`. Only button presses from this id do anything.
+6. **Database tables.** Supabase → **SQL Editor** → paste all of `supabase/migrations/0002_owner_loop.sql` → **Run**. It's safe to run again.
+7. **Add the four variables** to `.env.local` and to Vercel (Production), then redeploy. The build log should show `sync: never-share seeds 13`, the starter list of private topics.
+8. **Point Discord at the site.** Developer portal → **General Information** → **Interactions Endpoint URL** → `https://www.nishanthgandhe.live/api/discord` → **Save Changes**. Discord checks the address with a signed test request; saving only works once the deploy from step 7 is live with the right public key.
+
+**At this point, tell Claude.** It checks that each variable is set (never what it says) and runs the eval. With your go-ahead, you then ask the live chat one question about yourself that isn't in your notes, answer the DM, and ask again to see your answer come back.
+
+How it behaves:
+- At most 10 DMs a day and 3 passed-on questions per visitor. Extra questions wait (up to 30, for 30 days), and the daily keep-alive sends the oldest ones.
+- Near-duplicates are grouped into one DM ("asked 3 times") instead of pinging again.
+- **Answer** saves your words as a note the chat uses right away; **Edit** and **Remove** change it later. **Don't share** makes similar questions get "I don't know" with no ping; **Undo** reverses it. **Ignore** closes that one question and blocks nothing.

@@ -1,5 +1,5 @@
 import { CHAT_CONTENT_TYPE, OFFLINE_TEXT, type ChatEvent, type DiagramRef } from "./protocol";
-import { FALLBACK_NOTE, RATE_LIMIT_TEXT, UNKNOWN_TEXT } from "./copy";
+import { FALLBACK_NOTE, NEVER_TEXT, PASSED_TEXT, RATE_LIMIT_TEXT, UNKNOWN_TEXT } from "./copy";
 import { smallTalkReply } from "./smalltalk";
 import type { SuggestedAnswer } from "./suggested";
 import { hashKey, LIMITS, screen } from "@/lib/guard/screen";
@@ -7,7 +7,9 @@ import { verifySession } from "@/lib/guard/session";
 import { streamWithFallback } from "@/lib/llm/chain";
 import { buildPrompt } from "@/lib/llm/prompt";
 import type { Provider } from "@/lib/llm/providers";
-import { retrieve, toSources } from "@/lib/rag/retrieve";
+import type { ForwardResult } from "@/lib/owner/forward";
+import { stripMarker } from "@/lib/owner/marker";
+import { previousQuestion, retrieve, toSources } from "@/lib/rag/retrieve";
 import type { Store } from "@/lib/rag/store";
 import type { ServerEnv } from "@/lib/server/env";
 
@@ -21,7 +23,14 @@ export type ChatDeps = {
   now: () => number;
   searchTimeoutMs?: number;
   embedTimeoutMs?: number;
+  /** The ask-the-owner loop; absent when Discord isn't configured. */
+  owner?: {
+    isNeverShare(vec: number[]): Promise<boolean>;
+    forward(input: { question: string; context: string | null; embedding: number[]; sessionKey: string }): Promise<ForwardResult>;
+  };
 };
+
+const HAS_WORD = /[\p{L}\p{N}]/u;
 
 const HOW = /\b(how|work|works|architecture|design|built|build)\b/i;
 /** Questions about how something works get the project's blueprint alongside the answer. */
@@ -96,6 +105,9 @@ export async function handleChat(req: Request, deps: ChatDeps | null): Promise<R
       return;
     }
 
+    // Nothing to search for: no model call, nothing worth passing on.
+    if (!HAS_WORD.test(question)) return send({ type: "unknown", text: UNKNOWN_TEXT });
+
     let found: Awaited<ReturnType<typeof retrieve>>;
     try {
       // The first question on a cold instance loads the model (several seconds), so it gets its own, longer budget.
@@ -106,18 +118,39 @@ export async function handleChat(req: Request, deps: ChatDeps | null): Promise<R
     } catch {
       return send({ type: "offline", text: OFFLINE_TEXT });
     }
-    if (!found.confident) return send({ type: "unknown", text: UNKNOWN_TEXT });
 
-    const sources = toSources(found.matches);
-    send({ type: "retrieval", sources });
-    const diagram = wantsDiagram(question) ? deps.diagramFor(found.matches[0].sourceId) : undefined;
-    if (diagram) send({ type: "diagram", diagram });
-
-    if (!(await store.bumpUsage("llm:day", 86400, LIMITS.llmPerDay))) {
-      return send({ type: "fallback", sources, note: FALLBACK_NOTE });
+    // Topics he chose not to share: the plain "I don't know", no model, no ping.
+    if (deps.owner && (await deps.owner.isNeverShare(found.questionVec).catch(() => false))) {
+      for (const text of slices(NEVER_TEXT)) send({ type: "token", text });
+      return;
     }
+
+    // Below the relevance floor the model still sees the question (it may be about Nishanth and worth
+    // passing on), but no sources or diagram are shown for matches that weak.
+    const sources = found.confident ? toSources(found.matches) : [];
+    if (found.confident) {
+      send({ type: "retrieval", sources });
+      const diagram = wantsDiagram(question) ? deps.diagramFor(found.matches[0].sourceId) : undefined;
+      if (diagram) send({ type: "diagram", diagram });
+    }
+    const noModel = () => (found.confident ? send({ type: "fallback", sources, note: FALLBACK_NOTE }) : send({ type: "unknown", text: UNKNOWN_TEXT }));
+
+    if (!(await store.bumpUsage("llm:day", 86400, LIMITS.llmPerDay))) return noModel();
     const answer = await streamWithFallback(deps.chain, buildPrompt({ question, history, matches: found.matches }), { signal: req.signal });
-    if (!answer) return send({ type: "fallback", sources, note: FALLBACK_NOTE });
-    for await (const text of answer.tokens) send({ type: "token", text });
+    if (!answer) return noModel();
+    const filtered = stripMarker(answer.tokens);
+    for await (const text of filtered.tokens) send({ type: "token", text });
+
+    if (filtered.marked() && deps.owner) {
+      const result = await deps.owner
+        .forward({
+          question,
+          context: previousQuestion(question, history),
+          embedding: found.questionVec,
+          sessionKey: hashKey(session.sid, secret),
+        })
+        .catch((e: Error) => { console.error("owner: forward failed:", e.message); return "dropped" as const; });
+      if (result !== "dropped") send({ type: "token", text: `\n\n${PASSED_TEXT}` });
+    }
   });
 }

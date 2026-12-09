@@ -1,25 +1,28 @@
 import type { NextConfig } from "next";
 
+// transformers.js loads onnxruntime-node through a dynamic require that tracing can't follow,
+// so the model and its runtime files are listed explicitly (Linux x64 only, what Vercel runs).
+const MODEL_FILES = [
+  "./.models/**/*",
+  "./node_modules/onnxruntime-node/package.json",
+  "./node_modules/onnxruntime-node/dist/**/*",
+  "./node_modules/onnxruntime-node/bin/napi-v*/linux/x64/onnxruntime_binding.node",
+  "./node_modules/onnxruntime-node/bin/napi-v*/linux/x64/libonnxruntime.so*",
+  "./node_modules/onnxruntime-node/node_modules/**/*",
+  "./node_modules/onnxruntime-common/**/*",
+  // sharp loads its native addon by a computed path; these exist only after a Linux install.
+  "./node_modules/@img/sharp-linux-x64/**/*",
+  "./node_modules/@img/sharp-libvips-linux-x64/**/*",
+];
+
 const nextConfig: NextConfig = {
   /* config options here */
   cacheComponents: true,
   partialPrefetching: true,
-  // The chat function carries the embedding model, and only the Linux x64 runtime Vercel uses.
-  // transformers.js loads onnxruntime-node through a dynamic require that tracing can't follow,
-  // so its runtime files are listed here explicitly.
   outputFileTracingIncludes: {
-    "/api/chat": [
-      "./.models/**/*",
-      "./node_modules/onnxruntime-node/package.json",
-      "./node_modules/onnxruntime-node/dist/**/*",
-      "./node_modules/onnxruntime-node/bin/napi-v*/linux/x64/onnxruntime_binding.node",
-      "./node_modules/onnxruntime-node/bin/napi-v*/linux/x64/libonnxruntime.so*",
-      "./node_modules/onnxruntime-node/node_modules/**/*",
-      "./node_modules/onnxruntime-common/**/*",
-      // sharp loads its native addon by a computed path; these exist only after a Linux install.
-      "./node_modules/@img/sharp-linux-x64/**/*",
-      "./node_modules/@img/sharp-libvips-linux-x64/**/*",
-    ],
+    "/api/chat": MODEL_FILES,
+    // Saving an answer from Discord embeds it, so this route carries the model too.
+    "/api/discord": MODEL_FILES,
   },
   outputFileTracingExcludes: {
     "/api/**": [

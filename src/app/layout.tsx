@@ -5,6 +5,7 @@ import MobileNav from "@/components/shell/MobileNav";
 import ChatDock from "@/components/chat/ChatDock";
 import { ChatProvider } from "@/components/chat/ChatProvider";
 import { getNote } from "@/lib/content/load";
+import { getServerEnv, ownerLoopReady } from "@/lib/server/env";
 import "./globals.css";
 import styles from "./layout.module.css";
 
@@ -55,7 +56,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
             <div className={styles.column}>
               <MobileNav name={name} />
               <main id="main" className={styles.main}>{children}</main>
-              <ChatDock />
+              <ChatDock ownerLoop={ownerLoopReady(getServerEnv())} />
             </div>
           </div>
         </ChatProvider>
