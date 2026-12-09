@@ -33,9 +33,11 @@ const IN_SCOPE: [string, string[]][] = [
 
 // Questions whose answer must at least reach the model (not necessarily the top match).
 const REACHES: [string, string][] = [
-  ["What's your email?", "note:resume"],
-  ["Where are you based?", "note:resume"],
-  ["Do you have a LinkedIn?", "note:resume"],
+  ["What's your email?", "note:contact"],
+  ["Where are you based?", "note:contact"],
+  ["Do you have a LinkedIn?", "note:contact"],
+  ["whats his github", "note:contact"],
+  ["phone number?", "note:contact"],
   ["Is he looking for a job?", "note:about"],
 ];
 
@@ -76,6 +78,17 @@ describe("retrieval", { timeout: 60_000 }, () => {
     expect(retrievalQuery("what stack did it use?", history)).toBe("How does Heimdall work?\nwhat stack did it use?");
     const r = await retrieve("what stack did it use?", history, deps);
     expect(r.matches[0].sourceId).toBe("project:heimdall");
+  });
+
+  test("a new topic after a follow-up finds its own answer, not the previous topic", async () => {
+    const classes = [{ role: "user" as const, content: "sure what classes has he taken so far" }, { role: "assistant" as const, content: "Machine Learning, Operating Systems…" }];
+    const interests = await retrieve("what are some of his interests", classes, deps);
+    expect(interests.matches[0].sourceId).toBe("note:interests");
+    expect(toSources(interests.matches).map((s) => s.title)).toContain("Interests");
+
+    const prev = [{ role: "user" as const, content: "what are some of his interests" }, { role: "assistant" as const, content: "Manga, cooking, pickleball…" }];
+    const linkedin = await retrieve("whats his linkedin", prev, deps);
+    expect(linkedin.matches[0].id).toBe("note:contact#linkedin-0");
   });
 
   test("at most three passages per source, six overall; sources are unique per link", async () => {

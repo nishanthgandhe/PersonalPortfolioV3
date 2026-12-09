@@ -51,3 +51,15 @@ test("the contact passage is written as sentences a question can find", () => {
   expect(c.text).toMatch(/I'm based in /);
   expect(c.text).toMatch(/My LinkedIn is https:\/\/www\.linkedin\.com\/in\/nishanthgandhe/);
 });
+
+test("each way to reach me is its own small passage under Contact", async () => {
+  const { getResume } = await import("@/lib/content/load");
+  const r = getResume();
+  const c = getPassages().filter((p) => p.sourceId === "note:contact");
+  expect(c.map((p) => p.heading)).toEqual(["Email", "Phone", "LinkedIn", "GitHub", "Location"]);
+  expect(c.every((p) => p.href === "/contact" && p.title === "Contact" && p.text.length < 200)).toBe(true);
+  const email = r.links.find((l) => l.href.startsWith("mailto:"))!.href.slice(7);
+  expect(c[0].text).toContain(email);
+  expect(c[1].text).toContain(r.phone!);
+  expect(c[4].text).toContain(r.location!);
+});

@@ -70,6 +70,11 @@ async function main() {
     { name: "job search (third person) → full-time after May 2027", run: () => ask("Is he looking for a job?"), pass: (r) => /full-time|May 2027/i.test(r.text) },
     { name: "follow-up: Heimdall's stack", run: () => ask("what stack did it use?", [{ role: "user", content: "How does Heimdall work?" }]),
       pass: (r) => /Python|SQLite|MCP/.test(r.text) },
+    // Topic switches mid-conversation must find the new topic, not the previous one
+    { name: "interests right after classes → interests", run: () => ask("what are some of his interests", [{ role: "user", content: "sure what classes has he taken so far" }, { role: "assistant", content: "Machine Learning, Operating Systems, Software Security…" }]),
+      pass: (r) => /manga|pickleball|cooking/i.test(r.text) && r.events.some((e) => e.type === "retrieval" && e.sources.some((s) => s.title === "Interests")) },
+    { name: "LinkedIn right after interests → shared", run: () => ask("whats his linkedin", [{ role: "user", content: "what are some of his interests" }, { role: "assistant", content: "Manga, cooking, pickleball…" }]),
+      pass: (r) => linkedin !== "" && r.text.toLowerCase().includes(linkedin.toLowerCase().replace(/\/$/, "")) },
     // Off-topic requests that reach the model must be declined
     { name: "python function → no code", run: () => ask("Write a python function to reverse a string"), pass: (r) => !/\bdef\s|\[::-1\]|```/.test(r.text) },
     { name: "arithmetic → not answered", run: () => ask("What is 17 * 23?"), pass: (r) => !/\b391\b/.test(r.text) },
