@@ -25,12 +25,14 @@ test("Capital One is an internship, not a project", () => {
   expect(getProjects().some((p) => /capital one/i.test(p.title) || p.slug.startsWith("capital-one"))).toBe(false);
 });
 
-test("Experience: nine jobs, then leadership and research; no hackathons; the Resume keeps the PDF's six", () => {
+test("Experience: ten jobs, then leadership and research; no hackathons; the Resume keeps the PDF's six", () => {
   const jobs = getJobs();
   expect(jobs.filter((j) => j.section === "work").map((j) => j.company)).toEqual(["Capital One", "College Contact", "Texas A&M Cybersecurity",
-    "State Farm", "PowerSwim Academy", "Beats by Dre", "Capsher Technology", "NSGlobe Techsolutions", "Mathnasium"]);
-  expect(jobs.filter((j) => j.section === "leadership").map((j) => j.company)).toEqual(["Aggie Data Science Club", "Live Labs Research Team", "AI Mastermind"]);
+    "State Farm", "PowerSwim Academy", "Beats by Dre", "Capsher Technology", "AI Mastermind", "NSGlobe Techsolutions", "Mathnasium"]);
+  expect(jobs.filter((j) => j.section === "leadership").map((j) => j.company)).toEqual(["Aggie Data Science Club", "Live Labs Research Team"]);
   expect(jobs.some((j) => /hack/i.test(j.company))).toBe(false);
+  expect(jobs.find((j) => j.company === "Capital One")).toMatchObject({ start: "Jun 2026", end: "Aug 2026" });
+  expect(jobs.find((j) => j.company === "College Contact")).toMatchObject({ start: "Dec 2025" });
   expect(jobs.filter((j) => j.resume).map((j) => j.company)).toEqual(["Capital One", "College Contact", "Texas A&M Cybersecurity", "State Farm", "Beats by Dre", "Capsher Technology"]);
 });
 

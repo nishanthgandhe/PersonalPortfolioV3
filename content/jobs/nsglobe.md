@@ -3,7 +3,7 @@ company: NSGlobe Techsolutions
 role: Website Designer
 start: May 2022
 end: Jun 2022
-order: 8
+order: 9
 resume: false
 summary: Designed the logo and website for an IT consulting company.
 ---

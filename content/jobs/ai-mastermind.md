@@ -3,8 +3,7 @@ company: AI Mastermind
 role: Project Lead
 start: Jun 2023
 end: May 2024
-order: 3
-section: leadership
+order: 8
 resume: false
 summary: Led AI projects building chatbots and Q&A tools with transformer models.
 ---

@@ -3,7 +3,7 @@ company: Mathnasium
 role: Math Instructor
 start: Apr 2022
 end: May 2023
-order: 9
+order: 10
 resume: false
 summary: Taught math from elementary school through calculus.
 ---

@@ -52,7 +52,7 @@ test("Resume experience and projects come from the same content as the other pag
   const main = page.getByRole("main");
   await expect(main.locator("[data-resume-job]")).toHaveCount(6);
   await expect(main.locator("[data-resume-job]").first()).toContainText("Capital One");
-  await expect(main.locator("[data-resume-job]").first()).toContainText("May 2026 – Aug 2026");
+  await expect(main.locator("[data-resume-job]").first()).toContainText("Jun 2026 – Aug 2026");
   await expect(main.getByRole("link", { name: "CryptoPipeline" })).toHaveAttribute("href", "/projects/cryptopipeline");
   await expect(main.getByText("Languages")).toBeVisible();
 });
@@ -120,9 +120,10 @@ test("leadership and research roles sit under their own heading, after the jobs"
   await page.goto("/experience");
   const section = page.getByRole("region", { name: "Leadership and research" });
   await expect(section.getByRole("heading", { level: 2, name: "Leadership and research" })).toBeVisible();
-  await expect(section.locator("article[id]")).toHaveCount(3);
+  await expect(section.locator("article[id]")).toHaveCount(2);
   await expect(section.locator("article[id]").first()).toHaveAttribute("id", "aggie-data-science-club");
-  await expect(page.locator("main article[id]").last()).toHaveAttribute("id", "ai-mastermind");
+  await expect(page.locator("main article[id]").last()).toHaveAttribute("id", "live-labs");
+  await expect(section.locator("#ai-mastermind")).toHaveCount(0); // AI Mastermind is a job
   await section.getByText("Live Labs Research Team").click();
   await expect(section.getByText(/instructional game prototypes in Python and C#/)).toBeVisible();
 });
