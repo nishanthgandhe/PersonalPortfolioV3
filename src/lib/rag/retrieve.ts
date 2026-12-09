@@ -12,8 +12,13 @@ const KEEP = 6;
 
 /** The previous visitor question plus this one, so follow-ups like "what stack did it use?" still find their topic. */
 export function retrievalQuery(question: string, history: Turn[]): string {
-  const prev = [...history].reverse().find((t) => t.role === "user" && t.content.trim() !== question.trim());
-  return prev ? `${prev.content}\n${question}` : question;
+  const prev = previousQuestion(question, history);
+  return prev ? `${prev}\n${question}` : question;
+}
+
+/** The visitor's last different question, if any. */
+export function previousQuestion(question: string, history: Turn[]): string | null {
+  return [...history].reverse().find((t) => t.role === "user" && t.content.trim() !== question.trim())?.content ?? null;
 }
 
 export type RetrieveDeps = {
@@ -31,7 +36,8 @@ export const FOLLOWUP_PENALTY = 0.05;
 
 export async function retrieve(question: string, history: Turn[], deps: RetrieveDeps) {
   const joined = retrievalQuery(question, history);
-  const own = await deps.search(await deps.embed(question), SEARCH_K);
+  const questionVec = await deps.embed(question);
+  const own = await deps.search(questionVec, SEARCH_K);
   const found = joined === question ? own : mergeBest(own, (await deps.search(await deps.embed(joined), SEARCH_K))
     .map((m) => ({ ...m, similarity: m.similarity - FOLLOWUP_PENALTY })));
   const per = new Map<string, number>();
@@ -43,7 +49,7 @@ export async function retrieve(question: string, history: Turn[], deps: Retrieve
     matches.push(m);
     if (matches.length === KEEP) break;
   }
-  return { matches, confident: (matches[0]?.similarity ?? 0) >= RELEVANCE_THRESHOLD };
+  return { matches, confident: (matches[0]?.similarity ?? 0) >= RELEVANCE_THRESHOLD, questionVec };
 }
 
 /** Each passage once, at its better score, best first. */
