@@ -3,7 +3,7 @@ import { test, expect } from "./fixtures";
 test("experience lists Capital One first, closed until clicked", async ({ page }) => {
   await page.goto("/experience");
   await expect(page.locator("main article[id]").first()).toHaveAttribute("id", "capital-one");
-  await expect(page.locator("main article[id]")).toHaveCount(6);
+  await expect(page.locator("main article[id]")).toHaveCount(12);
   const bullet = page.locator("#capital-one li").filter({ hasText: /Spring Boot/ });
   await expect(bullet).toBeHidden();
   await page.getByText("Capital One", { exact: true }).click();
@@ -44,7 +44,7 @@ test("Resume offers a download and is laid out in Resume sections", async ({ pag
   await expect(main.getByRole("link", { name: /download/i })).toHaveAttribute("href", "/resume.pdf");
   await expect(main.getByRole("heading", { level: 2 })).toHaveText(["Education", "Experience", "Projects", "Skills", "Certifications", "Activities"]);
   await expect(main.getByText("Texas A&M University")).toBeVisible();
-  await expect(main.getByText(/3\.94/)).toBeVisible();
+  await expect(main.getByText(/3\.96/)).toBeVisible();
 });
 
 test("Resume experience and projects come from the same content as the other pages", async ({ page }) => {
@@ -52,7 +52,7 @@ test("Resume experience and projects come from the same content as the other pag
   const main = page.getByRole("main");
   await expect(main.locator("[data-resume-job]")).toHaveCount(6);
   await expect(main.locator("[data-resume-job]").first()).toContainText("Capital One");
-  await expect(main.locator("[data-resume-job]").first()).toContainText("May 2026 – Aug 2026");
+  await expect(main.locator("[data-resume-job]").first()).toContainText("Jun 2026 – Aug 2026");
   await expect(main.getByRole("link", { name: "CryptoPipeline" })).toHaveAttribute("href", "/projects/cryptopipeline");
   await expect(main.getByText("Languages")).toBeVisible();
 });
@@ -114,4 +114,16 @@ test("a linked job flashes a highlight, then settles back to the page", async ({
   await page.waitForTimeout(3200);
   const bg = await page.locator("#capital-one").evaluate((el) => getComputedStyle(el).backgroundImage);
   expect(bg).toBe("none");
+});
+
+test("leadership and research roles sit under their own heading, after the jobs", async ({ page }) => {
+  await page.goto("/experience");
+  const section = page.getByRole("region", { name: "Leadership and research" });
+  await expect(section.getByRole("heading", { level: 2, name: "Leadership and research" })).toBeVisible();
+  await expect(section.locator("article[id]")).toHaveCount(2);
+  await expect(section.locator("article[id]").first()).toHaveAttribute("id", "aggie-data-science-club");
+  await expect(page.locator("main article[id]").last()).toHaveAttribute("id", "live-labs");
+  await expect(section.locator("#ai-mastermind")).toHaveCount(0); // AI Mastermind is a job
+  await section.getByText("Live Labs Research Team").click();
+  await expect(section.getByText(/instructional game prototypes in Python and C#/)).toBeVisible();
 });

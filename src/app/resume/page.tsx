@@ -31,7 +31,7 @@ function Entry({ title, sub, when, children, ...rest }: {
 
 export default function ResumePage() {
   const r = getResume();
-  const jobs = getJobs();
+  const jobs = getJobs().filter((j) => j.resume);
   const bySlug = new Map(getProjects().map((p) => [p.slug, p]));
   const projects = r.projects.map((s) => bySlug.get(s)!);
   const email = r.links.find((l) => l.href.startsWith("mailto:"));

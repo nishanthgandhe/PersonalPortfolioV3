@@ -10,4 +10,4 @@ links:
   - { label: Live, href: "https://www.powerswimacademy.com" }
   - { label: GitHub, href: "https://github.com/nishanthgandhe/PowerSwimAcademy" }
 ---
-A website I built for a client, PowerSwim Academy, with plain HTML, CSS and JavaScript. It covers the swim programs, multiple locations, pricing tables and instructor profiles, and it generated thousands of dollars in revenue for the business.
+A website I built for a client, PowerSwim Academy, with plain HTML, CSS and JavaScript. It covers the swim programs, multiple locations, pricing tables and instructor profiles, and it brought in over $1,500 in extra revenue for the business in its first summer.

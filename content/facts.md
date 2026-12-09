@@ -1,5 +1,11 @@
 ---
-title: Random facts
-placeholder: true
+title: Facts
 ---
-Add short facts you're happy for the chat to share, one per line: favorite food, a fun story, what you'd build with unlimited time. Anything not written here, the chat will say it doesn't know. Remove `placeholder: true` when it's done.
+## Languages I speak
+I speak English and Telugu natively, and Spanish at a limited working level.
+
+## Honors
+- National Merit Quarter Finalist
+- AP Scholar with Distinction
+- Policy Debate district winner
+- Dean's Honor Roll five times at Texas A&M

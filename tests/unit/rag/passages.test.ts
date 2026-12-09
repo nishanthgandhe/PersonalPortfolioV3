@@ -20,9 +20,9 @@ test("passages stay under the size cap and ids are unique and stable", () => {
   expect(a.map((p) => p.id)).toEqual(b.map((p) => p.id));
 });
 
-test("placeholder notes are left out; More projects keep their anchor link", () => {
+test("the facts note is searchable now it's written; More projects keep their anchor link", () => {
   const all = getPassages();
-  expect(all.some((p) => p.sourceId === "note:facts")).toBe(false);
+  expect(all.some((p) => p.sourceId === "note:facts" && /Telugu/.test(p.text))).toBe(true);
   expect(all.find((p) => p.sourceId === "project:guess-who")?.href).toBe("/projects#guess-who");
 });
 

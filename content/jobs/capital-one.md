@@ -1,7 +1,7 @@
 ---
 company: Capital One
 role: Software Engineering Intern
-start: May 2026
+start: Jun 2026
 end: Aug 2026
 order: 1
 summary: Built mobile driver's license sign-in with Apple and Google Wallet, and the liveness check behind it.
