@@ -14,3 +14,10 @@ test("LLM_ORDER is parsed, unknown names dropped, defaults kept", () => {
   expect(env.geminiModel).toBe("gemini-2.5-flash");
   expect(getServerEnv({}).llmOrder).toEqual(["gemini", "groq", "cloudflare"]);
 });
+
+test("model defaults are ones the providers still serve (checked Dec 2026)", () => {
+  const env = getServerEnv({});
+  expect(env.geminiModel).toBe("gemini-2.5-flash");
+  expect(env.groqModel).toBe("openai/gpt-oss-20b");
+  expect(env.cfModel).toBe("@cf/meta/llama-3.3-70b-instruct-fp8-fast");
+});
