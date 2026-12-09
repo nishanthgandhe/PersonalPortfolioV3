@@ -52,3 +52,27 @@ test("alerts post to the webhook, and never throw", async () => {
   await postAlert(undefined, "x");
   expect(f).not.toHaveBeenCalled();
 });
+
+test("after a healthy ping, waiting questions are sent", async () => {
+  const order: string[] = [];
+  const catchUp = vi.fn(async () => { order.push("catchUp"); return { sent: 2, expired: 1 }; });
+  const res = await handleKeepalive(req("Bearer cron-s"), { env, store: { ping: async () => { order.push("ping"); } }, alert: vi.fn(), catchUp });
+  expect(await res.json()).toEqual({ ok: true });
+  expect(order).toEqual(["ping", "catchUp"]);
+});
+
+test("a failed catch-up alerts once but the ping still counts", async () => {
+  const alert = vi.fn<(text: string) => Promise<void>>(async () => {});
+  const res = await handleKeepalive(req("Bearer cron-s"), { env, store: { ping: async () => {} }, alert, catchUp: async () => { throw new Error("discord 401"); } });
+  expect(res.status).toBe(200);
+  expect(await res.json()).toEqual({ ok: true });
+  expect(alert).toHaveBeenCalledTimes(1);
+  expect(alert.mock.calls[0][0]).toMatch(/waiting questions/);
+});
+
+test("no catch-up for unauthorized callers or after a failed ping", async () => {
+  const catchUp = vi.fn(async () => ({ sent: 0, expired: 0 }));
+  await handleKeepalive(req("Bearer wrong"), { env, store: { ping: async () => {} }, alert: vi.fn(), catchUp });
+  await handleKeepalive(req("Bearer cron-s"), { env, store: { ping: async () => { throw new Error("paused"); } }, alert: async () => {}, catchUp });
+  expect(catchUp).not.toHaveBeenCalled();
+});
