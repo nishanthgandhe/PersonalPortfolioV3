@@ -45,3 +45,11 @@ test("private details not in the notes get the same 'I don't know' wording, neve
   expect(system).toMatch(/home address/);
   expect(system).toMatch(/always use the "I don't know" wording/i);
 });
+
+test("rule 7 asks for the owner marker on personal questions the notes don't answer", async () => {
+  const { OWNER_MARKER } = await import("@/lib/owner/marker");
+  const { system } = buildPrompt({ question: "q", history: [], matches: [] });
+  expect(system).toContain(OWNER_MARKER);
+  expect(system).toContain("about Nishanth but the notes don't answer it");
+  expect(system).toMatch(/always use the "I don't know" wording/i);
+});
