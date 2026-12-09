@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 300" role="img">
+<rect class="ln" style="--i:0" pathLength="1" x="20" y="30" width="100" height="40" rx="4"/><text x="70" y="55" text-anchor="middle" style="--i:0">FAA</text>
+<rect class="ln" style="--i:1" pathLength="1" x="20" y="88" width="100" height="40" rx="4"/><text x="70" y="113" text-anchor="middle" style="--i:1">ATC</text>
+<rect class="ln" style="--i:2" pathLength="1" x="20" y="146" width="100" height="40" rx="4"/><text x="70" y="171" text-anchor="middle" style="--i:2">BTS</text>
+<rect class="ln" style="--i:3" pathLength="1" x="20" y="204" width="100" height="40" rx="4"/><text class="sm" x="70" y="222" text-anchor="middle" style="--i:3">local events</text><text class="sm" x="70" y="237" text-anchor="middle" style="--i:3">(web-scraped)</text>
+<path class="ln" style="--i:4" pathLength="1" d="M122 50 L200 130 M122 108 L200 136 M122 166 L200 142 M122 224 L200 148"/>
+<rect class="ln" style="--i:5" pathLength="1" x="204" y="110" width="120" height="56" rx="4"/><text x="264" y="136" text-anchor="middle" style="--i:5">what drives</text><text x="264" y="154" text-anchor="middle" style="--i:5">bag demand</text>
+<path class="ln" style="--i:6" pathLength="1" d="M326 138 L372 138 M363 131 L373 138 L363 145"/>
+<rect class="ln note thick" style="--i:7" pathLength="1" x="376" y="110" width="120" height="56" rx="6"/><text class="note" x="436" y="136" text-anchor="middle" style="--i:7">regression</text><text class="note" x="436" y="154" text-anchor="middle" style="--i:7">forecast</text>
+<path class="ln" style="--i:8" pathLength="1" d="M498 126 L546 96 M498 150 L546 180"/>
+<text x="552" y="92" style="--i:9">bag</text><text x="552" y="110" style="--i:9">volume</text><text x="552" y="184" style="--i:9">revenue</text>
+<text class="note" x="222" y="230" style="--i:10">a 30-person team I led</text>
+<path class="ln note" style="--i:11" pathLength="1" d="M206 214 C 208 192, 410 192, 412 214 C 414 244, 214 246, 208 226"/>
+</svg>

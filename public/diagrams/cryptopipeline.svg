@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 260" role="img">
+<rect class="ln" style="--i:0" pathLength="1" x="10" y="100" width="100" height="46" rx="4"/><text x="60" y="128" text-anchor="middle" style="--i:0">price APIs</text>
+<path class="ln" style="--i:1" pathLength="1" d="M112 123 L146 123 M137 116 L147 123 L137 130"/>
+<rect class="ln" style="--i:2" pathLength="1" x="150" y="100" width="100" height="46" rx="4"/><text x="200" y="128" text-anchor="middle" style="--i:2">ETL, daily</text>
+<path class="ln" style="--i:3" pathLength="1" d="M252 123 L286 123 M277 116 L287 123 L277 130"/>
+<path class="ln thick" style="--i:4" pathLength="1" d="M292 98 C 292 88, 382 88, 382 98 L382 148 C 382 158, 292 158, 292 148 Z M292 98 C 292 108, 382 108, 382 98"/><text x="337" y="138" text-anchor="middle" style="--i:4">Postgres</text>
+<path class="ln" style="--i:5" pathLength="1" d="M384 123 L418 123 M409 116 L419 123 L409 130"/>
+<rect class="ln note thick" style="--i:6" pathLength="1" x="422" y="96" width="96" height="54" rx="4"/><text class="note" x="470" y="120" text-anchor="middle" style="--i:6">XGBoost</text><text class="sm" x="470" y="139" text-anchor="middle" style="--i:6">22 models</text>
+<path class="ln note" style="--i:7" pathLength="1" d="M470 94 C 470 40, 360 34, 340 84 M333 74 L340 86 L349 76"/><text class="note" x="380" y="40" style="--i:7">retrains itself</text>
+<path class="ln" style="--i:8" pathLength="1" d="M520 123 L548 123 M539 116 L549 123 L539 130"/>
+<rect class="ln" style="--i:9" pathLength="1" x="552" y="100" width="80" height="46" rx="4"/><text x="592" y="128" text-anchor="middle" style="--i:9">FastAPI</text>
+<path class="ln" style="--i:10" pathLength="1" d="M592 148 L592 190 M585 181 L592 191 L599 181"/>
+<rect class="ln" style="--i:11" pathLength="1" x="520" y="194" width="114" height="44" rx="4"/><text x="577" y="221" text-anchor="middle" style="--i:11">dashboard</text>
+<text x="430" y="222" style="--i:12" class="note">&lt;200 ms</text>
+</svg>

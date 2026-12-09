@@ -1,0 +1,96 @@
+.more {
+  margin-top: 72px;
+  padding-top: 28px;
+  border-top: 1px solid var(--c-line);
+}
+
+.more h2 {
+  margin: 0;
+  font-size: var(--t-xl);
+  font-weight: 700;
+  letter-spacing: -0.02em;
+}
+
+.lede {
+  margin: 6px 0 0;
+  color: var(--c-muted);
+}
+
+.list {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 300px), 1fr));
+  gap: 0 40px;
+  margin: 24px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.item {
+  padding: 18px 0;
+  border-bottom: 1px solid var(--c-line);
+  scroll-margin-top: 80px;
+  min-width: 0;
+}
+
+.item:target {
+  background: linear-gradient(90deg, var(--c-glow), transparent 80%);
+}
+
+.head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 2px 12px;
+}
+
+.head h3 {
+  margin: 0;
+  font-size: var(--t-base);
+  font-weight: 700;
+  overflow-wrap: anywhere;
+}
+
+.head h3 a {
+  text-decoration: none;
+  background-image: linear-gradient(currentColor, currentColor);
+  background-size: 0% 1.5px;
+  background-position: 0 100%;
+  background-repeat: no-repeat;
+  transition: background-size 0.3s var(--ease-out), color 0.2s;
+}
+
+.head h3 a:hover,
+.head h3 a:focus-visible {
+  color: var(--c-blue-text);
+  background-size: 100% 1.5px;
+}
+
+.date {
+  font-variant-numeric: tabular-nums;
+  flex: none;
+  color: var(--c-muted);
+  font-size: var(--t-sm);
+}
+
+.summary {
+  margin: 4px 0 0;
+  font-size: var(--t-sm);
+  line-height: 1.55;
+  text-wrap: pretty;
+  overflow-wrap: anywhere;
+}
+
+.meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 14px;
+  margin: 6px 0 0;
+  color: var(--c-muted);
+  font-size: var(--t-sm);
+}
+
+.meta a {
+  color: var(--c-blue-text);
+  text-underline-offset: 3px;
+}

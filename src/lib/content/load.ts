@@ -1,0 +1,153 @@
+import "server-only";
+import fs from "node:fs";
+import path from "node:path";
+import matter from "gray-matter";
+import { marked } from "marked";
+import type { z } from "zod";
+import {
+  jobFrontmatter, noteFrontmatter, projectFrontmatter, resumeFrontmatter, suggestedFrontmatter,
+  type ContentDocument, type Job, type Note, type NoteName, type Project, type Resume,
+} from "./schema";
+
+const ROOT = process.cwd();
+export const CONTENT_DIR = path.join(ROOT, "content");
+const NOTE_NAMES: NoteName[] = ["resume", "about", "classes", "interests", "facts"];
+
+export class ContentError extends Error {
+  constructor(file: string, detail: string) {
+    super(`${file}: ${detail}`);
+    this.name = "ContentError";
+  }
+}
+
+function publicDir(dir: string) {
+  return path.resolve(dir) === CONTENT_DIR ? path.join(ROOT, "public") : path.join(dir, "public");
+}
+
+export function diagramPath(dir: string, slug: string) {
+  return path.join(publicDir(dir), "diagrams", `${slug}.svg`);
+}
+
+function renderBody(markdown: string) {
+  const bodyHtml = marked.parse(markdown, { async: false }) as string;
+  const bodyText = bodyHtml.replace(/<[^>]+>/g, " ").replace(/&amp;/g, "&").replace(/&#39;/g, "'")
+    .replace(/&quot;/g, '"').replace(/&lt;/g, "<").replace(/&gt;/g, ">").replace(/\s+/g, " ").trim();
+  return { bodyHtml, bodyText };
+}
+
+function readFile<S extends z.ZodTypeAny>(file: string, schema: S) {
+  if (!fs.existsSync(file)) throw new ContentError(file, "file not found");
+  let parsedFile: matter.GrayMatterFile<string>;
+  try {
+    parsedFile = matter(fs.readFileSync(file, "utf8"));
+  } catch (e) {
+    throw new ContentError(file, `frontmatter YAML: ${(e as Error).message}`);
+  }
+  const { data, content } = parsedFile;
+  const parsed = schema.safeParse(data);
+  if (!parsed.success) {
+    const issues = parsed.error.issues.map((i) => `${i.path.join(".") || "(root)"} ${i.message}`).join("; ");
+    throw new ContentError(file, `invalid frontmatter: ${issues}`);
+  }
+  return { data: parsed.data as z.infer<S>, content, ...renderBody(content) };
+}
+
+function readDir<S extends z.ZodTypeAny>(dir: string, schema: S) {
+  if (!fs.existsSync(dir)) return [];
+  return fs.readdirSync(dir).filter((f) => f.endsWith(".md")).sort().map((f) => {
+    const file = path.join(dir, f);
+    return { file, fileSlug: f.replace(/\.md$/, ""), ...readFile(file, schema) };
+  });
+}
+
+function assertUniqueSlugs(items: { slug: string; file: string }[]) {
+  const seen = new Map<string, string>();
+  for (const { slug, file } of items) {
+    const prior = seen.get(slug);
+    if (prior) throw new ContentError(file, `duplicate slug "${slug}" (also used by ${prior})`);
+    seen.set(slug, file);
+  }
+}
+
+export function getProjects(dir: string = CONTENT_DIR): Project[] {
+  const items = readDir(path.join(dir, "projects"), projectFrontmatter).map(({ file, fileSlug, data, bodyHtml, bodyText }) => {
+    const slug = data.slug ?? fileSlug;
+    if (data.diagram && !fs.existsSync(diagramPath(dir, slug))) {
+      throw new ContentError(file, `declares a diagram but ${diagramPath(dir, slug)} is missing (public/diagrams/${slug}.svg)`);
+    }
+    return { file, project: { ...data, slug, bodyHtml, bodyText } as Project };
+  });
+  assertUniqueSlugs(items.map((i) => ({ slug: i.project.slug, file: i.file })));
+  return items.map((i) => i.project).sort((a, b) => a.order - b.order);
+}
+
+export function getProject(slug: string, dir: string = CONTENT_DIR): Project | undefined {
+  return getProjects(dir).find((p) => p.slug === slug);
+}
+
+export function getJobs(dir: string = CONTENT_DIR): Job[] {
+  const items = readDir(path.join(dir, "jobs"), jobFrontmatter).map(({ file, fileSlug, data, bodyHtml, bodyText }) => {
+    const slug = data.slug ?? fileSlug;
+    if (data.diagram && !fs.existsSync(diagramPath(dir, slug))) {
+      throw new ContentError(file, `declares a diagram but ${diagramPath(dir, slug)} is missing (public/diagrams/${slug}.svg)`);
+    }
+    return { file, job: { ...data, slug, bodyHtml, bodyText } as Job };
+  });
+  assertUniqueSlugs(items.map((i) => ({ slug: i.job.slug, file: i.file })));
+  return items.map((i) => i.job).sort((a, b) => a.order - b.order);
+}
+
+export function getNote(name: NoteName, dir: string = CONTENT_DIR): Note {
+  const { data, bodyHtml, bodyText } = readFile(path.join(dir, `${name}.md`), noteFrontmatter);
+  return { ...data, name, bodyHtml, bodyText };
+}
+
+export function getResume(dir: string = CONTENT_DIR): Resume {
+  const file = path.join(dir, "resume.md");
+  const { data, bodyHtml, bodyText } = readFile(file, resumeFrontmatter);
+  const known = new Set(getProjects(dir).map((p) => p.slug));
+  const unknown = data.projects.filter((s) => !known.has(s));
+  if (unknown.length) throw new ContentError(file, `projects lists unknown slug(s): ${unknown.join(", ")}`);
+  return { ...data, bodyHtml, bodyText };
+}
+
+/** The Resume as plain sentences, so the chat can answer from the structured fields too. */
+function resumeText(r: Resume): string {
+  return [
+    r.summary,
+    ...r.education.map((e) => `Education: ${e.degree}, ${e.school}${e.location ? ` (${e.location})` : ""}, ${e.date}. ${e.details.join(". ")}`),
+    ...r.skills.map((s) => `${s.label}: ${s.items.join(", ")}.`),
+    r.certifications.length ? `Certifications: ${r.certifications.join(", ")}.` : "",
+    ...r.activities.map((a) => `${a.role}, ${a.org} (${a.start} to ${a.end}). ${a.bullets.join(" ")}`),
+    r.phone ? `Phone: ${r.phone}.` : "",
+    r.location ? `Location: ${r.location}.` : "",
+    ...r.links.map((l) => `${l.label}: ${l.href.replace(/^mailto:/, "")}`),
+    r.bodyText,
+  ].filter(Boolean).join("\n");
+}
+
+export function getSuggestedQuestions(dir: string = CONTENT_DIR): string[] {
+  return readFile(path.join(dir, "suggested-questions.md"), suggestedFrontmatter).data.questions;
+}
+
+export function getDiagramSvg(slug: string, dir: string = CONTENT_DIR): string | undefined {
+  const file = diagramPath(dir, slug);
+  return fs.existsSync(file) ? fs.readFileSync(file, "utf8") : undefined;
+}
+
+export function getAllDocuments(dir: string = CONTENT_DIR): ContentDocument[] {
+  const projects = getProjects(dir).map((p) => ({
+    id: `project:${p.slug}`, kind: "project" as const, title: p.title, href: p.more ? `/projects#${p.slug}` : `/projects/${p.slug}`,
+    text: [p.summary, p.bodyText, p.results.map((r) => `${r.value} ${r.label}`).join(". "), p.stack.join(", ")].filter(Boolean).join("\n"),
+  }));
+  const jobs = getJobs(dir).map((j) => ({
+    id: `job:${j.slug}`, kind: "job" as const, title: `${j.role}, ${j.company}`, href: `/experience#${j.slug}`,
+    text: [`${j.role} at ${j.company} (${j.start} to ${j.end}).`, j.summary, j.bodyText].join("\n"),
+  }));
+  // Placeholder notes hold instructions to the owner, not facts, so the chat never sees them.
+  const notes = NOTE_NAMES.map((n) => getNote(n, dir)).filter((n) => !n.placeholder).map((n) => ({
+    id: `note:${n.name}`, kind: "note" as const, title: n.title, href: n.name === "resume" ? "/resume" : "/about",
+    text: n.name === "resume" ? resumeText(getResume(dir)) : n.bodyText,
+  }));
+  return [...projects, ...jobs, ...notes];
+}

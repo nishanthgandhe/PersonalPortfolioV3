@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 300" role="img">
+<rect class="ln" style="--i:0" pathLength="1" x="20" y="40" width="110" height="50" rx="4"/><text x="75" y="70" text-anchor="middle" style="--i:0">FastF1 data</text>
+<path class="ln" style="--i:1" pathLength="1" d="M75 92 L75 128 M68 119 L75 129 L82 119"/>
+<rect class="ln note thick" style="--i:2" pathLength="1" x="12" y="132" width="126" height="56" rx="6"/><text class="note" x="75" y="158" text-anchor="middle" style="--i:2">LightGBM</text><text class="sm" x="75" y="176" text-anchor="middle" style="--i:2">by circuit, compound</text>
+<path class="ln" style="--i:3" pathLength="1" d="M75 190 L75 226 M68 217 L75 227 L82 217"/>
+<rect class="ln" style="--i:4" pathLength="1" x="20" y="230" width="110" height="50" rx="4"/><text x="75" y="260" text-anchor="middle" style="--i:4">Streamlit</text>
+<path class="ln" style="--i:5" pathLength="1" d="M200 40 L200 250 L620 250"/><text class="sm" x="206" y="38" style="--i:5">tire wear</text><text class="sm" x="590" y="268" style="--i:5">laps</text>
+<path class="ln thick" style="--i:6" pathLength="1" d="M210 236 C 300 220, 360 150, 420 60"/><text x="428" y="64" style="--i:6">soft</text>
+<path class="ln" style="--i:7" pathLength="1" d="M210 238 C 330 226, 440 170, 520 110"/><text x="528" y="114" style="--i:7">medium</text>
+<path class="ln" style="--i:8" pathLength="1" d="M210 240 C 360 234, 500 206, 600 176"/><text x="560" y="168" style="--i:8">hard</text>
+<text class="note" x="216" y="92" style="--i:9">compare strategies</text><path class="ln note" style="--i:9" pathLength="1" d="M214 100 C 260 106, 310 102, 350 96"/>
+</svg>

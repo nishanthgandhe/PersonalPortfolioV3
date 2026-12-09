@@ -1,0 +1,420 @@
+/* ---------- greeting ---------- */
+.hello {
+  padding-top: clamp(0px, 4vh, 40px);
+}
+
+.hello h1 {
+  margin: 0;
+  font-size: var(--t-display);
+  font-weight: 900;
+  letter-spacing: -0.05em;
+  line-height: 0.92;
+}
+
+.hello h1 > span {
+  display: block;
+  overflow: hidden;
+  padding-bottom: 0.05em;
+}
+
+.hello h1 > span > span {
+  display: block;
+  transform: translateY(105%);
+  animation: rise 0.9s var(--ease-out) forwards;
+}
+
+.hello h1 > span:nth-child(2) > span {
+  color: var(--c-blue);
+  animation-delay: 0.1s;
+}
+
+.hello p {
+  max-width: 50ch;
+  margin: 22px 0 0;
+  font-size: 1.125rem;
+  line-height: 1.55;
+  color: var(--c-muted);
+  animation: fade 0.7s 0.45s both;
+}
+
+.suggestions {
+  list-style: none;
+  margin: 34px 0 0;
+  padding: 0;
+  border-top: 1px solid var(--c-line);
+  animation: fade 0.7s 0.6s both;
+}
+
+.suggestions button {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 16px;
+  width: 100%;
+  padding: 16px 2px;
+  font: inherit;
+  font-size: 1.1875rem;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  text-align: left;
+  color: var(--c-ink);
+  background: none;
+  border: 0;
+  border-bottom: 1px solid var(--c-line);
+  cursor: pointer;
+}
+
+.suggestions button span {
+  transition: transform 0.35s var(--ease-out), color 0.2s;
+}
+
+.suggestions button em {
+  font-style: normal;
+  color: var(--c-muted);
+  transition: color 0.2s;
+}
+
+.suggestions button:hover span {
+  transform: translateX(8px);
+  color: var(--c-blue);
+}
+
+.suggestions button:hover em {
+  color: var(--c-blue);
+}
+
+@keyframes rise {
+  to {
+    transform: none;
+  }
+}
+
+@keyframes fade {
+  from {
+    opacity: 0;
+  }
+}
+
+/* ---------- thread ---------- */
+.thread {
+  padding-top: 8px;
+}
+
+.user,
+.bot {
+  margin-bottom: 30px;
+  animation: msgIn 0.45s var(--ease-out);
+}
+
+.user {
+  display: flex;
+  justify-content: flex-end;
+}
+
+.user > div {
+  max-width: 75%;
+  padding: 11px 16px;
+  border-radius: 18px 18px 4px 18px;
+  background: var(--c-night);
+  color: #fff;
+  line-height: 1.45;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.body {
+  font-size: var(--t-base);
+  line-height: 1.65;
+  overflow-wrap: anywhere;
+}
+
+.body p {
+  margin: 0;
+}
+
+.body p + p {
+  margin-top: 12px;
+}
+
+.body b {
+  font-weight: 600;
+  background: linear-gradient(transparent 64%, rgba(232, 163, 61, 0.38) 64%);
+  padding: 0 1px;
+}
+
+.body a,
+.sources a {
+  color: var(--c-blue-text);
+  text-underline-offset: 3px;
+}
+
+.caret {
+  display: inline-block;
+  width: 2px;
+  height: 1.05em;
+  margin-left: 2px;
+  vertical-align: -0.15em;
+  background: var(--c-ink);
+  animation: blink 1s steps(2) infinite;
+}
+
+.thinking,
+.note {
+  margin: 0 0 10px;
+  color: var(--c-muted);
+}
+
+.found {
+  margin-bottom: 10px;
+  font-size: var(--t-xs);
+  color: var(--c-muted);
+}
+
+.found summary {
+  cursor: pointer;
+  width: fit-content;
+  max-width: 100%;
+  overflow-wrap: anywhere;
+}
+
+.found summary:hover {
+  color: var(--c-ink);
+}
+
+.found ol {
+  margin: 6px 0 0;
+  padding-left: 18px;
+  color: var(--c-ink);
+  line-height: 1.6;
+  overflow-wrap: anywhere;
+}
+
+.sources {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 16px;
+  margin-top: 14px;
+  font-size: var(--t-sm);
+  font-weight: 500;
+  overflow-wrap: anywhere;
+  min-width: 0;
+}
+
+.diagram {
+  margin-top: 20px;
+  animation: msgIn 0.6s var(--ease-out);
+}
+
+@keyframes msgIn {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+}
+
+@keyframes blink {
+  50% {
+    opacity: 0;
+  }
+}
+
+/* ---------- composer ---------- */
+.dock {
+  position: sticky;
+  bottom: 0;
+  z-index: 10;
+  padding: 18px 48px 20px;
+  background: linear-gradient(to top, var(--c-page) 70%, rgba(244, 246, 251, 0));
+}
+
+.box {
+  position: relative;
+  max-width: 824px;
+  margin: 0 auto;
+  padding: 14px 12px 10px 20px;
+  background: var(--c-card);
+  border: 1px solid var(--c-line);
+  border-radius: 20px;
+  box-shadow: 0 14px 34px -22px rgba(18, 22, 43, 0.35);
+  transition: border-color 0.2s, box-shadow 0.3s;
+}
+
+.box:focus-within {
+  border-color: #b9c6f5;
+  box-shadow: 0 0 0 4px var(--c-glow), 0 18px 40px -22px rgba(18, 22, 43, 0.45);
+}
+
+.box textarea {
+  display: block;
+  width: 100%;
+  min-height: 26px;
+  border: 0;
+  outline: 0;
+  resize: none;
+  font: inherit;
+  font-size: var(--t-base);
+  line-height: 1.5;
+  color: var(--c-ink);
+  background: none;
+}
+
+.box textarea::placeholder {
+  color: var(--c-muted);
+}
+
+.row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  margin-top: 6px;
+}
+
+.hint {
+  font-size: var(--t-xs);
+  color: var(--c-muted);
+}
+
+.over {
+  color: #b4441f;
+  font-weight: 600;
+}
+
+.send {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 38px;
+  height: 38px;
+  border: 0;
+  border-radius: 12px;
+  background: var(--c-ink);
+  color: #fff;
+  cursor: pointer;
+  transition: transform 0.15s, opacity 0.2s, background 0.2s;
+}
+
+.send:not(:disabled):hover {
+  background: var(--c-blue);
+}
+
+.send:active {
+  transform: scale(0.92);
+}
+
+.send:disabled {
+  opacity: 0.25;
+  cursor: default;
+}
+
+@media (max-width: 819px) {
+  .dock {
+    padding: 12px 12px 14px;
+  }
+  .hello {
+    padding-top: 2vh;
+  }
+  .hint:not(:has(span)) {
+    visibility: hidden;
+  }
+}
+
+/* ---------- opening intro (first home-page load of a visit; see useIntro) ---------- */
+:global(html.intro) .dock {
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  display: grid;
+  align-content: center;
+  padding: 0 24px;
+  background: var(--c-page);
+}
+
+:global(html.intro) .box {
+  width: min(560px, 100%);
+  margin: 0 auto;
+  animation: introIn 0.5s var(--ease-out) both;
+}
+
+:global(html.intro) .box textarea {
+  caret-color: transparent;
+}
+
+:global(html.intro) .box textarea::placeholder {
+  color: transparent;
+}
+
+.introTyped {
+  position: absolute;
+  transition: opacity 0.4s var(--ease-out), transform 0.45s var(--ease-out);
+  top: 14px;
+  left: 20px;
+  right: 60px;
+  font-size: var(--t-base);
+  line-height: 1.5;
+  color: var(--c-ink);
+  pointer-events: none;
+}
+
+.introCaret {
+  display: inline-block;
+  width: 2px;
+  height: 1.1em;
+  margin-left: 2px;
+  vertical-align: -0.15em;
+  background: var(--c-blue);
+  animation: blink 1s steps(2) infinite;
+}
+
+/* The sent question lifts away as the box starts its glide; the placeholder waits until it's gone. */
+.box[data-intro-leaving] .introTyped {
+  opacity: 0;
+  transform: translateY(-10px);
+}
+
+.box[data-intro-leaving] textarea::placeholder {
+  color: transparent;
+}
+
+.box[data-intro-live] .send {
+  opacity: 1;
+  background: var(--c-blue);
+}
+
+.send[data-intro-press] {
+  transform: scale(0.88);
+}
+
+/* Hold the greeting's entrance until the intro hands over, so it rises as the "answer". */
+:global(html.intro) .hello h1 > span > span,
+:global(html.intro) .hello p,
+:global(html.intro) .suggestions {
+  animation: none;
+}
+
+/* During the glide, the greeting rises in after the sidebar starts, as the "answer". */
+:global(html.intro-done) .hello h1 > span > span {
+  animation-delay: 0.32s;
+  animation-duration: 1s;
+}
+
+:global(html.intro-done) .hello h1 > span:nth-child(2) > span {
+  animation-delay: 0.44s;
+}
+
+:global(html.intro-done) .hello p {
+  animation-delay: 0.68s;
+  animation-duration: 0.8s;
+}
+
+:global(html.intro-done) .suggestions {
+  animation-delay: 0.82s;
+  animation-duration: 0.8s;
+}
+
+@keyframes introIn {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+}

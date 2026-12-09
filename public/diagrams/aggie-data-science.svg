@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 300" role="img">
+<rect class="ln" style="--i:0" pathLength="1" x="20" y="110" width="100" height="56" rx="4"/><text x="70" y="136" text-anchor="middle" style="--i:0">club</text><text x="70" y="154" text-anchor="middle" style="--i:0">members</text>
+<path class="ln" style="--i:1" pathLength="1" d="M122 138 L168 138 M159 131 L169 138 L159 145"/>
+<rect class="ln" style="--i:2" pathLength="1" x="172" y="110" width="104" height="56" rx="4"/><text x="224" y="144" text-anchor="middle" style="--i:2">Cloudflare</text>
+<path class="ln" style="--i:3" pathLength="1" d="M278 138 L324 138 M315 131 L325 138 L315 145"/>
+<rect class="ln note thick" style="--i:4" pathLength="1" x="328" y="70" width="150" height="136" rx="6"/><text class="note" x="403" y="96" text-anchor="middle" style="--i:4">React</text>
+<rect class="ln" style="--i:5" pathLength="1" x="342" y="110" width="122" height="36" rx="3"/><text class="sm" x="403" y="133" text-anchor="middle" style="--i:5">club website</text>
+<rect class="ln" style="--i:6" pathLength="1" x="342" y="156" width="122" height="36" rx="3"/><text class="sm" x="403" y="179" text-anchor="middle" style="--i:6">project portal</text>
+<path class="ln" style="--i:7" pathLength="1" d="M480 110 L530 80 M480 170 L530 200"/>
+<rect class="ln" style="--i:8" pathLength="1" x="534" y="56" width="92" height="48" rx="4"/><text class="sm" x="580" y="85" text-anchor="middle" style="--i:8">Node.js</text>
+<rect class="ln" style="--i:9" pathLength="1" x="534" y="176" width="92" height="48" rx="4"/><text class="sm" x="580" y="205" text-anchor="middle" style="--i:9">Supabase</text>
+<text class="note" x="20" y="262" style="--i:10">aggiedatascience.org · 200+ members</text>
+<path class="ln note" style="--i:11" pathLength="1" d="M18 270 C 120 282, 260 280, 330 270"/>
+</svg>

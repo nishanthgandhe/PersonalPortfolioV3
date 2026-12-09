@@ -6,12 +6,12 @@ Status: draft for approval
 
 ## 1. Intent
 
-A personal portfolio at **nishanthgandhe.live** built like a chat app. Visitors can browse ordinary pages (projects, experience, about, résumé, contact) from a sidebar, or ask questions in a chat box that answers from Nishanth's own notes using retrieval-augmented generation (RAG).
+A personal portfolio at **nishanthgandhe.live** built like a chat app. Visitors can browse ordinary pages (projects, experience, about, Resume, contact) from a sidebar, or ask questions in a chat box that answers from Nishanth's own notes using retrieval-augmented generation (RAG).
 
 The site has two jobs, in this order of feel but equal in importance:
 
 1. **Be his.** Show his creativity, design sense and personality (for example, he reads a lot of webtoons, manga and manhwa). It should feel like his site, not a recruiter tool.
-2. **Quietly make him a strong candidate** for full stack, backend, ML, cloud and data engineering roles (not frontend-only, not kernel or very low-level work). The strength comes from the work itself: curated projects, clear write-ups, real numbers, an easy résumé and contact.
+2. **Quietly make him a strong candidate** for full stack, backend, ML, cloud and data engineering roles (not frontend-only, not kernel or very low-level work). The strength comes from the work itself: curated projects, clear write-ups, real numbers, an easy Resume and contact.
 
 The chatbot is itself a portfolio piece: a real, free-to-run RAG system he can explain in an interview.
 
@@ -35,14 +35,14 @@ The chatbot is itself a portfolio piece: a real, free-to-run RAG system he can e
 - The bot states anything not in his content files, including guesses (salary expectations, opinions he never wrote down, made-up facts).
 - It copies Claude's (or anyone's) branding. The layout is chat-app-like; the name, logo, colors and voice are his.
 - It breaks or shows errors when free AI limits run out.
-- It looks templated: generic cards, gratuitous effects, a "chat with my résumé" clone.
+- It looks templated: generic cards, gratuitous effects, a "chat with my Resume" clone.
 
 ## 3. Constraints
 
 - **Fully free.** No paid AI API, no paid database, no paid hosting tier. Using a weaker free model is acceptable.
 - **Stack: one Next.js app on Vercel (free Hobby plan)**, TypeScript. Chosen by the owner (approach 1, below).
 - **Domain:** nishanthgandhe.live (already owned).
-- **Privacy rule (hard):** the bot only shares what is in the content files. Anything else gets an "I don't know about that" style answer. Phone number, GPA, and "Dallas, Texas" are fine because they're already public on his résumé and LinkedIn, and they'll be in the content files. Salary expectations and anything not written down: "I don't know." This must hold against prompt-injection attempts.
+- **Privacy rule (hard):** the bot only shares what is in the content files. Anything else gets an "I don't know about that" style answer. Phone number, GPA, and "Dallas, Texas" are fine because they're already public on his Resume and LinkedIn, and they'll be in the content files. Salary expectations and anything not written down: "I don't know." This must hold against prompt-injection attempts.
 - **Quality floor:** responsive down to phone width, keyboard accessible with visible focus, `prefers-reduced-motion` respected, readable contrast.
 
 ## 4. Approaches considered
@@ -61,7 +61,7 @@ The chatbot is itself a portfolio piece: a real, free-to-run RAG system he can e
 Reference mockup: `.superpowers/brainstorm/65745-1796609892/content/proto-f3-chat.html` ("F3"). Earlier references: `proto-c-quiet.html` (type and motion), `proto-a-notebook.html` (sketched diagrams).
 
 **Layout**
-- Left sidebar: name and short line, tabs (**Ask me**, **Projects**, **Experience**, **About me**, **Résumé**, **Contact**), and GitHub, LinkedIn and Email links at the bottom. On phones, the sidebar becomes a compact menu (builder's call on the exact pattern).
+- Left sidebar: name and short line, tabs (**Ask me**, **Projects**, **Experience**, **About me**, **Resume**, **Contact**), and GitHub, LinkedIn and Email links at the bottom. On phones, the sidebar becomes a compact menu (builder's call on the exact pattern).
 - Main area: the current tab. The **chat box is docked at the bottom on every tab**, so a question can be asked from anywhere. Asking switches to the Ask me view.
 - Ask me empty state: a large two-line greeting ("Hi, I'm Nishanth." / "Ask me anything.") that rises in on load, a short intro, and a list of suggested questions.
 - Answers: a quiet "Found N passages in <source>" line (expandable to show the passages), the answer streaming in, then source links that open the matching tab or project.
@@ -115,9 +115,9 @@ Reference mockup: `.superpowers/brainstorm/65745-1796609892/content/proto-f3-cha
   - `about` (in his own voice: what he likes building, what he reads, personality)
   - `classes` (current and past courses)
   - `interests` and `facts` (random details he's happy for the bot to share)
-  - `résumé.pdf` for download
+  - `Resume.pdf` for download
 - **These files are the complete set of what the bot may say.** Anything not in them is unknown to the bot.
-- **Who drafts what** *(Claude's call)*: the builder drafts the starter `resume`, project and job files from his résumé (`/Users/nishanthgandhe/Documents/Nishanth_Resume.pdf`) and his public GitHub READMEs (accounts `nishanthgandhe` and `ngandhe-school`). Capital One and other work items come from the résumé only, since that code is private. The owner writes `about`, `classes`, `interests` and `facts` himself, because only he knows them, and he reviews and rewrites all copy. Until his files arrive, the build uses clearly marked placeholder files. Tuning the relevance threshold, generating the suggested-question answers, and the final privacy/"unknown" tests are redone once his real content is in.
+- **Who drafts what** *(Claude's call)*: the builder drafts the starter `resume`, project and job files from his Resume (`/Users/nishanthgandhe/Documents/Nishanth_Resume.pdf`) and his public GitHub READMEs (accounts `nishanthgandhe` and `ngandhe-school`). Capital One and other work items come from the Resume only, since that code is private. The owner writes `about`, `classes`, `interests` and `facts` himself, because only he knows them, and he reviews and rewrites all copy. Until his files arrive, the build uses clearly marked placeholder files. Tuning the relevance threshold, generating the suggested-question answers, and the final privacy/"unknown" tests are redone once his real content is in.
 - **Diagrams at launch** *(Claude's call)*: three: Heimdall, Capital One mDL sign-in, and CryptoPipeline. Other projects can get one later.
 
 **Featured projects** (from the brainstorm; the owner can change these): Heimdall, the Capital One mDL sign-in, CryptoPipeline, Clinical NLP (ICD-codable notes), UniSim MCP server, Stellar Fingerprints. Also shown: F1 tyre model, Southwest baggage challenge, the C++ load balancer, and the Aggie Data Science site. Small or old repos (Guess Who, Dr. Strange hands, Codepath prework, PowerSwim) are left off.
@@ -190,7 +190,7 @@ Expected real traffic is tiny (the owner estimates up to about 10 visitors a mon
 - **Projects:** big-type list; each opens in place with a write-up, results, stack, links, an optional blueprint diagram, and an "Ask me about it" action that sends a question.
 - **Experience:** jobs, newest first, each expandable with details.
 - **About me:** a short personal page in his voice.
-- **Résumé:** an embedded PDF view plus a download link.
+- **Resume:** an embedded PDF view plus a download link.
 - **Contact:** email, LinkedIn, GitHub.
 
 Each tab has its own URL (for example `/projects`, `/projects/heimdall`) so links are shareable, and the pages render without JavaScript-only content, for search engines and link previews.

@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 300" role="img">
+<rect class="ln" style="--i:0" pathLength="1" x="20" y="110" width="110" height="56" rx="4"/><text x="75" y="136" text-anchor="middle" style="--i:0">AI</text><text x="75" y="154" text-anchor="middle" style="--i:0">assistant</text>
+<path class="ln" style="--i:1" pathLength="1" d="M132 138 L178 138 M169 131 L179 138 L169 145"/><text class="sm" x="138" y="128" style="--i:1">MCP</text>
+<rect class="ln note thick" style="--i:2" pathLength="1" x="182" y="50" width="190" height="176" rx="6"/><text class="note" x="198" y="76" style="--i:2">unisimconnect-mcp</text>
+<text class="sm" x="200" y="104" style="--i:3">open case</text><text class="sm" x="200" y="124" style="--i:3">inspect streams</text><text class="sm" x="200" y="144" style="--i:4">solve</text>
+<rect class="ln" style="--i:5" pathLength="1" x="198" y="160" width="158" height="52" rx="3"/><text class="sm" x="277" y="182" text-anchor="middle" style="--i:5">one session object,</text><text class="sm" x="277" y="200" text-anchor="middle" style="--i:5">one worker thread</text>
+<path class="ln" style="--i:6" pathLength="1" d="M374 138 L420 138 M411 131 L421 138 L411 145"/>
+<rect class="ln" style="--i:7" pathLength="1" x="424" y="110" width="96" height="56" rx="4"/><text class="sm" x="472" y="134" text-anchor="middle" style="--i:7">UniSim Connect</text><text class="sm" x="472" y="152" text-anchor="middle" style="--i:7">Python SDK</text>
+<path class="ln" style="--i:8" pathLength="1" d="M522 138 L556 138 M547 131 L557 138 L547 145"/>
+<rect class="ln" style="--i:9" pathLength="1" x="560" y="110" width="66" height="56" rx="4"/><text class="sm" x="593" y="134" text-anchor="middle" style="--i:9">UniSim</text><text class="sm" x="593" y="152" text-anchor="middle" style="--i:9">Design</text>
+<path class="ln note" style="--i:10" pathLength="1" d="M277 228 C 280 256, 330 266, 380 262"/><text class="note" x="388" y="266" style="--i:10">tests run on a fake UniSim</text>
+</svg>

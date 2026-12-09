@@ -1,0 +1,34 @@
+:root {
+  /* Night shift + Blueprint palette (spec §5) */
+  --c-night: #131836;
+  --c-night-raised: #262e5c;
+  --c-side-text: #9aa3c7;
+  --c-page: #f4f6fb;
+  --c-card: #ffffff;
+  --c-ink: #12162b;
+  --c-muted: #5a6283;
+  --c-line: #dfe3ef;
+  --c-blue: #3d6bff;
+  --c-blue-text: #2f5cf0; /* system blue darkened for small text: 4.97:1 on the page */
+  --c-glow: #e6ecff;
+  --c-amber: #e8a33d;
+  --c-sketch-note: #f2b45a;
+  --c-blueprint: #1e3a6b;
+  --c-sketch-line: #eef2ff;
+  --c-sketch-grid: rgba(255, 255, 255, 0.09);
+  --c-sketch-rule: rgba(255, 255, 255, 0.28);
+
+  --font-body: var(--font-ui), system-ui, sans-serif;
+
+  /* Type scale */
+  --t-xs: 0.8125rem;
+  --t-sm: 0.9375rem;
+  --t-base: 1.0625rem;
+  --t-lg: 1.25rem;
+  --t-xl: 1.75rem;
+  --t-display: clamp(3.25rem, 7vw, 5.75rem);
+
+  --radius: 14px;
+  --ease-out: cubic-bezier(0.2, 0.8, 0.2, 1);
+  --ease-draw: cubic-bezier(0.45, 0.05, 0.3, 1);
+}

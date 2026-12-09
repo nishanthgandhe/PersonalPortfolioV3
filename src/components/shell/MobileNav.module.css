@@ -1,0 +1,127 @@
+.bar {
+  display: none;
+}
+
+@media (max-width: 819px) {
+  .bar {
+    position: sticky;
+    top: 0;
+    z-index: 20;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 12px 18px;
+    background: var(--c-night);
+    color: #fff;
+  }
+}
+
+.name {
+  font-weight: 800;
+  text-decoration: none;
+}
+
+.menu {
+  font: inherit;
+  font-size: var(--t-sm);
+  font-weight: 600;
+  color: #fff;
+  background: var(--c-night-raised);
+  border: 0;
+  border-radius: 999px;
+  padding: 6px 14px;
+  cursor: pointer;
+}
+
+.panel {
+  position: absolute;
+  top: 100%;
+  left: 0;
+  right: 0;
+  display: grid;
+  gap: 2px;
+  padding: 8px 12px 14px;
+  background: var(--c-night);
+  box-shadow: 0 16px 30px -18px rgba(19, 24, 54, 0.6);
+}
+
+.panel[data-open="false"] {
+  display: none;
+}
+
+.panel a {
+  padding: 10px;
+  border-radius: 9px;
+  color: var(--c-side-text);
+  text-decoration: none;
+  font-weight: 500;
+}
+
+.panel a[aria-current="page"] {
+  color: #fff;
+  font-weight: 600;
+  text-decoration: underline 2px var(--c-blue);
+  text-underline-offset: 7px;
+}
+
+.menu:focus-visible,
+.name:focus-visible,
+.panel a:focus-visible {
+  outline-color: #9db4ff;
+}
+
+/* Without JavaScript the menu button can't open anything, so show the links inline instead. */
+@media (max-width: 819px) {
+  :global(html:not(.js)) .bar {
+    flex-wrap: wrap;
+  }
+  :global(html:not(.js)) .menu {
+    display: none;
+  }
+  :global(html:not(.js)) .panel[data-open="false"] {
+    position: static;
+    display: flex;
+    flex-wrap: wrap;
+    flex-basis: 100%;
+    padding: 8px 0 0;
+    box-shadow: none;
+  }
+}
+
+.newChat {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 6px;
+  padding: 10px;
+  border: 1px solid rgba(154, 163, 199, 0.28);
+  border-radius: 9px;
+  background: transparent;
+  color: #fff;
+  font: inherit;
+  font-weight: 600;
+  text-align: left;
+  cursor: pointer;
+}
+
+.newChat:focus-visible {
+  outline-color: #9db4ff;
+}
+
+:global(html:not(.js)) .newChat {
+  display: none;
+}
+
+:global(html.intro) .bar {
+  visibility: hidden;
+}
+
+:global(html.intro-done) .bar {
+  animation: barIn 0.8s cubic-bezier(0.22, 1, 0.36, 1) 0.12s both;
+}
+
+@keyframes barIn {
+  from {
+    transform: translateY(-100%);
+  }
+}
