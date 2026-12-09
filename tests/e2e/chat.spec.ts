@@ -154,3 +154,82 @@ test("New chat in the middle of an answer stops it", async ({ page }) => {
   await composer(page).fill("What do you do for fun?");
   await expect(page.getByRole("button", { name: "Send" })).toBeEnabled();
 });
+
+test.describe("bot check and session", () => {
+  const answer = ndjson({ type: "token", text: "Here you go." }, { type: "done" });
+
+  test("each question carries the session token and an empty honeypot", async ({ page }) => {
+    const bodies: { sessionToken?: string; hp?: string }[] = [];
+    await page.route("/api/chat", async (r) => {
+      bodies.push(JSON.parse(r.request().postData() ?? "{}"));
+      await r.fulfill({ status: 200, contentType: "application/x-ndjson", body: answer });
+    });
+    await page.goto("/");
+    await page.getByRole("button", { name: "How does Heimdall work?" }).click();
+    await expect(page.getByText("Here you go.")).toBeVisible();
+    expect(bodies[0].sessionToken).toBe("sess-1");
+    expect(bodies[0].hp).toBe("");
+  });
+
+  test("one session serves several questions", async ({ page }) => {
+    let sessions = 0;
+    await page.route("/api/session", (r) => {
+      sessions++;
+      return r.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify({ token: "sess-1", expiresAt: Date.now() + 3600e3 }) });
+    });
+    await page.route("/api/chat", (r) => r.fulfill({ status: 200, contentType: "application/x-ndjson", body: answer }));
+    await page.goto("/");
+    await composer(page).fill("first question");
+    await composer(page).press("Enter");
+    await expect(page.getByText("Here you go.")).toHaveCount(1);
+    await composer(page).fill("second question");
+    await composer(page).press("Enter");
+    await expect(page.getByText("Here you go.")).toHaveCount(2);
+    expect(sessions).toBe(1);
+  });
+
+  test("an expired session is renewed once, and the question still gets answered", async ({ page }) => {
+    let n = 0;
+    await page.route("/api/session", (r) => {
+      n++;
+      return r.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify({ token: `sess-${n}`, expiresAt: Date.now() + 3600e3 }) });
+    });
+    const tokens: string[] = [];
+    await page.route("/api/chat", async (r) => {
+      const { sessionToken } = JSON.parse(r.request().postData() ?? "{}");
+      tokens.push(sessionToken);
+      if (sessionToken === "sess-1") return r.fulfill({ status: 401, contentType: "application/json", body: '{"error":"session"}' });
+      return r.fulfill({ status: 200, contentType: "application/x-ndjson", body: answer });
+    });
+    await page.goto("/");
+    await page.getByRole("button", { name: "How does Heimdall work?" }).click();
+    await expect(page.getByText("Here you go.")).toBeVisible();
+    expect(tokens).toEqual(["sess-1", "sess-2"]);
+  });
+
+  test("a session refused twice shows the resting note", async ({ page }) => {
+    await page.route("/api/chat", (r) => r.fulfill({ status: 401, contentType: "application/json", body: '{"error":"session"}' }));
+    await page.goto("/");
+    await page.getByRole("button", { name: "How does Heimdall work?" }).click();
+    await expect(page.getByText(/chat is resting/)).toBeVisible();
+  });
+});
+
+test("a follow-up after a very long answer sends history the server accepts", async ({ page }) => {
+  const bodies: { messages: { role: string; content: string }[] }[] = [];
+  await page.route("/api/chat", async (r) => {
+    bodies.push(JSON.parse(r.request().postData() ?? "{}"));
+    const text = bodies.length === 1 ? "word ".repeat(600) : "Short follow-up.";
+    await r.fulfill({ status: 200, contentType: "application/x-ndjson", body: ndjson({ type: "token", text }, { type: "done" }) });
+  });
+  await page.goto("/");
+  await composer(page).fill("tell me everything");
+  await composer(page).press("Enter");
+  await expect(page.getByText(/word word word/).first()).toBeVisible();
+  await composer(page).fill("and then?");
+  await composer(page).press("Enter");
+  await expect(page.getByText("Short follow-up.")).toBeVisible();
+  const reply = bodies[1].messages.find((m) => m.role === "assistant");
+  expect(reply?.content.length).toBeGreaterThan(0);
+  expect(reply!.content.length).toBeLessThanOrEqual(2000);
+});

@@ -50,5 +50,8 @@ next-env.d.ts
 /blob-report/
 /playwright/.cache/
 
+# embedding model, downloaded by `npm run models`
+/.models/
+
 # local tool caches
 .impeccable/hook.cache.json

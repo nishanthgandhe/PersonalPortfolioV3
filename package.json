@@ -8,9 +8,18 @@
     "start": "next start",
     "lint": "eslint",
     "test": "vitest run",
-    "e2e": "playwright test"
+    "e2e": "playwright test",
+    "models": "node scripts/fetch-model.mjs",
+    "prebuild": "npm run models && npm run sync",
+    "pretest": "npm run models",
+    "check:size": "node scripts/check-function-size.mjs",
+    "sync": "tsx --conditions=react-server scripts/sync-content.ts",
+    "answers": "tsx --conditions=react-server scripts/generate-suggested.ts",
+    "eval:chat": "tsx --conditions=react-server scripts/eval-chat.ts"
   },
   "dependencies": {
+    "@huggingface/transformers": "^4.3.2",
+    "@supabase/supabase-js": "^2.120.0",
     "gray-matter": "^4.0.3",
     "marked": "^18.4.0",
     "next": "16.5.0",
@@ -28,9 +37,11 @@
     "@types/react": "^19",
     "@types/react-dom": "^19",
     "@vitejs/plugin-react": "^6.3.1",
+    "dotenv": "^18.0.10",
     "eslint": "^10",
     "eslint-config-next": "16.5.0",
     "jsdom": "^29.1.1",
+    "tsx": "^4.23.15",
     "typescript": "^5",
     "vitest": "^5.1.2"
   }

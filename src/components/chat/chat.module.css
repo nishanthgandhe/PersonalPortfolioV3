@@ -418,3 +418,24 @@
     transform: translateY(12px);
   }
 }
+
+/* Bot check: Turnstile's slot stays empty unless Cloudflare needs to show a challenge. */
+.turnstile {
+  display: flex;
+  justify-content: center;
+  max-width: 824px;
+  margin: 0 auto;
+}
+
+.turnstile:not(:empty) {
+  margin-bottom: 10px;
+}
+
+/* Honeypot: off-screen and out of the tab order, so only bots fill it in. */
+.hp {
+  position: absolute;
+  left: -10000px;
+  width: 1px;
+  height: 1px;
+  opacity: 0;
+}

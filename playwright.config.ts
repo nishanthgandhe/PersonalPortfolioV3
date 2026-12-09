@@ -14,5 +14,7 @@ export default defineConfig({
     url: "http://localhost:3100",
     reuseExistingServer: !process.env.CI,
     timeout: 240_000,
+    // Cloudflare's always-pass test site key; tests stub the Turnstile script and /api/session.
+    env: { NEXT_PUBLIC_TURNSTILE_SITE_KEY: "1x00000000000000000000AA" },
   },
 });
