@@ -4,7 +4,7 @@ import { getAllDocuments, getJobs, getNote, getProjects, getResume, getSuggested
 test("real content validates", () => {
   expect(getProjects().filter((p) => !p.more).length).toBe(11);
   expect(getProjects().filter((p) => p.more).length).toBe(10);
-  expect(getJobs().length).toBe(6);
+  expect(getJobs().length).toBe(12);
   for (const n of ["resume", "about", "classes", "interests", "facts"] as const) expect(getNote(n).title).toBeTruthy();
   expect(getSuggestedQuestions().length).toBeGreaterThanOrEqual(4);
 });
@@ -25,10 +25,30 @@ test("Capital One is an internship, not a project", () => {
   expect(getProjects().some((p) => /capital one/i.test(p.title) || p.slug.startsWith("capital-one"))).toBe(false);
 });
 
-test("about, classes and interests are written; facts stays a placeholder", () => {
+test("Experience: nine jobs, then leadership and research; no hackathons; the Resume keeps the PDF's six", () => {
+  const jobs = getJobs();
+  expect(jobs.filter((j) => j.section === "work").map((j) => j.company)).toEqual(["Capital One", "College Contact", "Texas A&M Cybersecurity",
+    "State Farm", "PowerSwim Academy", "Beats by Dre", "Capsher Technology", "NSGlobe Techsolutions", "Mathnasium"]);
+  expect(jobs.filter((j) => j.section === "leadership").map((j) => j.company)).toEqual(["Aggie Data Science Club", "Live Labs Research Team", "AI Mastermind"]);
+  expect(jobs.some((j) => /hack/i.test(j.company))).toBe(false);
+  expect(jobs.filter((j) => j.resume).map((j) => j.company)).toEqual(["Capital One", "College Contact", "Texas A&M Cybersecurity", "State Farm", "Beats by Dre", "Capsher Technology"]);
+});
+
+test("details from LinkedIn: State Farm CTF, College Contact teamwork, PowerSwim revenue agrees with its project", () => {
+  const job = (c: string) => getJobs().find((j) => j.company === c)!;
+  expect(job("State Farm").bodyText).toMatch(/2nd place overall and best individual/);
+  expect(job("College Contact").bodyText).toMatch(/startup/);
+  expect(job("PowerSwim Academy").bodyText).toMatch(/\$1,500/);
+  expect(getProjects().find((p) => p.slug === "powerswim")!.bodyText).toMatch(/\$1,500/);
+  expect(getProjects().find((p) => p.slug === "powerswim")!.bodyText).not.toMatch(/thousands/);
+});
+
+test("about, classes, interests and facts are written", () => {
   expect(getNote("about").bodyText).toMatch(/Engineering Honors Program/);
   for (const n of ["about", "classes", "interests"] as const) expect(getNote(n).placeholder).toBe(false);
-  expect(getNote("facts").placeholder).toBe(true);
+  expect(getNote("facts").placeholder).toBe(false);
+  expect(getNote("facts").bodyText).toMatch(/Telugu[\s\S]*Spanish/);
+  expect(getNote("facts").bodyText).toMatch(/AP Scholar with Distinction/);
   const classes = getNote("classes").bodyText;
   for (const c of ["Machine Learning", "Cloud Computing", "Cybersecurity Risk", "Operating Systems", "Discrete Math",
     "Computational Algorithms", "Data Structures and Algorithms", "Computer Organization and Architecture", "Computer Systems",

@@ -3,7 +3,7 @@ company: Capsher Technology
 role: Software Engineering Intern
 start: May 2024
 end: Jul 2024
-order: 6
+order: 7
 summary: Built real-time SignalR pipelines and 3D data charts for an Angular and .NET app.
 ---
 - Implemented dark-mode transitions across a multi-layered Angular front end and C#/.NET backend.

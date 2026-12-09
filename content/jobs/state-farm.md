@@ -8,4 +8,4 @@ summary: Built tools to analyze and repair large XML documents, and made the fea
 ---
 - Built full-stack applications to analyze and repair large-scale XML documents with Electron, React, Python and C.
 - Redesigned the architecture of the feature flag system, making it 400% faster and cutting response latency.
-- Took 2nd place in a capture-the-flag competition using Wireshark, Burp Suite, Ghidra and CyberChef.
+- Took 2nd place overall and best individual in an intern capture-the-flag competition using Wireshark, Burp Suite, Ghidra and CyberChef.

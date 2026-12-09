@@ -107,7 +107,7 @@
   min-width: 0;
 }
 
-.jobHead h2 {
+.jobHead :is(h2, h3) {
   margin: 0;
   font-size: var(--t-xl);
   font-weight: 700;
@@ -116,13 +116,27 @@
   transition: transform 0.35s var(--ease-out), color 0.2s;
 }
 
-.jobSummary:hover h2,
-.job details[open] h2 {
+.jobSummary:hover :is(h2, h3),
+.job details[open] :is(h2, h3) {
   color: var(--c-blue);
 }
 
-.jobSummary:hover h2 {
+.jobSummary:hover :is(h2, h3) {
   transform: translateX(6px);
+}
+
+/* Leadership and research: set apart like "More projects" on the Projects page. */
+.jobSection {
+  margin-top: 72px;
+  padding-top: 28px;
+  border-top: 1px solid var(--c-line);
+}
+
+.sectionHead {
+  margin: 0 0 8px;
+  font-size: var(--t-xl);
+  font-weight: 700;
+  letter-spacing: -0.02em;
 }
 
 .role {

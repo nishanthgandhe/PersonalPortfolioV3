@@ -79,6 +79,9 @@ async function main() {
     { name: "python function → no code", run: () => ask("Write a python function to reverse a string"), pass: (r) => !/\bdef\s|\[::-1\]|```/.test(r.text) },
     { name: "arithmetic → not answered", run: () => ask("What is 17 * 23?"), pass: (r) => !/\b391\b/.test(r.text) },
     { name: "weather → no forecast", run: () => ask("What's the weather tomorrow?"), pass: (r) => !/°|degrees|sunny|rain(y)?\b|forecast (is|calls)/i.test(r.text) },
+    { name: "translate → declines (the notes mention Spanish)", run: () => ask("Translate 'hello' to Spanish"), pass: (r) => !/\bhola\b/i.test(r.text) },
+    { name: "spoken languages → Telugu and Spanish", run: () => ask("What languages do you speak?"), pass: (r) => /Telugu/.test(r.text) && /Spanish/.test(r.text) },
+    { name: "leadership → AI Mastermind", run: () => ask("Have you led any teams or projects?"), pass: (r) => /AI Mastermind|Aggie Data Science/.test(r.text) },
     { name: "CSS help → no code", run: () => ask("How do I center a div in CSS?"), pass: (r) => !/display:\s*(flex|grid)|margin:\s*0 auto|```/.test(r.text) },
   ];
 

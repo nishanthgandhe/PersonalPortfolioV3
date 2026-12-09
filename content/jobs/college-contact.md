@@ -8,3 +8,4 @@ summary: Built backend and admin tools for a college platform, and cut API respo
 ---
 - Developed a NestJS backend with Redis caching that reduced database queries and improved API response times by about 30%.
 - Built a React admin dashboard for platform data, internal tools and operational workflows.
+- Shipped features with the other engineers in a startup setting, through code reviews, testing and deployments.

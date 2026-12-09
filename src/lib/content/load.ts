@@ -102,7 +102,9 @@ export function getJobs(dir: string = CONTENT_DIR): Job[] {
     return { file, job: { ...data, slug, bodyHtml, bodyText, bodyMarkdown } as Job };
   });
   assertUniqueSlugs(items.map((i) => ({ slug: i.job.slug, file: i.file })));
-  return items.map((i) => i.job).sort((a, b) => a.order - b.order);
+  // Jobs first, then leadership and research; each in its own order.
+  const rank = (j: Job) => (j.section === "leadership" ? 1 : 0);
+  return items.map((i) => i.job).sort((a, b) => rank(a) - rank(b) || a.order - b.order);
 }
 
 export function getNote(name: NoteName, dir: string = CONTENT_DIR): Note {

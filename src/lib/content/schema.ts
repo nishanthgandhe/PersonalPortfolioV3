@@ -26,6 +26,8 @@ export const jobFrontmatter = z.object({
   end: z.coerce.string().min(1),
   order: z.number(),
   summary: z.string().min(1),
+  section: z.enum(["work", "leadership"]).default("work"), // leadership: the "Leadership and research" section on Experience
+  resume: z.boolean().default(true), // false: Experience and the chat only; the Resume page mirrors the PDF
   diagram: z.object({ title: z.string().min(1).optional(), label: z.string().min(1).optional(), date: z.coerce.string().min(1).optional(), figure: z.string().min(1), caption: z.string().min(1) }).optional(),
   placeholder: z.boolean().default(false),
 });
