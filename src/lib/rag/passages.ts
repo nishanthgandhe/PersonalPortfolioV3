@@ -103,5 +103,25 @@ export function getPassages(dir: string = CONTENT_DIR): Passage[] {
     }
     return toPassages(`note:${n.name}`, n.title, "/about", sections(n.bodyMarkdown, { heading: n.title, text: "" }));
   });
-  return [...projects, ...jobs, ...notes];
+  return [...projects, ...jobs, ...notes, ...contactPassages(dir)];
+}
+
+/**
+ * One small passage per way to reach me, under the Contact page. Inside a longer block, keyword
+ * questions ("whats his linkedin") ranked the contact details 5th to 23rd; alone, they come first.
+ */
+function contactPassages(dir: string): Passage[] {
+  const r = getResume(dir);
+  const link = (re: RegExp) => r.links.find((l) => re.test(l.href))?.href;
+  const email = link(/^mailto:/)?.replace(/^mailto:/, "");
+  const linkedin = link(/linkedin\.com/i);
+  const github = link(/github\.com/i);
+  const secs: Section[] = [
+    email ? { heading: "Email", text: `My email address is ${email}. Email is the best way to contact or reach me.` } : null,
+    r.phone ? { heading: "Phone", text: `My phone number is ${r.phone}. You can call or text me.` } : null,
+    linkedin ? { heading: "LinkedIn", text: `My LinkedIn profile is ${linkedin}.` } : null,
+    github ? { heading: "GitHub", text: `My GitHub profile, with my code and projects, is ${github}.` } : null,
+    r.location ? { heading: "Location", text: `I live and am based in the ${r.location}.` } : null,
+  ].filter((s): s is Section => s !== null);
+  return toPassages("note:contact", "Contact", "/contact", secs);
 }

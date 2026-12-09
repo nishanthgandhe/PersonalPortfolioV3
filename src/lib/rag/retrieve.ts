@@ -21,9 +21,19 @@ export type RetrieveDeps = {
   search: (v: number[], k: number) => Promise<Match[]>;
 };
 
+/**
+ * Follow-ups ("what stack did it use?") need the previous question to know what "it" is, but a new
+ * topic ("whats his linkedin" after interests) must not be dragged back to the old one. So both are
+ * searched and merged, and the joined search's scores carry a small penalty so the question as asked
+ * wins whenever it finds something on its own.
+ */
+export const FOLLOWUP_PENALTY = 0.05;
+
 export async function retrieve(question: string, history: Turn[], deps: RetrieveDeps) {
-  const vec = await deps.embed(retrievalQuery(question, history));
-  const found = await deps.search(vec, SEARCH_K);
+  const joined = retrievalQuery(question, history);
+  const own = await deps.search(await deps.embed(question), SEARCH_K);
+  const found = joined === question ? own : mergeBest(own, (await deps.search(await deps.embed(joined), SEARCH_K))
+    .map((m) => ({ ...m, similarity: m.similarity - FOLLOWUP_PENALTY })));
   const per = new Map<string, number>();
   const matches: Match[] = [];
   for (const m of found) {
@@ -34,6 +44,16 @@ export async function retrieve(question: string, history: Turn[], deps: Retrieve
     if (matches.length === KEEP) break;
   }
   return { matches, confident: (matches[0]?.similarity ?? 0) >= RELEVANCE_THRESHOLD };
+}
+
+/** Each passage once, at its better score, best first. */
+function mergeBest(a: Match[], b: Match[]): Match[] {
+  const best = new Map<string, Match>();
+  for (const m of [...a, ...b]) {
+    const seen = best.get(m.id);
+    if (!seen || m.similarity > seen.similarity) best.set(m.id, m);
+  }
+  return [...best.values()].sort((x, y) => y.similarity - x.similarity);
 }
 
 /** One source per link, using its best passage, without the "Title — Heading" context line. */
