@@ -28,11 +28,7 @@ function traced(route) {
 
 const has = (files, re) => files.some((f) => re.test(f));
 
-// --- /api/chat: the embedding model and everything transformers.js loads at startup.
-const chat = traced("chat");
-console.log(`check:size: /api/chat traces ${chat.files.length} files, ${chat.mb.toFixed(1)} MB`);
-if (chat.mb > 200) problems.push(`/api/chat is ${chat.mb.toFixed(1)} MB (budget 200 MB, Vercel's limit 250 MB)`);
-
+// --- /api/chat and /api/discord: the embedding model and everything transformers.js loads at startup.
 // Every package transformers.js imports at the top of its Node build must be in the bundle, or the
 // function crashes on load (sharp did, once).
 const tjs = fs.readFileSync(path.join(root, "node_modules/@huggingface/transformers/dist/transformers.node.mjs"), "utf8");
@@ -42,12 +38,6 @@ const startupImports = new Set(
     .filter((spec) => !spec.startsWith("node:") && !["fs", "path", "url", "stream", "stream/promises", "module", "crypto", "os"].includes(spec))
     .map((spec) => (spec.startsWith("@") ? spec.split("/").slice(0, 2).join("/") : spec.split("/")[0])),
 );
-for (const pkg of startupImports) {
-  if (!has(chat.files, new RegExp(`node_modules/${pkg.replace("/", "\\/")}/package\\.json$`))) {
-    problems.push(`/api/chat: transformers.js imports "${pkg}" at startup but it isn't traced`);
-  }
-}
-
 const required = [
   /onnxruntime-node\/dist\/index\.js$/,
   /onnxruntime-node\/bin\/napi-v\d+\/linux\/x64\/onnxruntime_binding\.node$/,
@@ -57,12 +47,23 @@ const required = [
   // sharp's native parts are only installed on Linux, so they can only be checked there (Vercel builds on Linux).
   ...(onLinux ? [/@img\/sharp-linux-x64\//, /@img\/sharp-libvips-linux-x64\//] : []),
 ];
-for (const re of required) if (!has(chat.files, re)) problems.push(`/api/chat: missing ${re}`);
 
-const gpu = chat.files.filter((f) => /onnxruntime_providers_(cuda|tensorrt|shared)/.test(f));
-if (gpu.length) problems.push(`/api/chat: GPU runtime files traced (use onnxruntime-node-install=skip):\n    ${gpu.join("\n    ")}`);
-const foreign = chat.files.filter((f) => /onnxruntime-node\/bin\/.*\/(darwin|win32|linux\/arm64)\//.test(f) || /@img\/sharp-(libvips-)?(darwin|win32|wasm32|linuxmusl|linux-arm)/.test(f));
-if (foreign.length) problems.push(`/api/chat: foreign-platform binaries traced:\n    ${foreign.slice(0, 5).join("\n    ")}`);
+for (const route of ["chat", "discord"]) {
+  const r = traced(route);
+  const name = `/api/${route}`;
+  console.log(`check:size: ${name} traces ${r.files.length} files, ${r.mb.toFixed(1)} MB`);
+  if (r.mb > 200) problems.push(`${name} is ${r.mb.toFixed(1)} MB (budget 200 MB, Vercel's limit 250 MB)`);
+  for (const pkg of startupImports) {
+    if (!has(r.files, new RegExp(`node_modules/${pkg.replace("/", "\\/")}/package\\.json$`))) {
+      problems.push(`${name}: transformers.js imports "${pkg}" at startup but it isn't traced`);
+    }
+  }
+  for (const re of required) if (!has(r.files, re)) problems.push(`${name}: missing ${re}`);
+  const gpu = r.files.filter((f) => /onnxruntime_providers_(cuda|tensorrt|shared)/.test(f));
+  if (gpu.length) problems.push(`${name}: GPU runtime files traced (use onnxruntime-node-install=skip):\n    ${gpu.join("\n    ")}`);
+  const foreign = r.files.filter((f) => /onnxruntime-node\/bin\/.*\/(darwin|win32|linux\/arm64)\//.test(f) || /@img\/sharp-(libvips-)?(darwin|win32|wasm32|linuxmusl|linux-arm)/.test(f));
+  if (foreign.length) problems.push(`${name}: foreign-platform binaries traced:\n    ${foreign.slice(0, 5).join("\n    ")}`);
+}
 
 // --- /api/session and /api/keepalive never embed text, so they must not carry the model at all.
 for (const route of ["session", "keepalive"]) {
