@@ -11,7 +11,7 @@ import {
 
 const ROOT = process.cwd();
 export const CONTENT_DIR = path.join(ROOT, "content");
-const NOTE_NAMES: NoteName[] = ["resume", "about", "classes", "interests", "facts"];
+export const NOTE_NAMES: NoteName[] = ["resume", "about", "classes", "interests", "facts"];
 
 export class ContentError extends Error {
   constructor(file: string, detail: string) {
@@ -28,11 +28,19 @@ export function diagramPath(dir: string, slug: string) {
   return path.join(publicDir(dir), "diagrams", `${slug}.svg`);
 }
 
+/** Markdown to plain text, for the chat and for passages. */
+export function markdownToText(markdown: string): string {
+  return htmlToText(marked.parse(markdown, { async: false }) as string);
+}
+
+function htmlToText(html: string): string {
+  return html.replace(/<[^>]+>/g, " ").replace(/&amp;/g, "&").replace(/&#39;/g, "'")
+    .replace(/&quot;/g, '"').replace(/&lt;/g, "<").replace(/&gt;/g, ">").replace(/\s+/g, " ").trim();
+}
+
 function renderBody(markdown: string) {
   const bodyHtml = marked.parse(markdown, { async: false }) as string;
-  const bodyText = bodyHtml.replace(/<[^>]+>/g, " ").replace(/&amp;/g, "&").replace(/&#39;/g, "'")
-    .replace(/&quot;/g, '"').replace(/&lt;/g, "<").replace(/&gt;/g, ">").replace(/\s+/g, " ").trim();
-  return { bodyHtml, bodyText };
+  return { bodyHtml, bodyText: htmlToText(bodyHtml), bodyMarkdown: markdown };
 }
 
 function readFile<S extends z.ZodTypeAny>(file: string, schema: S) {
@@ -70,12 +78,12 @@ function assertUniqueSlugs(items: { slug: string; file: string }[]) {
 }
 
 export function getProjects(dir: string = CONTENT_DIR): Project[] {
-  const items = readDir(path.join(dir, "projects"), projectFrontmatter).map(({ file, fileSlug, data, bodyHtml, bodyText }) => {
+  const items = readDir(path.join(dir, "projects"), projectFrontmatter).map(({ file, fileSlug, data, bodyHtml, bodyText, bodyMarkdown }) => {
     const slug = data.slug ?? fileSlug;
     if (data.diagram && !fs.existsSync(diagramPath(dir, slug))) {
       throw new ContentError(file, `declares a diagram but ${diagramPath(dir, slug)} is missing (public/diagrams/${slug}.svg)`);
     }
-    return { file, project: { ...data, slug, bodyHtml, bodyText } as Project };
+    return { file, project: { ...data, slug, bodyHtml, bodyText, bodyMarkdown } as Project };
   });
   assertUniqueSlugs(items.map((i) => ({ slug: i.project.slug, file: i.file })));
   return items.map((i) => i.project).sort((a, b) => a.order - b.order);
@@ -86,20 +94,20 @@ export function getProject(slug: string, dir: string = CONTENT_DIR): Project | u
 }
 
 export function getJobs(dir: string = CONTENT_DIR): Job[] {
-  const items = readDir(path.join(dir, "jobs"), jobFrontmatter).map(({ file, fileSlug, data, bodyHtml, bodyText }) => {
+  const items = readDir(path.join(dir, "jobs"), jobFrontmatter).map(({ file, fileSlug, data, bodyHtml, bodyText, bodyMarkdown }) => {
     const slug = data.slug ?? fileSlug;
     if (data.diagram && !fs.existsSync(diagramPath(dir, slug))) {
       throw new ContentError(file, `declares a diagram but ${diagramPath(dir, slug)} is missing (public/diagrams/${slug}.svg)`);
     }
-    return { file, job: { ...data, slug, bodyHtml, bodyText } as Job };
+    return { file, job: { ...data, slug, bodyHtml, bodyText, bodyMarkdown } as Job };
   });
   assertUniqueSlugs(items.map((i) => ({ slug: i.job.slug, file: i.file })));
   return items.map((i) => i.job).sort((a, b) => a.order - b.order);
 }
 
 export function getNote(name: NoteName, dir: string = CONTENT_DIR): Note {
-  const { data, bodyHtml, bodyText } = readFile(path.join(dir, `${name}.md`), noteFrontmatter);
-  return { ...data, name, bodyHtml, bodyText };
+  const { data, bodyHtml, bodyText, bodyMarkdown } = readFile(path.join(dir, `${name}.md`), noteFrontmatter);
+  return { ...data, name, bodyHtml, bodyText, bodyMarkdown };
 }
 
 export function getResume(dir: string = CONTENT_DIR): Resume {
@@ -111,19 +119,29 @@ export function getResume(dir: string = CONTENT_DIR): Resume {
   return { ...data, bodyHtml, bodyText };
 }
 
-/** The Resume as plain sentences, so the chat can answer from the structured fields too. */
-function resumeText(r: Resume): string {
+/** The Resume's structured fields as plain-sentence blocks, so the chat can answer from them too. */
+export function resumeBlocks(r: Resume): { heading: string; text: string }[] {
+  const lines = (xs: (string | undefined)[]) => xs.filter(Boolean).join("\n");
   return [
-    r.summary,
-    ...r.education.map((e) => `Education: ${e.degree}, ${e.school}${e.location ? ` (${e.location})` : ""}, ${e.date}. ${e.details.join(". ")}`),
-    ...r.skills.map((s) => `${s.label}: ${s.items.join(", ")}.`),
-    r.certifications.length ? `Certifications: ${r.certifications.join(", ")}.` : "",
-    ...r.activities.map((a) => `${a.role}, ${a.org} (${a.start} to ${a.end}). ${a.bullets.join(" ")}`),
-    r.phone ? `Phone: ${r.phone}.` : "",
-    r.location ? `Location: ${r.location}.` : "",
-    ...r.links.map((l) => `${l.label}: ${l.href.replace(/^mailto:/, "")}`),
-    r.bodyText,
-  ].filter(Boolean).join("\n");
+    { heading: "About and contact", text: lines([
+      r.summary,
+      r.phone ? `Phone: ${r.phone}.` : "",
+      r.location ? `Location: ${r.location}.` : "",
+      ...r.links.map((l) => `${l.label}: ${l.href.replace(/^mailto:/, "")}`),
+      r.bodyText,
+    ]) },
+    { heading: "Education", text: lines(r.education.map((e) => `Education: ${e.degree}, ${e.school}${e.location ? ` (${e.location})` : ""}, ${e.date}. ${e.details.join(". ")}`)) },
+    { heading: "Skills", text: lines([
+      ...r.skills.map((s) => `${s.label}: ${s.items.join(", ")}.`),
+      r.certifications.length ? `Certifications: ${r.certifications.join(", ")}.` : "",
+    ]) },
+    { heading: "Activities", text: lines(r.activities.map((a) => `${a.role}, ${a.org} (${a.start} to ${a.end}). ${a.bullets.join(" ")}`)) },
+  ].filter((b) => b.text);
+}
+
+/** The Resume as plain sentences. */
+export function resumeText(r: Resume): string {
+  return resumeBlocks(r).map((b) => b.text).join("\n");
 }
 
 export function getSuggestedQuestions(dir: string = CONTENT_DIR): string[] {

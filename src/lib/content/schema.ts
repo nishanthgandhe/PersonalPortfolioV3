@@ -68,7 +68,7 @@ export const suggestedFrontmatter = z.object({ questions: z.array(z.string().min
 export type Link = z.infer<typeof link>;
 export type Result = z.infer<typeof result>;
 
-type Body = { bodyHtml: string; bodyText: string };
+type Body = { bodyHtml: string; bodyText: string; bodyMarkdown: string };
 
 export type Project = Omit<z.infer<typeof projectFrontmatter>, "slug"> & { slug: string } & Body;
 export type Job = Omit<z.infer<typeof jobFrontmatter>, "slug"> & { slug: string } & Body;
