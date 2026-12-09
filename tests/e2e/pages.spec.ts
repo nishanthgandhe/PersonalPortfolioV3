@@ -44,7 +44,7 @@ test("Resume offers a download and is laid out in Resume sections", async ({ pag
   await expect(main.getByRole("link", { name: /download/i })).toHaveAttribute("href", "/resume.pdf");
   await expect(main.getByRole("heading", { level: 2 })).toHaveText(["Education", "Experience", "Projects", "Skills", "Certifications", "Activities"]);
   await expect(main.getByText("Texas A&M University")).toBeVisible();
-  await expect(main.getByText(/3\.94/)).toBeVisible();
+  await expect(main.getByText(/3\.96/)).toBeVisible();
 });
 
 test("Resume experience and projects come from the same content as the other pages", async ({ page }) => {

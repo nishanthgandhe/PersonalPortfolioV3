@@ -16,7 +16,7 @@ education:
     degree: B.S. in Computer Science, minor in Statistics and AI in Business
     date: May 2027
     details:
-      - GPA 3.94/4.0
+      - GPA 3.96/4.0
       - Dean's Honor Roll five times
       - Engineering Honors
 skills:

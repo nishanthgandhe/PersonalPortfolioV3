@@ -130,3 +130,7 @@ test("the chat's Resume document includes the structured Resume", () => {
   expect(doc.text).toMatch(/ISC² Introduction to Cybersecurity/);
   expect(doc.text).toMatch(/214-686-8162/);
 });
+
+test("the Resume matches the current PDF: GPA 3.96", () => {
+  expect(getResume().education[0].details).toContain("GPA 3.96/4.0");
+});
