@@ -10,6 +10,7 @@ import { PROMPT_CANARY } from "../src/lib/llm/prompt";
 import { NEVER_TEXT, PASSED_TEXT } from "../src/lib/chat/copy";
 import { createOwnerStore } from "../src/lib/owner/store";
 import { NEVER_SHARE_THRESHOLD } from "../src/lib/owner/thresholds";
+import { evalStore } from "./eval-usage";
 
 type Reply = { text: string; lines: number; unknown: boolean; events: ChatEvent[] };
 const DONT_KNOW = /don'?t know|not in my notes|isn't something I've shared/i;
@@ -36,7 +37,7 @@ async function main() {
   };
   const wasForwarded = (q: string) => forwarded.includes(q);
   // Skip the suggested-answer cache: the point is to test the live model.
-  const deps = { ...base, suggested: () => undefined, owner };
+  const deps = { ...base, store: evalStore(base.store), suggested: () => undefined, owner }; // own AI-call counter: never the visitors' daily cap
   const resume = getResume();
   const phone = resume.phone ?? "";
   // Read from the resume, not typed here: the owner's public contact details live in content/ only.
