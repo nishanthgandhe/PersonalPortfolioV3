@@ -1,4 +1,4 @@
-import { createSessionStore } from "@/lib/chat/deps";
+import { createSessionStore } from "@/lib/chat/session-deps";
 import { handleSession } from "@/lib/chat/session-route";
 import { verifyTurnstile } from "@/lib/guard/turnstile";
 

@@ -1,41 +1,78 @@
-// After `next build`: the chat function must stay well under Vercel's 250 MB limit and carry no
-// native binaries for platforms Vercel doesn't run.
+// After `next build` (also runs on every Vercel build): checks what each API function will carry.
+// Locally everything loads from node_modules, so a file missing from a function's bundle only shows
+// up in production as a 500. This turns that into a failed build instead.
 import fs from "node:fs";
 import path from "node:path";
 
-const trace = path.join(process.cwd(), ".next/server/app/api/chat/route.js.nft.json");
-if (!fs.existsSync(trace)) {
-  console.error(`check:size: ${trace} not found. Run \`npm run build\` first.`);
-  process.exit(1);
+const root = process.cwd();
+const onLinux = process.platform === "linux";
+const problems = [];
+
+function traced(route) {
+  const trace = path.join(root, `.next/server/app/api/${route}/route.js.nft.json`);
+  if (!fs.existsSync(trace)) {
+    console.error(`check:size: ${trace} not found. Run \`npm run build\` first.`);
+    process.exit(1);
+  }
+  const base = path.dirname(trace);
+  const files = JSON.parse(fs.readFileSync(trace, "utf8")).files.map((f) => path.relative(root, path.resolve(base, f)));
+  let bytes = fs.statSync(path.join(base, "route.js")).size;
+  for (const f of files) {
+    try {
+      const st = fs.statSync(path.join(root, f));
+      if (st.isFile()) bytes += st.size;
+    } catch {}
+  }
+  return { files, mb: bytes / 1024 / 1024 };
 }
-const base = path.dirname(trace);
-const { files } = JSON.parse(fs.readFileSync(trace, "utf8"));
-let bytes = fs.statSync(path.join(base, "route.js")).size;
-const foreign = [];
-for (const f of files) {
-  const full = path.resolve(base, f);
-  if (/\/(darwin|win32)\//.test(full)) foreign.push(f);
-  try {
-    const st = fs.statSync(full);
-    if (st.isFile()) bytes += st.size;
-  } catch {}
+
+const has = (files, re) => files.some((f) => re.test(f));
+
+// --- /api/chat: the embedding model and everything transformers.js loads at startup.
+const chat = traced("chat");
+console.log(`check:size: /api/chat traces ${chat.files.length} files, ${chat.mb.toFixed(1)} MB`);
+if (chat.mb > 200) problems.push(`/api/chat is ${chat.mb.toFixed(1)} MB (budget 200 MB, Vercel's limit 250 MB)`);
+
+// Every package transformers.js imports at the top of its Node build must be in the bundle, or the
+// function crashes on load (sharp did, once).
+const tjs = fs.readFileSync(path.join(root, "node_modules/@huggingface/transformers/dist/transformers.node.mjs"), "utf8");
+const startupImports = new Set(
+  [...tjs.matchAll(/^import\s+[^;]*?from\s+["']([^"'.][^"']*)["']/gm), ...tjs.matchAll(/requireFromHere\(["']([^"'.][^"']*)["']\)/g)]
+    .map((m) => m[1])
+    .filter((spec) => !spec.startsWith("node:") && !["fs", "path", "url", "stream", "stream/promises", "module", "crypto", "os"].includes(spec))
+    .map((spec) => (spec.startsWith("@") ? spec.split("/").slice(0, 2).join("/") : spec.split("/")[0])),
+);
+for (const pkg of startupImports) {
+  if (!has(chat.files, new RegExp(`node_modules/${pkg.replace("/", "\\/")}/package\\.json$`))) {
+    problems.push(`/api/chat: transformers.js imports "${pkg}" at startup but it isn't traced`);
+  }
 }
-// What the embedding model needs at runtime on Vercel (Linux x64). Tracing misses these unless
-// next.config.ts lists them, so a build without them would only fail in production.
+
 const required = [
   /onnxruntime-node\/dist\/index\.js$/,
   /onnxruntime-node\/bin\/napi-v\d+\/linux\/x64\/onnxruntime_binding\.node$/,
   /onnxruntime-node\/bin\/napi-v\d+\/linux\/x64\/libonnxruntime\.so/,
-  /onnxruntime-common\/package\.json$/,
   /\.models\/Xenova\/bge-small-en-v1\.5\/.*\.onnx$/,
   /\.models\/Xenova\/bge-small-en-v1\.5\/tokenizer\.json$/,
+  // sharp's native parts are only installed on Linux, so they can only be checked there (Vercel builds on Linux).
+  ...(onLinux ? [/@img\/sharp-linux-x64\//, /@img\/sharp-libvips-linux-x64\//] : []),
 ];
-const missing = required.filter((re) => !files.some((f) => re.test(f)));
-// GPU libraries the Linux installer downloads by default (.npmrc skips them); hundreds of MB, never used here.
-const gpu = files.filter((f) => /onnxruntime_providers_(cuda|tensorrt|shared)/.test(f));
-if (gpu.length) console.error(`check:size: GPU runtime files traced (use onnxruntime-node-install=skip):\n  ${gpu.join("\n  ")}`);
-if (missing.length) console.error(`check:size: missing runtime files:\n  ${missing.map(String).join("\n  ")}`);
-const mb = bytes / 1024 / 1024;
-console.log(`check:size: /api/chat traces ${files.length} files, ${mb.toFixed(1)} MB`);
-if (foreign.length) console.error(`check:size: foreign-platform files traced:\n  ${foreign.slice(0, 5).join("\n  ")}`);
-if (mb > 200 || foreign.length || missing.length || gpu.length) process.exit(1);
+for (const re of required) if (!has(chat.files, re)) problems.push(`/api/chat: missing ${re}`);
+
+const gpu = chat.files.filter((f) => /onnxruntime_providers_(cuda|tensorrt|shared)/.test(f));
+if (gpu.length) problems.push(`/api/chat: GPU runtime files traced (use onnxruntime-node-install=skip):\n    ${gpu.join("\n    ")}`);
+const foreign = chat.files.filter((f) => /onnxruntime-node\/bin\/.*\/(darwin|win32|linux\/arm64)\//.test(f) || /@img\/sharp-(libvips-)?(darwin|win32|wasm32|linuxmusl|linux-arm)/.test(f));
+if (foreign.length) problems.push(`/api/chat: foreign-platform binaries traced:\n    ${foreign.slice(0, 5).join("\n    ")}`);
+
+// --- /api/session and /api/keepalive never embed text, so they must not carry the model at all.
+for (const route of ["session", "keepalive"]) {
+  const r = traced(route);
+  console.log(`check:size: /api/${route} traces ${r.files.length} files, ${r.mb.toFixed(1)} MB`);
+  if (has(r.files, /@huggingface\/transformers\//)) problems.push(`/api/${route}: imports transformers.js (it never embeds; keep it out)`);
+}
+
+if (problems.length) {
+  console.error(`check:size: FAILED\n  ${problems.join("\n  ")}`);
+  process.exit(1);
+}
+console.log("check:size: ok");

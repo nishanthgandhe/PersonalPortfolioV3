@@ -34,8 +34,3 @@ export function createChatDeps(): ChatDeps | null {
   };
   return memo;
 }
-
-export function createSessionStore() {
-  const env = getServerEnv();
-  return { env, store: env.supabaseUrl && env.supabaseServiceKey ? createStore(env.supabaseUrl, env.supabaseServiceKey) : null };
-}

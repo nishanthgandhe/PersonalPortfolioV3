@@ -15,7 +15,8 @@
     "check:size": "node scripts/check-function-size.mjs",
     "sync": "tsx --conditions=react-server scripts/sync-content.ts",
     "answers": "tsx --conditions=react-server scripts/generate-suggested.ts",
-    "eval:chat": "tsx --conditions=react-server scripts/eval-chat.ts"
+    "eval:chat": "tsx --conditions=react-server scripts/eval-chat.ts",
+    "postbuild": "node scripts/check-function-size.mjs"
   },
   "dependencies": {
     "@huggingface/transformers": "^4.3.2",
