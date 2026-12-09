@@ -1,6 +1,6 @@
 // @vitest-environment node
 import { afterEach, expect, test, vi } from "vitest";
-import { geminiProvider, groqProvider, cloudflareProvider, ProviderError, buildChain } from "@/lib/llm/providers";
+import { geminiProvider, groqProvider, cloudflareProvider, tamuProvider, ProviderError, buildChain } from "@/lib/llm/providers";
 import { getServerEnv } from "@/lib/server/env";
 
 const prompt = { system: "S", user: "U" };
@@ -73,4 +73,15 @@ test("gpt-oss on Groq reasons briefly; other models get no reasoning field", asy
   expect(bodies[0].reasoning_effort).toBe("low");
   expect(bodies[1]).not.toHaveProperty("reasoning_effort");
   expect(bodies[2]).not.toHaveProperty("reasoning_effort");
+});
+
+test("TAMU AI comes first when its key is set, on its OpenAI-style endpoint", async () => {
+  const chain = buildChain(getServerEnv({ TAMU_AI_API_KEY: "t", GEMINI_API_KEY: "m" }));
+  expect(chain.map((p) => p.name)).toEqual(["tamu", "gemini"]);
+  const f = vi.spyOn(globalThis, "fetch").mockResolvedValue(sse(['data: {"choices":[{"delta":{"content":"hi"}}]}\n\n', "data: [DONE]\n\n"]));
+  expect((await collect(tamuProvider("t", "protected.Claude-Opus-5", "https://chat-api.tamu.ai").stream(prompt, new AbortController().signal))).join("")).toBe("hi");
+  const [url, init] = f.mock.calls[0] as [string, RequestInit];
+  expect(url).toBe("https://chat-api.tamu.ai/api/chat/completions");
+  expect((init.headers as Record<string, string>).authorization).toBe("Bearer t");
+  expect(JSON.parse(init.body as string).model).toBe("protected.Claude-Opus-5");
 });

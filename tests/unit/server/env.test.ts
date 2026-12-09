@@ -12,7 +12,7 @@ test("LLM_ORDER is parsed, unknown names dropped, defaults kept", () => {
   const env = getServerEnv({ LLM_ORDER: "groq, nope ,gemini" });
   expect(env.llmOrder).toEqual(["groq", "gemini"]);
   expect(env.geminiModel).toBe("gemini-3.5-flash-lite");
-  expect(getServerEnv({}).llmOrder).toEqual(["gemini", "groq", "cloudflare"]);
+  expect(getServerEnv({}).llmOrder).toEqual(["tamu", "gemini", "groq", "cloudflare"]);
 });
 
 test("model defaults are ones the providers still serve (checked Dec 2026)", () => {
@@ -20,4 +20,12 @@ test("model defaults are ones the providers still serve (checked Dec 2026)", () 
   expect(env.geminiModel).toBe("gemini-3.5-flash-lite");
   expect(env.groqModel).toBe("openai/gpt-oss-20b");
   expect(env.cfModel).toBe("@cf/meta/llama-3.3-70b-instruct-fp8-fast");
+});
+
+test("TAMU AI settings: key, model and API address", () => {
+  const env = getServerEnv({ TAMU_AI_API_KEY: " k " });
+  expect(env.tamuKey).toBe("k");
+  expect(env.tamuModel).toBe("protected.Claude-Opus-5");
+  expect(env.tamuBaseUrl).toBe("https://chat-api.tamu.ai");
+  expect(getServerEnv({ TAMU_AI_BASE_URL: "https://chat-api.example.edu/" }).tamuBaseUrl).toBe("https://chat-api.example.edu");
 });

@@ -1,14 +1,18 @@
 // Server-only configuration. Every value is optional so the site builds and the pages work with no keys;
 // the chat reports itself offline until the pieces it needs are present.
 
-export type ProviderName = "gemini" | "groq" | "cloudflare";
-const PROVIDERS: ProviderName[] = ["gemini", "groq", "cloudflare"];
+export type ProviderName = "tamu" | "gemini" | "groq" | "cloudflare";
+// Default order: TAMU AI (the owner's school allowance, strongest models) first, then the free tiers.
+const PROVIDERS: ProviderName[] = ["tamu", "gemini", "groq", "cloudflare"];
 
 export type ServerEnv = {
   supabaseUrl?: string;
   supabaseServiceKey?: string;
   sessionSecret?: string;
   turnstileSecret?: string;
+  tamuKey?: string;
+  tamuModel: string;
+  tamuBaseUrl: string;
   geminiKey?: string;
   geminiModel: string;
   groqKey?: string;
@@ -38,6 +42,9 @@ export function getServerEnv(source: Source = process.env): ServerEnv {
     supabaseServiceKey: val(source, "SUPABASE_SERVICE_ROLE_KEY"),
     sessionSecret: val(source, "SESSION_SECRET"),
     turnstileSecret: val(source, "TURNSTILE_SECRET_KEY"),
+    tamuKey: val(source, "TAMU_AI_API_KEY"),
+    tamuModel: val(source, "TAMU_AI_MODEL") ?? "protected.Claude-Opus-5",
+    tamuBaseUrl: (val(source, "TAMU_AI_BASE_URL") ?? "https://chat-api.tamu.ai").replace(/\/+$/, ""),
     geminiKey: val(source, "GEMINI_API_KEY"),
     geminiModel: val(source, "GEMINI_MODEL") ?? "gemini-3.5-flash-lite",
     groqKey: val(source, "GROQ_API_KEY"),

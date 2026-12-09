@@ -91,12 +91,17 @@ export const groqProvider = (key: string, model: string) =>
   openAICompatibleProvider("groq", "https://api.groq.com/openai/v1/chat/completions", key, model,
     model.startsWith("openai/gpt-oss") ? { reasoning_effort: "low" } : {});
 
+// TAMU AI Chat's API (an OpenAI-compatible gateway; model IDs look like "protected.Claude-Opus-5").
+export const tamuProvider = (key: string, model: string, baseUrl: string) =>
+  openAICompatibleProvider("tamu", `${baseUrl}/api/chat/completions`, key, model);
+
 export const cloudflareProvider = (accountId: string, token: string, model: string) =>
   openAICompatibleProvider("cloudflare", `https://api.cloudflare.com/client/v4/accounts/${encodeURIComponent(accountId)}/ai/v1/chat/completions`, token, model);
 
 /** Providers in the configured order, skipping any without keys. Reorder with LLM_ORDER. */
 export function buildChain(env: ServerEnv): Provider[] {
   const make = {
+    tamu: () => (env.tamuKey ? tamuProvider(env.tamuKey, env.tamuModel, env.tamuBaseUrl) : null),
     gemini: () => (env.geminiKey ? geminiProvider(env.geminiKey, env.geminiModel) : null),
     groq: () => (env.groqKey ? groqProvider(env.groqKey, env.groqModel) : null),
     cloudflare: () => (env.cfAccountId && env.cfToken ? cloudflareProvider(env.cfAccountId, env.cfToken, env.cfModel) : null),
