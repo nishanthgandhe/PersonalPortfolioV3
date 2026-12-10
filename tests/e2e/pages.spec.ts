@@ -17,26 +17,6 @@ test("robots disallows the API", async ({ request }) => {
   expect(await (await request.get("/robots.txt")).text()).toMatch(/Disallow: \/api\//);
 });
 
-test("About me shows the owner's bio", async ({ page }) => {
-  await page.goto("/about");
-  await expect(page.getByRole("main").getByText(/Engineering Honors Program/)).toBeVisible();
-});
-
-test("About me has the portrait, classes and interests, and no random facts", async ({ page }) => {
-  await page.goto("/about");
-  const main = page.getByRole("main");
-  await expect(main.getByRole("img", { name: /Nishanth smiling/ })).toBeVisible();
-  await expect(main.locator("img")).toHaveCount(1);
-  await expect(main.getByRole("heading", { level: 2 })).toHaveText(["Background", "Interests", "Classes"]);
-  await expect(main.getByText("Software Security")).toBeVisible();
-  await expect(main.getByText(/pickleball/i)).toBeVisible();
-  await expect(main.getByText(/Random facts/i)).toHaveCount(0);
-  for (const img of await main.locator("img").all()) {
-    expect(await img.evaluate((e: HTMLImageElement) => e.complete && e.naturalWidth > 0)).toBe(true);
-  }
-});
-
-
 const chart = (page: import("@playwright/test").Page) => page.getByRole("group", { name: "Career chart" });
 const roles = (page: import("@playwright/test").Page) => page.getByRole("region", { name: "Roles" });
 const details = (page: import("@playwright/test").Page) => page.getByRole("region", { name: "Role details" });
@@ -138,4 +118,36 @@ test("experience: on a phone a role opens in a bottom sheet that closes", async 
   await page.goBack();
   await expect(sheet).toBeHidden();
   await expect(page).toHaveURL(/\/experience$/);
+});
+
+test("About me: a short intro and quick facts, not the long bio", async ({ page }) => {
+  await page.goto("/about");
+  const main = page.getByRole("main");
+  await expect(main.getByText(/^Howdy! I'm a senior studying Computer Science/)).toBeVisible();
+  await expect(main.getByText(/Ultimately, I plan on pursuing an MBA/)).toHaveCount(0);
+  await expect(main.getByText("Dallas area, Texas")).toBeVisible();
+  await expect(main.getByText("May 2027", { exact: true })).toBeVisible();
+  await expect(main.locator("figure").filter({ has: page.getByRole("img", { name: /Nishanth smiling/ }) })).toBeVisible();
+});
+
+test("About me: a sketch print for each interest, then classes and honors", async ({ page }) => {
+  await page.goto("/about");
+  const prints = page.getByRole("region", { name: "When I'm not coding" }).locator("figure");
+  await expect(prints).toHaveCount(5);
+  for (let i = 0; i < 5; i++) {
+    await expect(prints.nth(i).locator("svg")).toHaveCount(1);
+    await expect(prints.nth(i).locator("figcaption")).not.toBeEmpty();
+  }
+  const main = page.getByRole("main");
+  await expect(main.getByText("Machine Learning", { exact: true })).toBeVisible();
+  await expect(main.getByText("Cybersecurity Risk", { exact: true })).toBeVisible();
+  await expect(page.getByRole("region", { name: "Honors" }).getByText("Dean's Honor Roll five times at Texas A&M")).toBeVisible();
+  await expect(main.getByText(/random facts/i)).toHaveCount(0);
+});
+
+test("About me: the sketches draw in when scrolled to", async ({ page }) => {
+  await page.goto("/about");
+  const wall = page.locator("[data-prints]");
+  await wall.scrollIntoViewIfNeeded();
+  await expect(wall).toHaveAttribute("data-drawn", "true", { timeout: 3000 });
 });
