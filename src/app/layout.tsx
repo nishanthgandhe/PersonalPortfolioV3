@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { Architects_Daughter, Schibsted_Grotesk } from "next/font/google";
+import { Architects_Daughter, JetBrains_Mono, Schibsted_Grotesk } from "next/font/google";
 import Sidebar from "@/components/shell/Sidebar";
 import MobileNav from "@/components/shell/MobileNav";
 import ChatDock from "@/components/chat/ChatDock";
@@ -11,14 +11,18 @@ import styles from "./layout.module.css";
 
 const ui = Schibsted_Grotesk({ variable: "--font-ui", subsets: ["latin"] });
 const hand = Architects_Daughter({ variable: "--font-hand", subsets: ["latin"], weight: "400" });
+const mono = JetBrains_Mono({ variable: "--font-mono", subsets: ["latin"], weight: ["400", "500"] });
 
 export function generateMetadata(): Metadata {
   const resume = getNote("resume");
   const title = resume.fullName ?? resume.title;
   return {
+    // Link previews need absolute image URLs; the icon and preview image come from app/ file conventions.
+    metadataBase: new URL("https://www.nishanthgandhe.live"),
     title: { default: title, template: `%s · ${title}` },
     description: resume.summary,
-    openGraph: { title, description: resume.summary, type: "website" },
+    openGraph: { title, description: resume.summary, type: "website", url: "/" },
+    twitter: { card: "summary_large_image", title, description: resume.summary },
   };
 }
 
@@ -38,7 +42,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     // The inline script marks the page as scripted before first paint; collapsed project details and
     // not-yet-drawn diagrams only apply under `.js`, so without JavaScript everything is open and drawn.
-    <html lang="en" className={`${ui.variable} ${hand.variable}`} suppressHydrationWarning>
+    <html lang="en" className={`${ui.variable} ${hand.variable} ${mono.variable}`} suppressHydrationWarning>
       <head>
         <script dangerouslySetInnerHTML={{ __html: PRE_PAINT }} />
       </head>
@@ -54,7 +58,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
           <div className={styles.app}>
             <Sidebar name={name} tagline={resume.tagline} links={resume.links} />
             <div className={styles.column}>
-              <MobileNav name={name} />
+              <MobileNav name={name} links={resume.links} />
               <main id="main" className={styles.main}>{children}</main>
               <ChatDock ownerLoop={ownerLoopReady(getServerEnv())} />
             </div>

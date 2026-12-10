@@ -173,8 +173,40 @@ export function getAllDocuments(dir: string = CONTENT_DIR): ContentDocument[] {
   }));
   // Placeholder notes hold instructions to the owner, not facts, so the chat never sees them.
   const notes = NOTE_NAMES.map((n) => getNote(n, dir)).filter((n) => !n.placeholder).map((n) => ({
-    id: `note:${n.name}`, kind: "note" as const, title: n.title, href: n.name === "resume" ? "/resume" : "/about",
+    id: `note:${n.name}`, kind: "note" as const, title: n.title, href: n.name === "resume" ? "/resume.pdf" : "/about",
     text: n.name === "resume" ? resumeText(getResume(dir)) : n.bodyText,
   }));
   return [...projects, ...jobs, ...notes];
+}
+
+const bullet = (line: string) => /^[-*]\s+(.+)$/.exec(line.trim())?.[1].trim();
+
+/** The top-level bullets of a markdown body, in order. */
+export function listItems(markdown: string): string[] {
+  return markdown.split("\n").filter((l) => /^[-*]\s/.test(l)).map((l) => bullet(l)!).filter(Boolean);
+}
+
+/** The bullets under `## heading` (or `###`), up to the next heading. */
+export function sectionList(markdown: string, heading: string): string[] {
+  const out: string[] = [];
+  let inside = false;
+  for (const line of markdown.split("\n")) {
+    const h = /^#{2,3}\s+(.+?)\s*#*\s*$/.exec(line);
+    if (h) { inside = h[1].trim().toLowerCase() === heading.toLowerCase(); continue; }
+    const b = inside ? bullet(line) : undefined;
+    if (b) out.push(b);
+  }
+  return out;
+}
+
+/** Each `###` heading with the bullets under it. */
+export function groupedLists(markdown: string): { group: string; items: string[] }[] {
+  const out: { group: string; items: string[] }[] = [];
+  for (const line of markdown.split("\n")) {
+    const h = /^###\s+(.+?)\s*#*\s*$/.exec(line);
+    if (h) { out.push({ group: h[1].trim(), items: [] }); continue; }
+    const b = bullet(line);
+    if (b && out.length) out[out.length - 1].items.push(b);
+  }
+  return out;
 }

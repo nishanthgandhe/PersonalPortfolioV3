@@ -67,10 +67,11 @@
 }
 
 .date {
+  font-family: var(--font-label);
   font-variant-numeric: tabular-nums;
   flex: none;
   color: var(--c-muted);
-  font-size: var(--t-sm);
+  font-size: 0.75rem;
 }
 
 .summary {

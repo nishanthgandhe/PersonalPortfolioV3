@@ -26,6 +26,8 @@ const IN_SCOPE: [string, string[]][] = [
   ["What classes have you taken?", ["note:classes"]],
   ["What do you do for fun?", ["note:interests"]],
   ["What did you do at State Farm?", ["job:state-farm"]],
+  ["What did Nishanth build at Capital One?", ["job:capital-one"]],
+  ["What does Nishanth do for fun?", ["note:interests"]],
   ["What's your GPA?", ["note:resume"]],
   ["When do you graduate?", ["note:resume", "note:about"]],
   ["Tell me about the load balancer", ["project:load-balancer"]],
@@ -163,5 +165,17 @@ describe("expanding on Nishanth's own answers", () => {
     const { matches } = await retrieve("How does Heimdall work?", [], learnedDeps);
     expect(matches.every((m) => m.origin === "content")).toBe(true);
     expect(matches.length).toBeLessThanOrEqual(6);
+  });
+});
+
+describe("questions that name Nishanth search like questions to him", () => {
+  test("his name becomes 'you' for the search, so it matches his first-person notes", async () => {
+    const { asSearchedFor } = await import("@/lib/rag/retrieve");
+    expect(asSearchedFor("What does Nishanth do for fun?")).toBe("What do you do for fun?");
+    expect(asSearchedFor("What is Nishanth's GPA?")).toBe("What is your GPA?");
+    expect(asSearchedFor("What did Nishanth Gandhe build at Capital One?")).toBe("What did you build at Capital One?");
+    expect(asSearchedFor("Is Nishanth looking for a job?")).toBe("Are you looking for a job?");
+    expect(asSearchedFor("How does Heimdall work?")).toBe("How does Heimdall work?");
+    expect(asSearchedFor("What is NishanthLM?")).toBe("What is NishanthLM?");
   });
 });

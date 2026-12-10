@@ -1,31 +1,5 @@
 import { test, expect } from "./fixtures";
 
-test("lists featured projects first and opens one in place", async ({ page }) => {
-  await page.goto("/projects");
-  const rows = page.getByRole("main").getByRole("button", { expanded: false });
-  await expect(rows.first()).toContainText("Heimdall");
-  await page.getByRole("button", { name: /CryptoPipeline/ }).click();
-  await expect(page.getByRole("button", { name: /CryptoPipeline/ })).toHaveAttribute("aria-expanded", "true");
-  await expect(page).toHaveURL(/\/projects\/cryptopipeline$/);
-  await expect(page.getByText("one day in the pipeline")).toBeVisible();
-  await expect(page.getByText("<200 ms").first()).toBeVisible();
-});
-
-test("opening another project closes the first and updates the URL", async ({ page }) => {
-  await page.goto("/projects/heimdall");
-  await page.getByRole("button", { name: /Stellar Fingerprints/ }).click();
-  await expect(page).toHaveURL(/\/projects\/stellar-fingerprints$/);
-  await expect(page.getByRole("button", { name: /Heimdall/ })).toHaveAttribute("aria-expanded", "false");
-});
-
-test("deep link opens the project", async ({ page }) => {
-  await page.goto("/projects/heimdall");
-  await expect(page.getByRole("button", { name: /Heimdall/ })).toHaveAttribute("aria-expanded", "true");
-  await expect(page.getByRole("link", { name: "Demo video" })).toBeVisible();
-});
-
-// With Cache Components the shell can stream before notFound() runs, so the status isn't reliably 404
-// (see next/dist/docs .../loading.md#status-codes). What matters: the not-found page, and noindex.
 test("unknown project shows the not-found page and is not indexed", async ({ page }) => {
   await page.goto("/projects/nope");
   await expect(page.getByRole("heading", { name: "That page doesn't exist" })).toBeVisible();
@@ -36,8 +10,9 @@ test("unknown project shows the not-found page and is not indexed", async ({ pag
 test("main list has no Capital One; hobby work sits in a compact More projects section", async ({ page }) => {
   await page.goto("/projects");
   const main = page.getByRole("main");
-  await expect(main.getByRole("button", { name: /XMLGenius/ })).toBeVisible();
-  await expect(main.getByRole("button", { name: /driver's license|Capital One/i })).toHaveCount(0);
+  const grid = main.getByRole("list", { name: "Projects" });
+  await expect(grid.getByRole("heading", { name: "XMLGenius" })).toBeVisible();
+  await expect(grid.getByRole("heading", { name: /driver's license|Capital One/i })).toHaveCount(0);
   const more = main.getByRole("region", { name: "More projects" });
   await expect(more).toBeVisible();
   await expect(more.locator("li")).toHaveCount(10);
@@ -53,4 +28,105 @@ test("a More projects anchor lands on that project", async ({ page }) => {
 test("More projects have no detail page", async ({ page }) => {
   await page.goto("/projects/dr-strange-hands");
   await expect(page.getByRole("heading", { name: "That page doesn't exist" })).toBeVisible();
+});
+
+const cards = (page: import("@playwright/test").Page) => page.getByRole("list", { name: "Projects" }).getByRole("link");
+const panel = (page: import("@playwright/test").Page, name: string) => page.getByRole("dialog", { name });
+
+test("featured projects are diagram cards in order", async ({ page }) => {
+  await page.goto("/projects");
+  const headings = page.getByRole("list", { name: "Projects" }).getByRole("heading", { level: 2 });
+  await expect(headings.nth(0)).toHaveText("Heimdall");
+  await expect(headings.nth(1)).toHaveText("NishanthLM");
+  await expect(headings.nth(2)).toHaveText("CryptoPipeline");
+  await expect(cards(page).first().locator("svg").first()).toBeVisible();
+  await expect(cards(page)).toHaveCount(12);
+});
+
+test("card diagrams draw in when scrolled to", async ({ page }) => {
+  await page.goto("/projects");
+  await expect(cards(page).first().locator("figure")).toHaveAttribute("data-drawn", "true", { timeout: 3000 });
+});
+
+test("clicking a card opens the panel and updates the URL", async ({ page }) => {
+  await page.goto("/projects");
+  await cards(page).filter({ hasText: "CryptoPipeline" }).click();
+  await expect(page).toHaveURL(/\/projects\/cryptopipeline$/);
+  const p = panel(page, "CryptoPipeline");
+  await expect(p).toBeVisible();
+  await expect(p.getByRole("list", { name: "Results" }).getByText("99.9% uptime")).toBeVisible();
+  await expect(p.getByRole("heading", { name: "The problem" })).toBeVisible();
+  await expect(p.getByRole("link", { name: "Live site" })).toBeVisible();
+  await expect(p.getByRole("link", { name: "GitHub" })).toBeVisible();
+});
+
+test("Back, Esc and the close button close the panel", async ({ page }) => {
+  await page.goto("/projects");
+  const card = cards(page).filter({ hasText: "CryptoPipeline" });
+  const p = panel(page, "CryptoPipeline");
+  await card.click();
+  await expect(p).toBeVisible();
+  await page.goBack();
+  await expect(p).toBeHidden();
+  await expect(page).toHaveURL(/\/projects$/);
+  await card.click();
+  await expect(p).toBeVisible();
+  await page.keyboard.press("Escape");
+  await expect(p).toBeHidden();
+  await expect(page).toHaveURL(/\/projects$/);
+  await card.click();
+  await p.getByRole("link", { name: "Close" }).click();
+  await expect(p).toBeHidden();
+  await expect(page).toHaveURL(/\/projects$/);
+});
+
+test("Esc returns focus to the card, and Tab stays inside the open panel", async ({ page }) => {
+  await page.goto("/projects");
+  const card = cards(page).filter({ hasText: "CryptoPipeline" });
+  await card.click();
+  const p = panel(page, "CryptoPipeline");
+  await expect(p).toBeVisible();
+  for (let i = 0; i < 25; i++) {
+    await page.keyboard.press("Tab");
+    expect(await p.evaluate((el) => el.contains(document.activeElement))).toBe(true);
+  }
+  await page.keyboard.press("Escape");
+  await expect(p).toBeHidden();
+  await expect(card).toBeFocused();
+});
+
+test("Next moves to the following project", async ({ page }) => {
+  await page.goto("/projects/heimdall");
+  await panel(page, "Heimdall").getByRole("button", { name: "Next: NishanthLM" }).click();
+  await expect(panel(page, "NishanthLM")).toBeVisible();
+  await expect(page).toHaveURL(/\/projects\/site-chat$/);
+});
+
+test("deep link opens the panel", async ({ page }) => {
+  await page.goto("/projects/heimdall");
+  const p = panel(page, "Heimdall");
+  await expect(p).toBeVisible();
+  // The panel covers the window's full height on the right, above the chat box.
+  const vp = page.viewportSize()!;
+  await expect.poll(async () => { const b = (await p.boundingBox())!; return [Math.round(b.y), Math.round(b.x + b.width), Math.round(b.height)]; })
+    .toEqual([0, vp.width, vp.height]);
+  expect(await page.evaluate(() => { const b = document.querySelector('[role="dialog"]')!.getBoundingClientRect();
+    const el = document.elementFromPoint(b.left + b.width / 2, window.innerHeight - 30); return !!el && !!el.closest('[role="dialog"]'); })).toBe(true);
+  await expect(p.getByRole("link", { name: "Demo video" })).toBeVisible();
+});
+
+test("leaving with the panel open releases the scroll lock", async ({ page }) => {
+  // The panel is modal, so the way out of Projects with it open is the browser's Back button.
+  await page.goto("/experience");
+  await page.goto("/projects");
+  await cards(page).filter({ hasText: "Heimdall" }).click();
+  await expect(panel(page, "Heimdall")).toBeVisible();
+  expect(await page.evaluate(() => getComputedStyle(document.body).overflow)).toBe("hidden");
+  await page.goBack();
+  await page.goBack();
+  await expect(page).toHaveURL(/\/experience$/);
+  expect(await page.evaluate(() => getComputedStyle(document.body).overflow)).not.toBe("hidden");
+  const before = await page.evaluate(() => window.scrollY);
+  await page.mouse.wheel(0, 600);
+  await expect.poll(() => page.evaluate(() => window.scrollY)).toBeGreaterThan(before);
 });

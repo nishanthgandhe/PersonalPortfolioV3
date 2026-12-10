@@ -1,0 +1,84 @@
+.wall {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+  gap: 26px 22px;
+  padding: 6px 4px 0;
+}
+
+.print {
+  margin: 0;
+  padding: 10px 10px 4px;
+  background: var(--c-card-strong);
+  border: 1px solid var(--c-line);
+  border-radius: 3px;
+  rotate: var(--tilt);
+  transition: rotate 0.45s var(--ease-out), translate 0.45s var(--ease-out);
+}
+
+.print:hover {
+  rotate: 0deg;
+  translate: 0 -3px;
+}
+
+.paper {
+  aspect-ratio: 1;
+  display: grid;
+  place-items: center;
+  border-radius: 2px;
+  background-color: var(--c-card);
+  background-image:
+    linear-gradient(var(--c-line) 1px, transparent 1px),
+    linear-gradient(90deg, var(--c-line) 1px, transparent 1px);
+  background-size: 14px 14px;
+}
+
+.paper svg {
+  width: 78%;
+  height: auto;
+  overflow: visible;
+  fill: none;
+  stroke: var(--c-blue-text);
+  stroke-width: 2.3;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.paper :is(path, circle) {
+  stroke-dasharray: 1;
+  stroke-dashoffset: 0;
+}
+
+:global(.js) .wall:not([data-drawn]) .paper :is(path, circle) {
+  stroke-dashoffset: 1;
+}
+
+:global(.js) .wall[data-drawn] .paper :is(path, circle) {
+  transition: stroke-dashoffset 0.7s cubic-bezier(0.4, 0, 0.2, 1);
+  transition-delay: calc(var(--i) * 90ms + var(--d, 0ms));
+}
+
+.print figcaption {
+  padding: 8px 2px 6px;
+  font-family: var(--font-hand);
+  font-size: 1.02rem;
+  line-height: 1.25;
+  text-align: center;
+  color: var(--c-ink-soft);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .print {
+    transition: none;
+  }
+  :global(.js) .wall .paper :is(path, circle) {
+    stroke-dashoffset: 0 !important;
+    transition: none !important;
+  }
+}
+
+@media (max-width: 520px) {
+  .wall {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 20px 16px;
+  }
+}

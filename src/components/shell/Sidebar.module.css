@@ -15,7 +15,7 @@
 
 .me b {
   display: block;
-  color: #fff;
+  color: var(--c-on-dark);
   font-size: 1.0625rem;
   font-weight: 800;
   letter-spacing: -0.01em;
@@ -66,7 +66,7 @@
 }
 
 .nav a:hover {
-  color: #fff;
+  color: var(--c-on-dark);
 }
 
 .nav a:not([aria-current]):hover span {
@@ -74,7 +74,7 @@
 }
 
 .nav a[aria-current="page"] {
-  color: #fff;
+  color: var(--c-on-dark);
   font-weight: 600;
 }
 
@@ -86,31 +86,54 @@
 
 .nav a:focus-visible,
 .foot a:focus-visible {
-  outline-color: #9db4ff;
+  outline-color: var(--c-side-accent);
+}
+
+/* Resume: a download under a hairline, styled like a quieter tab. */
+.resume {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 10px;
+  padding: 14px 10px 7px;
+  border-top: 1px solid var(--c-night-raised);
+  color: var(--c-side-text);
+  text-decoration: none;
+  transition: color 0.2s;
+}
+
+.resume:hover {
+  color: var(--c-on-dark);
+}
+
+.resume:focus-visible {
+  outline-color: var(--c-side-accent);
 }
 
 .foot {
   margin-top: auto;
   display: flex;
-  flex-wrap: wrap;
-  gap: 6px 14px;
-  padding: 10px;
-  font-size: var(--t-xs);
+  gap: 4px;
+  padding: 6px;
 }
 
 .foot a {
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  border-radius: 9px;
   color: var(--c-side-text);
-  text-decoration: none;
-  background: linear-gradient(currentColor, currentColor) 0 100% / 0 1px no-repeat;
-  transition: background-size 0.3s, color 0.2s;
+  transition: color 0.2s, background 0.2s, transform 0.25s var(--ease-out);
 }
 
 .foot a:hover {
-  color: #fff;
-  background-size: 100% 1px;
+  color: var(--c-on-dark);
+  background: var(--c-night-raised);
+  transform: translateY(-1px);
 }
 
-@media (max-width: 819px) {
+@media (max-width: 820px) {
   .side {
     display: none;
   }
@@ -125,7 +148,7 @@
   border: 1px solid rgba(154, 163, 199, 0.28);
   border-radius: 10px;
   background: transparent;
-  color: #fff;
+  color: var(--c-on-dark);
   font: inherit;
   font-size: var(--t-sm);
   font-weight: 600;
@@ -140,7 +163,7 @@
 }
 
 .newChat:focus-visible {
-  outline-color: #9db4ff;
+  outline-color: var(--c-side-accent);
 }
 
 /* Without JavaScript there's no conversation to clear. */

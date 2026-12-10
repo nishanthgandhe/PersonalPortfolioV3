@@ -3,11 +3,13 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
+import type { Link as ContactLink } from "@/lib/content/schema";
+import { ContactIcons, DownloadIcon } from "./icons";
 import NewChatButton from "./NewChatButton";
-import { TABS, isActive } from "./tabs";
+import { RESUME, TABS, isActive } from "./tabs";
 import styles from "./MobileNav.module.css";
 
-export default function MobileNav({ name }: { name: string }) {
+export default function MobileNav({ name, links = [] }: { name: string; links?: ContactLink[] }) {
   const pathname = usePathname();
   const [open, setOpen] = useState(false);
 
@@ -42,6 +44,10 @@ export default function MobileNav({ name }: { name: string }) {
             {t.label}
           </Link>
         ))}
+        <a href={RESUME.href} download className={styles.resume} onClick={() => setOpen(false)}>
+          <DownloadIcon /><span>{RESUME.label}</span>
+        </a>
+        <ContactIcons links={links} className={styles.icons} />
       </nav>
     </header>
   );

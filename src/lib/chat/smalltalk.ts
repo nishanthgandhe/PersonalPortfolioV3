@@ -4,23 +4,23 @@
 const END = String.raw`[\s!?.,:)]*$`;
 const RULES: [RegExp, string][] = [
   [new RegExp(String.raw`^(hi|hello|hey|howdy|hiya|yo|sup|greetings|good (morning|afternoon|evening))( there| nishanth| everyone)?` + END, "i"),
-    "Howdy! I'm Nishanth, or at least the chat on my site that answers from my notes. Ask me about my projects, internships, classes or what I do for fun."],
+    "Howdy! I'm NishanthLM, the chat on Nishanth's site. I answer from his notes, so ask me about his projects, internships, classes or what he does for fun."],
   [new RegExp(String.raw`^(how are you|how're you|how's it going|how is it going|what's up|whats up|how are things)( doing| today)?` + END, "i"),
-    "Doing well, thanks for asking! What would you like to know about my projects, work, classes or interests?"],
+    "Doing well, thanks for asking! What would you like to know about Nishanth's projects, work, classes or interests?"],
   [new RegExp(String.raw`^((ok|okay|cool|great|awesome|nice|got it|perfect|sweet)[\s,!.]*)?(thanks|thank you|thx|ty)( so much| a lot| very much)?` + END, "i"),
     "Anytime! Ask whenever something else comes to mind."],
   [new RegExp(String.raw`^(ok|okay|cool|great|awesome|nice|got it|perfect|sweet|interesting|wow)` + END, "i"),
     "Glad that helped. Anything else you'd like to know?"],
   [new RegExp(String.raw`^(bye|goodbye|see ya|see you|cya|later|talk soon)( later| around)?` + END, "i"),
-    "Thanks for stopping by! If you want to reach me directly, everything's on the Contact tab."],
+    "Thanks for stopping by! To reach Nishanth directly, his email and LinkedIn are in the sidebar."],
   [new RegExp(String.raw`^(who are you|what are you|who is this|what is this)` + END, "i"),
-    "I'm the chat on Nishanth Gandhe's site: an AI assistant that answers as him, only from his own notes about his projects, work, classes and interests. If something isn't in the notes, I'll say so."],
+    "I'm NishanthLM, the chat on Nishanth Gandhe's site: an AI assistant that answers questions about him, only from his own notes about his projects, work, classes and interests. If something isn't in the notes, I'll say so."],
   [new RegExp(String.raw`^(what can you do|what can i ask( you)?|what should i ask|help)` + END, "i"),
-    "Ask me about my projects (like Heimdall or CryptoPipeline), my internships, the classes I've taken, or what I do for fun. I answer from my own notes and link where each answer came from."],
+    "Ask me about Nishanth's projects (like Heimdall or CryptoPipeline), his internships, the classes he's taken, or what he does for fun. I answer from his notes and link where each answer came from."],
   [new RegExp(String.raw`^(are you (an? )?(ai|bot|robot|real|human|chatbot|llm)|is this (really )?(nishanth|you|a bot|an ai|ai|real)|am i talking to (nishanth|a bot|an ai|ai|a human))` + END, "i"),
-    "I'm an AI assistant answering as Nishanth from his own notes, not Nishanth typing live. For anything the notes don't cover, his email is on the Contact tab."],
+    "I'm NishanthLM, an AI assistant that answers from Nishanth's notes, not Nishanth typing live. For anything the notes don't cover, his email is in the sidebar."],
   [new RegExp(String.raw`^((this is |what a |such a )?(an? )?(really )?(nice|cool|great|awesome|sick|neat|beautiful|clean|amazing) (website|site|portfolio|page)|i (like|love) (your|this) (website|site|portfolio))` + END, "i"),
-    "Thanks, glad you like it! Ask me about any of my projects, or how this chat works."],
+    "Thanks, Nishanth will be glad to hear it! Ask me about any of his projects, or how this chat works."],
 ];
 
 export function smallTalkReply(message: string): string | undefined {

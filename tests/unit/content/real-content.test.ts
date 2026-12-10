@@ -16,6 +16,7 @@ test("featured projects: the six from the spec, with this site's chat second", (
 
 test("this site's chat is written up, links its repo, and has a diagram", () => {
   const p = getProjects().find((x) => x.slug === "site-chat");
+  expect(p?.title).toBe("NishanthLM"); // the slug stays site-chat so shared links keep working
   expect(p?.links.map((l) => l.href)).toContain("https://github.com/nishanthgandhe/PersonalPortfolioV3");
   expect(p?.diagram).toBeTruthy();
   expect(p?.bodyText).toMatch(/pgvector[\s\S]*Discord/);
@@ -145,4 +146,17 @@ test("the Resume matches the current PDF: GPA 3.96", () => {
 test("the UniSim capstone's Virtual Project Showcase win is on the project page and in the honors", () => {
   expect(getProjects().find((p) => p.slug === "unisim-mcp")?.bodyText).toMatch(/capstone[\s\S]*Honeywell[\s\S]*Virtual Project Showcase/);
   expect(getNote("facts").bodyText).toMatch(/Virtual Project Showcase/);
+});
+
+test("About has a short intro and four quick facts; interests, classes and honors read as lists", async () => {
+  const { listItems, sectionList, groupedLists } = await import("@/lib/content/load");
+  const about = getNote("about");
+  expect(about.intro).toMatch(/^Howdy!/);
+  expect(about.intro!.length).toBeLessThan(420);
+  expect(about.facts.map((f) => f.label)).toEqual(["Based in", "Graduating", "Speaks", "Program"]);
+  const honors = sectionList(getNote("facts").bodyMarkdown, "Honors");
+  expect(honors).toHaveLength(5);
+  expect(honors.some((h) => /Dean's Honor Roll/.test(h))).toBe(true);
+  expect(listItems(getNote("interests").bodyMarkdown)).toHaveLength(5);
+  expect(groupedLists(getNote("classes").bodyMarkdown)).toHaveLength(4);
 });

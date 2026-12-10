@@ -38,6 +38,7 @@ export const noteFrontmatter = z.object({
   tagline: z.string().optional(),
   intro: z.string().optional(),
   summary: z.string().optional(),
+  facts: z.array(z.object({ label: z.string().min(1), value: z.string().min(1) })).default([]), // About's quick facts
   links: z.array(link).default([]),
   placeholder: z.boolean().default(false),
 });

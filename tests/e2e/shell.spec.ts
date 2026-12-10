@@ -4,15 +4,43 @@ test("sidebar lists tabs in order and marks the active one", async ({ page }, in
   test.skip(info.project.name === "phone");
   await page.goto("/projects");
   const nav = page.getByRole("navigation", { name: "Main" });
-  await expect(nav.getByRole("link")).toHaveText(["Ask me", "Projects", "Experience", "About me", "Resume", "Contact"]);
+  await expect(nav.getByRole("link")).toHaveText(["Ask me", "Projects", "Experience", "About me", "Resume"]);
   await expect(nav.getByRole("link", { name: "Projects" })).toHaveAttribute("aria-current", "page");
   await expect(nav.getByRole("link", { name: "Ask me" })).not.toHaveAttribute("aria-current", "page");
 });
 
-test("sidebar shows contact links from the Resume file", async ({ page }, info) => {
+test("sidebar shows GitHub, LinkedIn and Email as named icons", async ({ page }, info) => {
   test.skip(info.project.name === "phone");
   await page.goto("/");
-  await expect(page.getByRole("complementary").getByRole("link", { name: "GitHub" })).toHaveAttribute("href", "https://github.com/nishanthgandhe");
+  const side = page.getByRole("complementary");
+  await expect(side.getByRole("link", { name: "GitHub" })).toHaveAttribute("href", "https://github.com/nishanthgandhe");
+  await expect(side.getByRole("link", { name: "LinkedIn" })).toHaveAttribute("href", /linkedin\.com/);
+  await expect(side.getByRole("link", { name: "Email" })).toHaveAttribute("href", /^mailto:/);
+  for (const name of ["GitHub", "LinkedIn", "Email"]) {
+    const link = side.getByRole("link", { name });
+    await expect(link.locator("svg")).toHaveCount(1);
+    expect((await link.innerText()).trim()).toBe("");
+  }
+});
+
+test("Resume downloads the PDF and is never the active tab", async ({ page }, info) => {
+  test.skip(info.project.name === "phone");
+  for (const path of ["/", "/projects", "/about"]) {
+    await page.goto(path);
+    const resume = page.getByRole("navigation", { name: "Main" }).getByRole("link", { name: "Resume" });
+    await expect(resume).toHaveAttribute("href", "/resume.pdf");
+    await expect(resume).toHaveAttribute("download", /.*/);
+    await expect(resume).not.toHaveAttribute("aria-current", "page");
+  }
+});
+
+test("old Resume and Contact addresses redirect", async ({ request }) => {
+  const r = await request.get("/resume", { maxRedirects: 0 });
+  expect(r.status()).toBe(308);
+  expect(r.headers()["location"]).toMatch(/\/resume\.pdf$/);
+  const c = await request.get("/contact", { maxRedirects: 0 });
+  expect(c.status()).toBe(308);
+  expect(c.headers()["location"]).toMatch(/^(https?:\/\/[^/]+)?\/$/);
 });
 
 test("phone menu opens and navigates", async ({ page }, info) => {
@@ -22,7 +50,10 @@ test("phone menu opens and navigates", async ({ page }, info) => {
   await expect(menu).toHaveAttribute("aria-expanded", "false");
   await menu.click();
   await expect(menu).toHaveAttribute("aria-expanded", "true");
-  await page.getByRole("navigation", { name: "Main" }).getByRole("link", { name: "Experience" }).click();
+  const nav = page.getByRole("navigation", { name: "Main" });
+  await expect(nav.getByRole("link", { name: "Resume" })).toHaveAttribute("href", "/resume.pdf");
+  for (const name of ["GitHub", "LinkedIn", "Email"]) await expect(nav.getByRole("link", { name })).toBeVisible();
+  await nav.getByRole("link", { name: "Experience" }).click();
   await expect(page).toHaveURL(/\/experience$/);
   await expect(menu).toHaveAttribute("aria-expanded", "false");
 });
@@ -61,4 +92,32 @@ test("the active tab is underlined, and the mark slides to a newly chosen tab", 
   await page.locator("aside nav").getByRole("link", { name: "Experience" }).click();
   await expect(page).toHaveURL(/\/experience$/);
   await expect.poll(() => fits("Experience"), { timeout: 3000 }).toBe(true);
+});
+
+test("the page is warm paper and labels use the mono font", async ({ page }) => {
+  await page.goto("/");
+  expect(await page.evaluate(() => getComputedStyle(document.body).backgroundColor)).toBe("rgb(245, 241, 232)");
+  const hint = page.locator("#chat-hint");
+  expect(await hint.evaluate((el) => getComputedStyle(el).fontFamily)).toMatch(/JetBrains Mono/);
+});
+
+test("the tab icon, home-screen icon and link preview are the blueprint NG", async ({ page, request }) => {
+  await page.goto("/");
+  const icon = await page.locator('link[rel="icon"][type="image/svg+xml"]').getAttribute("href");
+  expect(icon).toMatch(/^\/icon\.svg/);
+  const svg = await (await request.get(icon!)).text();
+  expect(svg).toContain("#1e3a6b");
+  const apple = await page.locator('link[rel="apple-touch-icon"]').getAttribute("href");
+  expect((await request.get(apple!)).headers()["content-type"]).toBe("image/png");
+  const og = await page.locator('meta[property="og:image"]').getAttribute("content");
+  expect(og).toMatch(/^https:\/\/www\.nishanthgandhe\.live\/opengraph-image\.png/);
+  expect(await page.locator('meta[property="og:image:width"]').getAttribute("content")).toBe("1200");
+  expect(await page.locator('meta[property="og:image:alt"]').getAttribute("content")).toMatch(/Nishanth Gandhe/);
+  expect(await page.locator('meta[name="twitter:card"]').getAttribute("content")).toBe("summary_large_image");
+  const png = await request.get(new URL(og!).pathname);
+  expect(png.headers()["content-type"]).toBe("image/png");
+  // The old Next.js default icon is gone.
+  const fav = await request.get("/favicon.ico");
+  expect(fav.ok()).toBe(true);
+  expect((await fav.body()).length).not.toBe(15086); // size of the create-next-app default
 });

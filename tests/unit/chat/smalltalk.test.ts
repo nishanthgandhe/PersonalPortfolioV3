@@ -21,3 +21,12 @@ test("asking whether it's an AI gets an honest answer", () => {
   expect(smallTalkReply("are you an AI?")).toMatch(/AI|assistant/);
   expect(smallTalkReply("is this really Nishanth?")).toMatch(/AI|assistant/);
 });
+
+test("the chat introduces itself as NishanthLM, and is honest that it's an AI", () => {
+  for (const q of ["hi", "who are you?", "are you an AI?", "what is this"]) expect(smallTalkReply(q)).toMatch(/NishanthLM/);
+  expect(smallTalkReply("is this really Nishanth?")).toMatch(/AI|assistant/);
+});
+
+test("no canned reply points to the Contact tab, which no longer exists", () => {
+  for (const q of ["bye", "are you an AI?", "is this really Nishanth?", "who are you?"]) expect(smallTalkReply(q)).not.toMatch(/Contact tab/i);
+});

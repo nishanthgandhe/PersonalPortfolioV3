@@ -30,7 +30,7 @@ test("the Resume becomes passages that include skills", () => {
   const r = getPassages().filter((p) => p.sourceId === "note:resume");
   expect(r.length).toBeGreaterThan(1);
   expect(r.some((p) => /Languages/.test(p.text))).toBe(true);
-  expect(r.every((p) => p.href === "/resume")).toBe(true);
+  expect(r.every((p) => p.href === "/resume.pdf")).toBe(true);
 });
 
 test("a short note stays one passage with its subheadings as labels; jobs open with role and dates", () => {
@@ -52,12 +52,18 @@ test("the contact passage is written as sentences a question can find", () => {
   expect(c.text).toMatch(/My LinkedIn is https:\/\/www\.linkedin\.com\/in\/nishanthgandhe/);
 });
 
-test("each way to reach me is its own small passage under Contact", async () => {
+test("each way to reach me is its own small passage that links to itself", async () => {
   const { getResume } = await import("@/lib/content/load");
   const r = getResume();
   const c = getPassages().filter((p) => p.sourceId === "note:contact");
   expect(c.map((p) => p.heading)).toEqual(["Email", "Phone", "LinkedIn", "GitHub", "Location"]);
-  expect(c.every((p) => p.href === "/contact" && p.title === "Contact" && p.text.length < 200)).toBe(true);
+  expect(c.every((p) => p.title === `Contact: ${p.heading}` && p.text.length < 200)).toBe(true);
+  const href = (t: string) => c.find((p) => p.heading === t)!.href;
+  expect(href("Email")).toMatch(/^mailto:/);
+  expect(href("LinkedIn")).toMatch(/linkedin\.com/);
+  expect(href("GitHub")).toMatch(/github\.com/);
+  expect(href("Phone")).toBe("/about");
+  expect(href("Location")).toBe("/about");
   const email = r.links.find((l) => l.href.startsWith("mailto:"))!.href.slice(7);
   expect(c[0].text).toContain(email);
   expect(c[1].text).toContain(r.phone!);

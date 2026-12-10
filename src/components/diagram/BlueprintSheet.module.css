@@ -32,6 +32,7 @@
 
 .titleBlock span {
   display: block;
+  font-family: var(--font-label);
   font-size: 0.6875rem;
   color: rgba(238, 242, 255, 0.6);
 }
@@ -124,4 +125,22 @@
     stroke-dasharray: none !important;
     animation: none !important;
   }
+}
+
+/* Card thumbnail: flat, full width, a small mono label above the drawing. */
+.compact {
+  max-width: none;
+  padding: 12px 16px 14px;
+  border-radius: 0;
+  rotate: none;
+  box-shadow: none;
+}
+
+.fig {
+  margin-bottom: 6px;
+  font: 400 0.6875rem var(--font-label);
+  color: rgba(238, 242, 255, 0.65);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }

@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { isAppRoute } from "./links";
 import { useEffect, useState } from "react";
 import BlueprintSheet from "@/components/diagram/BlueprintSheet";
 import type { AssistantMessage as Msg, DiagramRef, Source } from "@/lib/chat/protocol";
@@ -55,8 +56,9 @@ export default function AssistantMessage({ message }: { message: Msg }) {
 
   return (
     <div className={styles.bot}>
+      <span className={styles.who}>NishanthLM</span>
       {sources.length > 0 && state !== "fallback" && <Passages sources={sources} />}
-      {thinking && <p className={styles.thinking}>Looking through my notes…</p>}
+      {thinking && <p className={styles.thinking}>Looking through Nishanth&apos;s notes…</p>}
       {state === "fallback" && note && <p className={styles.note}>{note}</p>}
       {text && (
         <div className={styles.body}>
@@ -68,7 +70,13 @@ export default function AssistantMessage({ message }: { message: Msg }) {
       {diagram && <Diagram diagram={diagram} />}
       {links.length > 0 && state !== "streaming" && (
         <div className={styles.sources}>
-          {links.map((s) => <Link key={s.href} href={s.href}>{s.title}</Link>)}
+          {links.map((s) =>
+            isAppRoute(s.href) ? (
+              <Link key={s.href} href={s.href}>{s.title}</Link>
+            ) : (
+              <a key={s.href} href={s.href} {...(s.href.startsWith("mailto:") ? {} : { target: "_blank", rel: "noreferrer" })}>{s.title}</a>
+            ),
+          )}
         </div>
       )}
     </div>
