@@ -9,6 +9,11 @@ export const RELEVANCE_THRESHOLD = 0.5;
 const SEARCH_K = 12;
 const PER_SOURCE = 3;
 const KEEP = 6;
+/** Nishanth's own answers ride on top of the six, so they never push out what the question found. */
+const LEARNED_MAX = 2;
+/** Extra passages about what his answer mentions (a project, a job), one per source: named ones first, at most EXPAND_MAX. */
+const EXPAND = 4;
+const EXPAND_MAX = 6;
 
 /** The previous visitor question plus this one, so follow-ups like "what stack did it use?" still find their topic. */
 export function retrievalQuery(question: string, history: Turn[]): string {
@@ -42,14 +47,56 @@ export async function retrieve(question: string, history: Turn[], deps: Retrieve
     .map((m) => ({ ...m, similarity: m.similarity - FOLLOWUP_PENALTY })));
   const per = new Map<string, number>();
   const matches: Match[] = [];
-  for (const m of found) {
+  let content = 0;
+  let learned = 0;
+  for (const [rank, m] of found.entries()) {
     const n = per.get(m.sourceId) ?? 0;
     if (n >= PER_SOURCE) continue;
+    // His answer has to rank among the top six on its own; it just doesn't take one of the six places.
+    if (m.origin === "learned" ? learned >= LEARNED_MAX || rank >= KEEP : content >= KEEP) continue;
     per.set(m.sourceId, n + 1);
     matches.push(m);
-    if (matches.length === KEEP) break;
+    if (m.origin === "learned") learned++;
+    else content++;
   }
+  const answer = matches.find((m) => m.origin === "learned");
+  if (answer) matches.push(...(await expandOn(answer, matches, deps)));
   return { matches, confident: (matches[0]?.similarity ?? 0) >= RELEVANCE_THRESHOLD, questionVec };
+}
+
+/**
+ * When one of Nishanth's own answers matches, search with his answer's words too, so the model also sees
+ * the notes for what he mentions (the UniSim project, his internships) and can expand on them. A list of
+ * names blurs together in one embedding, so projects and jobs his answer names come first; the closest
+ * other matches fill any room left. New sources only, one passage each, never scored above his answer.
+ */
+async function expandOn(answer: Match, have: Match[], deps: RetrieveDeps): Promise<Match[]> {
+  const marker = "Nishanth's answer: ";
+  const words = answer.text.includes(marker) ? answer.text.slice(answer.text.indexOf(marker) + marker.length) : answer.text;
+  const said = new Set(tokens(words));
+  const sources = new Set(have.map((m) => m.sourceId));
+  const named: Match[] = [];
+  const rest: Match[] = [];
+  for (const m of await deps.search(await deps.embed(words), SEARCH_K * 2)) {
+    if (m.origin === "learned" || sources.has(m.sourceId)) continue;
+    sources.add(m.sourceId);
+    const name = nameTokens(m);
+    (name.length > 0 && name.every((t) => said.has(t)) ? named : rest).push({ ...m, similarity: Math.min(m.similarity, answer.similarity) });
+  }
+  return [...named.slice(0, EXPAND_MAX), ...rest.slice(0, Math.max(0, EXPAND - named.length))];
+}
+
+const GENERIC = new Set(["the", "a", "an", "and", "of", "by", "for", "server", "website", "app", "technology", "technologies", "team", "research"]);
+
+function tokens(text: string): string[] {
+  return text.toLowerCase().split(/[^a-z0-9&]+/).filter((t) => t.length > 0);
+}
+
+/** The distinctive words of a project's or job's name ("Capital One", "UniSim MCP"); notes have none. */
+function nameTokens(m: Match): string[] {
+  if (m.sourceId.startsWith("job:")) return tokens(m.title.slice(m.title.lastIndexOf(",") + 1)).filter((t) => !GENERIC.has(t));
+  if (m.sourceId.startsWith("project:")) return tokens(m.title).filter((t) => !GENERIC.has(t));
+  return [];
 }
 
 /** Each passage once, at its better score, best first. */
@@ -83,7 +130,7 @@ export function rankInMemory(vec: number[], rows: PassageRow[], k: number): Matc
   return rows
     .map((r) => ({
       id: r.id, sourceId: r.sourceId, title: r.title, href: r.href, heading: r.heading, text: r.text,
-      origin: "content" as const, similarity: r.embedding.reduce((s, x, i) => s + x * vec[i], 0),
+      origin: r.sourceId.startsWith("learned:") ? ("learned" as const) : ("content" as const), similarity: r.embedding.reduce((s, x, i) => s + x * vec[i], 0),
     }))
     .sort((a, b) => b.similarity - a.similarity)
     .slice(0, k);

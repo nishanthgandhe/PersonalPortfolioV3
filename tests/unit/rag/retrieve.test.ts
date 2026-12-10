@@ -4,6 +4,8 @@ import { embedPassages, embedQuery } from "@/lib/rag/embed";
 import { getPassages } from "@/lib/rag/passages";
 import { rankInMemory, retrieve, retrievalQuery, toSources } from "@/lib/rag/retrieve";
 import type { PassageRow } from "@/lib/rag/store";
+import { learnedPassage } from "@/lib/discord/interactions";
+import type { OwnerQuestion } from "@/lib/owner/store";
 
 let rows: PassageRow[] = [];
 const deps = {
@@ -116,4 +118,50 @@ test("retrieve returns the embedding of the question as asked, for never-share a
   const embed = async (q: string) => (q.includes("\n") ? [0, 1] : [1, 0]);
   const res = await retrieve("and its stack?", [{ role: "user", content: "How does Heimdall work?" }], { embed, search: async () => [] });
   expect(res.questionVec).toEqual([1, 0]);
+});
+
+describe("expanding on Nishanth's own answers", () => {
+  const ANSWER = "I recently won the Virtual Project Showcase at Texas A&M for my capstone project that I did in partnership with Honeywell called AI-Enabling UniSim Design via Model Context Protocol (MCP) Server. On top of that, I am very proud of my projects that I have built and the work I have produced at my various internships at Capital One, State Farm, and Capsher Technologies.";
+  let withLearned: PassageRow[] = [];
+  const learnedDeps = { embed: embedQuery, search: async (v: number[], k: number) => rankInMemory(v, withLearned, k) };
+
+  beforeAll(async () => {
+    const q = { id: "11111111-2222-3333-4444-555555555555", question: "what is Nishanth proud of" } as OwnerQuestion;
+    const p = learnedPassage(q, ANSWER);
+    const [vec] = await embedPassages([p.text]);
+    withLearned = [...rows, { ...p, content_hash: "", embedding: vec }];
+  }, 120_000);
+
+  test("the answer's own topics reach the model: the project and jobs it mentions", async () => {
+    const { matches } = await retrieve("what is Nishanth proud of", [], learnedDeps);
+    const ids = matches.map((m) => m.sourceId);
+    expect(ids[0]).toMatch(/^learned:/);
+    expect(ids).toContain("project:unisim-mcp");
+    expect(ids).toContain("job:capital-one");
+    expect(ids).toContain("job:state-farm");
+    expect(ids).toContain("job:capsher");
+  });
+
+  test("the question's own matches stay: honors are not pushed out by the answer", async () => {
+    const { matches } = await retrieve("what is Nishanth proud of", [], learnedDeps);
+    expect(matches.some((m) => m.sourceId === "note:facts" && /Dean's Honor Roll/.test(m.text))).toBe(true);
+  });
+
+  test("expansion passages never outrank the answer, and nothing repeats", async () => {
+    const { matches } = await retrieve("what is Nishanth proud of", [], learnedDeps);
+    expect(new Set(matches.map((m) => m.id)).size).toBe(matches.length);
+    expect(Math.max(...matches.slice(1).map((m) => m.similarity))).toBeLessThanOrEqual(matches[0].similarity);
+    expect(matches.length).toBeLessThanOrEqual(11);
+  });
+
+  test("a name counts only when all of it is said: \"Texas A&M\" does not pull in Texas A&M Cybersecurity", async () => {
+    const { matches } = await retrieve("what is Nishanth proud of", [], learnedDeps);
+    expect(matches.map((m) => m.sourceId)).not.toContain("job:tamu-cybersecurity");
+  });
+
+  test("without a matching answer nothing changes: six passages at most", async () => {
+    const { matches } = await retrieve("How does Heimdall work?", [], learnedDeps);
+    expect(matches.every((m) => m.origin === "content")).toBe(true);
+    expect(matches.length).toBeLessThanOrEqual(6);
+  });
 });
