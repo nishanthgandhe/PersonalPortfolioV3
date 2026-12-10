@@ -15,7 +15,7 @@
 
 .me b {
   display: block;
-  color: #fff;
+  color: var(--c-on-dark);
   font-size: 1.0625rem;
   font-weight: 800;
   letter-spacing: -0.01em;
@@ -66,7 +66,7 @@
 }
 
 .nav a:hover {
-  color: #fff;
+  color: var(--c-on-dark);
 }
 
 .nav a:not([aria-current]):hover span {
@@ -74,7 +74,7 @@
 }
 
 .nav a[aria-current="page"] {
-  color: #fff;
+  color: var(--c-on-dark);
   font-weight: 600;
 }
 
@@ -86,7 +86,7 @@
 
 .nav a:focus-visible,
 .foot a:focus-visible {
-  outline-color: #9db4ff;
+  outline-color: var(--c-side-accent);
 }
 
 .foot {
@@ -106,7 +106,7 @@
 }
 
 .foot a:hover {
-  color: #fff;
+  color: var(--c-on-dark);
   background-size: 100% 1px;
 }
 
@@ -125,7 +125,7 @@
   border: 1px solid rgba(154, 163, 199, 0.28);
   border-radius: 10px;
   background: transparent;
-  color: #fff;
+  color: var(--c-on-dark);
   font: inherit;
   font-size: var(--t-sm);
   font-weight: 600;
@@ -140,7 +140,7 @@
 }
 
 .newChat:focus-visible {
-  outline-color: #9db4ff;
+  outline-color: var(--c-side-accent);
 }
 
 /* Without JavaScript there's no conversation to clear. */

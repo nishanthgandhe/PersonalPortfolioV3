@@ -24,13 +24,20 @@ body {
 
 /* Browser surfaces in the palette: selection, caret and scrollbars. */
 ::selection {
-  background: #cdd9ff;
+  background: var(--c-selection);
   color: var(--c-ink);
 }
 
 html {
-  scrollbar-color: #c3c9dc transparent;
+  scrollbar-color: var(--c-scrollbar) transparent;
   caret-color: var(--c-blue);
+}
+
+/* Big monitors: a touch larger so the layout doesn't feel tiny at 2560 px. */
+@media (min-width: 1900px) {
+  html {
+    font-size: 106.25%;
+  }
 }
 
 h1,

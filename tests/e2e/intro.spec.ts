@@ -72,3 +72,18 @@ test("the handoff is one overlapping motion, not a cut", async ({ page }) => {
   expect(state.glideMs).toBeGreaterThanOrEqual(900);
   expect(state.sidebarMoving).toBe(true);
 });
+
+test("the intro plays on warm paper", async ({ page }) => {
+  await page.goto("/");
+  expect(await hasIntro(page)).toBe(true);
+  expect(await page.evaluate(() => getComputedStyle(document.body).backgroundColor)).toBe("rgb(245, 241, 232)");
+  const box = page.locator("[data-intro-typed]").locator("xpath=ancestor::form[1]");
+  const bg = await page.evaluate(() => {
+    const t = document.querySelector("[data-intro-typed]");
+    let el: Element | null = t;
+    while (el && getComputedStyle(el).backgroundColor === "rgba(0, 0, 0, 0)") el = el.parentElement;
+    return el ? getComputedStyle(el).backgroundColor : "";
+  });
+  void box;
+  expect(bg).toBe("rgb(251, 249, 244)");
+});
