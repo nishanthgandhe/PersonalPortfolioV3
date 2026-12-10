@@ -173,7 +173,7 @@ export function getAllDocuments(dir: string = CONTENT_DIR): ContentDocument[] {
   }));
   // Placeholder notes hold instructions to the owner, not facts, so the chat never sees them.
   const notes = NOTE_NAMES.map((n) => getNote(n, dir)).filter((n) => !n.placeholder).map((n) => ({
-    id: `note:${n.name}`, kind: "note" as const, title: n.title, href: n.name === "resume" ? "/resume" : "/about",
+    id: `note:${n.name}`, kind: "note" as const, title: n.title, href: n.name === "resume" ? "/resume.pdf" : "/about",
     text: n.name === "resume" ? resumeText(getResume(dir)) : n.bodyText,
   }));
   return [...projects, ...jobs, ...notes];

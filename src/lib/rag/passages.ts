@@ -94,7 +94,7 @@ export function getPassages(dir: string = CONTENT_DIR): Passage[] {
   });
   // Placeholder notes hold instructions to the owner, not facts, so the chat never sees them.
   const notes = NOTE_NAMES.map((n) => getNote(n, dir)).filter((n) => !n.placeholder).flatMap((n) => {
-    if (n.name === "resume") return toPassages("note:resume", n.title, "/resume", resumeBlocks(getResume(dir)));
+    if (n.name === "resume") return toPassages("note:resume", n.title, "/resume.pdf", resumeBlocks(getResume(dir)));
     // A short note stays whole, with its subheadings kept as labels: split into tiny pieces, a question
     // like "what classes have you taken?" only reached two of them.
     const whole = markdownToText(n.bodyMarkdown.replace(/^#{2,3}\s+(.+?)\s*#*\s*$/gm, "\n$1:\n"));
@@ -107,7 +107,7 @@ export function getPassages(dir: string = CONTENT_DIR): Passage[] {
 }
 
 /**
- * One small passage per way to reach me, under the Contact page. Inside a longer block, keyword
+ * One small passage per way to reach me, each linking straight to that channel (the Contact page is gone). Inside a longer block, keyword
  * questions ("whats his linkedin") ranked the contact details 5th to 23rd; alone, they come first.
  */
 function contactPassages(dir: string): Passage[] {
@@ -116,12 +116,13 @@ function contactPassages(dir: string): Passage[] {
   const email = link(/^mailto:/)?.replace(/^mailto:/, "");
   const linkedin = link(/linkedin\.com/i);
   const github = link(/github\.com/i);
-  const secs: Section[] = [
-    email ? { heading: "Email", text: `My email address is ${email}. Email is the best way to contact or reach me.` } : null,
-    r.phone ? { heading: "Phone", text: `My phone number is ${r.phone}. You can call or text me.` } : null,
-    linkedin ? { heading: "LinkedIn", text: `My LinkedIn profile is ${linkedin}.` } : null,
-    github ? { heading: "GitHub", text: `My GitHub profile, with my code and projects, is ${github}.` } : null,
-    r.location ? { heading: "Location", text: `I live and am based in the ${r.location}.` } : null,
-  ].filter((s): s is Section => s !== null);
-  return toPassages("note:contact", "Contact", "/contact", secs);
+  const ways: ({ title: string; href: string; text: string } | null)[] = [
+    email ? { title: "Email", href: `mailto:${email}`, text: `My email address is ${email}. Email is the best way to contact or reach me.` } : null,
+    r.phone ? { title: "Phone", href: "/about", text: `My phone number is ${r.phone}. You can call or text me.` } : null,
+    linkedin ? { title: "LinkedIn", href: linkedin, text: `My LinkedIn profile is ${linkedin}.` } : null,
+    github ? { title: "GitHub", href: github, text: `My GitHub profile, with my code and projects, is ${github}.` } : null,
+    r.location ? { title: "Location", href: "/about", text: `I live and am based in the ${r.location}.` } : null,
+  ];
+  // Ids stay `note:contact#<channel>-0`; the title names the channel so each source chip says where it goes.
+  return ways.flatMap((w) => (w ? toPassages("note:contact", `Contact: ${w.title}`, w.href, [{ heading: w.title, text: w.text }]) : []));
 }

@@ -30,7 +30,7 @@ test("getAllDocuments covers projects, jobs and notes with hrefs", () => {
   const docs = getAllDocuments(OK);
   expect(docs.find((d) => d.id === "project:alpha")?.href).toBe("/projects/alpha");
   expect(docs.find((d) => d.id === "job:acme")?.href).toBe("/experience#acme");
-  expect(docs.find((d) => d.id === "note:resume")?.href).toBe("/resume");
+  expect(docs.find((d) => d.id === "note:resume")?.href).toBe("/resume.pdf");
   expect(docs.find((d) => d.id === "note:classes")?.href).toBe("/about");
 });
 
