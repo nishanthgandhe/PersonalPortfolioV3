@@ -230,6 +230,7 @@
 }
 
 .sheet {
+  overflow-wrap: anywhere;
   background: var(--c-card);
   border: 1px solid var(--c-line);
   border-radius: var(--radius);

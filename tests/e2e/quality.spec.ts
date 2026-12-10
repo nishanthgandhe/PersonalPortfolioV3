@@ -85,10 +85,15 @@ test.describe("without JavaScript", () => {
     await expect(page.getByRole("dialog", { name: "Heimdall" }).getByText(/hash-chained audit log/i).first()).toBeVisible();
     await page.goto("/projects/cryptopipeline");
     await expect(page.getByText("one day in the pipeline").first()).toBeVisible();
+    await page.goto("/about");
+    await expect(page.getByText(/^Howdy! I'm a senior/)).toBeVisible();
+    await expect(page.locator("[data-prints] figcaption")).toHaveCount(5);
+    await expect(page.getByRole("region", { name: "Honors" }).locator("li")).toHaveCount(5);
+    expect(await page.locator("[data-prints] path").first().evaluate((e) => getComputedStyle(e).strokeDashoffset)).toBe("0px");
     await page.goto("/experience");
     // Without JavaScript every role's details are listed in order, so nothing needs a click.
     await expect(page.getByText(/Spring Boot/).first()).toBeVisible();
-    await expect(page.getByText(/making it 400% faster/)).toBeVisible();
+    await expect(page.getByText(/400% faster/).first()).toBeVisible();
     await page.goto("/about");
     await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
     await expect(page.getByRole("img", { name: /Nishanth smiling/ })).toBeVisible();
@@ -101,4 +106,50 @@ test.describe("reduced motion", () => {
     await page.goto("/projects/heimdall");
     await expect(page.locator("[data-drawn='true']").first()).toBeVisible();
   });
+  test("card diagrams and About sketches are fully drawn immediately", async ({ page }) => {
+    await page.goto("/projects");
+    const stroke = page.getByRole("list", { name: "Projects" }).locator(".ln").first();
+    expect(await stroke.evaluate((e) => getComputedStyle(e).strokeDasharray)).toBe("none");
+    await page.goto("/about");
+    const sketch = page.locator("[data-prints] path").first();
+    expect(await sketch.evaluate((e) => getComputedStyle(e).strokeDashoffset)).toBe("0px");
+  });
+});
+
+test("every page fits at laptop and big-monitor widths", async ({ page }, info) => {
+  test.skip(info.project.name !== "desktop");
+  for (const width of [1440, 2560]) {
+    await page.setViewportSize({ width, height: width === 2560 ? 1440 : 900 });
+    for (const path of ["/", "/projects", "/projects/heimdall", "/experience", "/about"]) {
+      await page.goto(path);
+      expect(await noHorizontalScroll(page), `${path} at ${width}`).toBe(true);
+    }
+  }
+  await page.goto("/projects");
+  expect(await page.evaluate(() => getComputedStyle(document.documentElement).fontSize)).toBe("17px");
+  const grid = (await page.getByRole("list", { name: "Projects" }).boundingBox())!;
+  expect(grid.width).toBeLessThanOrEqual(1320);
+});
+
+test("long text wraps in cards, the panel and the sheet on phone", async ({ page }, info) => {
+  test.skip(info.project.name !== "phone");
+  const long = "Averyveryverylongwordwithnobreaks".repeat(3).slice(0, 90);
+  await page.goto("/projects/heimdall");
+  await page.evaluate((t) => {
+    const card = document.querySelector('main [aria-label="Projects"] a')!;
+    card.querySelector("h2")!.textContent = t;
+    card.querySelector("p")!.textContent = t;
+    const dlg = document.querySelector('[role="dialog"]')!;
+    dlg.querySelector("h2")!.textContent = t;
+    dlg.querySelectorAll("p")[1]!.textContent = t;
+  }, long);
+  expect(await noHorizontalScroll(page)).toBe(true);
+  expect(await page.getByRole("dialog").evaluate((el) => el.scrollWidth <= el.clientWidth)).toBe(true);
+  await page.goto("/experience");
+  await page.getByRole("region", { name: "Roles" }).getByRole("button", { name: /^State Farm/ }).click();
+  const sheet = page.getByRole("dialog", { name: "State Farm" });
+  await expect(sheet).toBeVisible();
+  await sheet.evaluate((el, t) => { el.querySelector("article[data-selected] h2")!.textContent = t; }, long);
+  expect(await noHorizontalScroll(page)).toBe(true);
+  expect(await sheet.evaluate((el) => el.scrollWidth <= el.clientWidth)).toBe(true);
 });
