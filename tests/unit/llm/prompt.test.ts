@@ -63,3 +63,14 @@ test("in notes Nishanth answered, only his answer is fact", () => {
   const { system } = buildPrompt({ question: "q", history: [], matches: [] });
   expect(system).toMatch(/"Answered by Nishanth".*only Nishanth's answer is a fact/i);
 });
+
+test("rule 8: lead with Nishanth's own answer, then expand on what it mentions from the other notes", () => {
+  const { system } = buildPrompt({ question: "q", history: [], matches: [] });
+  const rule = system.slice(system.indexOf("\n8. "));
+  expect(rule).toMatch(/^\n8\. /);
+  expect(rule).toMatch(/Answered by Nishanth/);
+  expect(rule).toMatch(/lead with/i);
+  expect(rule).toMatch(/other notes/i);
+  expect(rule).toMatch(/only details the notes state/i);
+  expect(system).toMatch(/at most 120 words, or 180 when you expand on Nishanth's own answer/);
+});

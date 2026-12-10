@@ -26,7 +26,7 @@ test("Gemini sends the key in a header and yields text from SSE parts", async ()
   expect((init.headers as Record<string, string>)["x-goog-api-key"]).toBe("SECRET");
   const body = JSON.parse(init.body as string);
   expect(body.systemInstruction.parts[0].text).toBe("S");
-  expect(body.generationConfig.maxOutputTokens).toBe(400);
+  expect(body.generationConfig.maxOutputTokens).toBe(700); // room for a 180-word expanded answer plus any reasoning the model counts against it
 });
 
 test("OpenAI-style SSE yields deltas and stops at [DONE]", async () => {

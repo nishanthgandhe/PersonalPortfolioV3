@@ -134,3 +134,8 @@ test("the chat's Resume document includes the structured Resume", () => {
 test("the Resume matches the current PDF: GPA 3.96", () => {
   expect(getResume().education[0].details).toContain("GPA 3.96/4.0");
 });
+
+test("the UniSim capstone's Virtual Project Showcase win is on the project page and in the honors", () => {
+  expect(getProjects().find((p) => p.slug === "unisim-mcp")?.bodyText).toMatch(/capstone[\s\S]*Honeywell[\s\S]*Virtual Project Showcase/);
+  expect(getNote("facts").bodyText).toMatch(/Virtual Project Showcase/);
+});

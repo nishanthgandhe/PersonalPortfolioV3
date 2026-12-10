@@ -11,7 +11,7 @@ export class ProviderError extends Error {
   }
 }
 
-const MAX_TOKENS = 400;
+const MAX_TOKENS = 700;
 const TEMPERATURE = 0.2;
 
 async function open(name: string, url: string, init: RequestInit): Promise<ReadableStream<Uint8Array>> {
