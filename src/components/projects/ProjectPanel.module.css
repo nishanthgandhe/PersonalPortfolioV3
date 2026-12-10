@@ -238,3 +238,10 @@
     animation: none;
   }
 }
+
+/* A panel opened from a shared link arrives on screen; it doesn't slide in again when the page hydrates. */
+.layer[data-instant],
+.layer[data-instant] .scrim,
+.layer[data-instant] .panel {
+  animation: none;
+}

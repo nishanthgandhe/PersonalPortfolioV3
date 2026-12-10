@@ -14,6 +14,11 @@ export default function InterestPrints({ interests }: { interests: string[] }) {
   useEffect(() => {
     const el = ref.current;
     if (!el) return;
+    // Nothing animates for people who turn motion off, so there's nothing to wait for.
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      queueMicrotask(() => setDrawn(true));
+      return;
+    }
     const io = new IntersectionObserver(
       (entries) => {
         if (entries.some((e) => e.isIntersecting)) {

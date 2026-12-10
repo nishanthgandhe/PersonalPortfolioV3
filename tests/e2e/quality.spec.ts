@@ -102,6 +102,11 @@ test.describe("without JavaScript", () => {
 
 test.describe("reduced motion", () => {
   test.use({ reducedMotion: "reduce" });
+
+  test("About sketches are marked drawn right away, without waiting to be scrolled to", async ({ page }) => {
+    await page.goto("/about");
+    await expect(page.locator("[data-prints]")).toHaveAttribute("data-drawn", "true");
+  });
   test("diagram is fully drawn immediately", async ({ page }) => {
     await page.goto("/projects/heimdall");
     await expect(page.locator("[data-drawn='true']").first()).toBeVisible();
@@ -150,8 +155,12 @@ test("long text wraps in cards, the panel and the sheet on phone", async ({ page
   expect(await page.evaluate(() => { const h = document.querySelector('main [aria-label="Projects"] a h2') as HTMLElement;
     const card = h.closest("a")!.getBoundingClientRect(); return h.scrollWidth <= h.clientWidth && h.getBoundingClientRect().right <= card.right; })).toBe(true);
   await page.goto("/experience");
-  await page.getByRole("region", { name: "Roles" }).getByRole("button", { name: /^State Farm/ }).click();
-  const sheet = page.getByRole("dialog", { name: "State Farm" });
+  // A long unbroken company name in the list wraps instead of pushing the page sideways.
+  await page.getByRole("region", { name: "Roles" }).getByRole("button", { name: /^State Farm/ })
+    .evaluate((el, t) => { el.querySelector("b")!.textContent = t; }, long);
+  expect(await noHorizontalScroll(page)).toBe(true);
+  await page.getByRole("region", { name: "Roles" }).getByRole("button", { name: new RegExp("^" + long.slice(0, 20)) }).click();
+  const sheet = page.getByRole("dialog");
   await expect(sheet).toBeVisible();
   await sheet.evaluate((el, t) => { el.querySelector("article[data-selected] h2")!.textContent = t; }, long);
   expect(await noHorizontalScroll(page)).toBe(true);

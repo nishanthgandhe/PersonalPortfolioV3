@@ -133,7 +133,7 @@ export default function ExperienceExplorer({ jobs, chart }: { jobs: JobView[]; c
     <div className={styles.explorer} data-hydrated={hydrated || undefined}>
       <div role="group" aria-label="Career chart" className={styles.chart}>
         <div className={styles.ticks} aria-hidden="true">
-          {chart.years.map((y) => <span key={y.year} style={{ left: `${y.left}%` }}><i>{y.year}</i></span>)}
+          {chart.years.map((y) => <span key={y.year} data-year={y.year} style={{ left: `${y.left}%` }}><i>{y.year}</i></span>)}
         </div>
         <div className={styles.bars} style={{ height: `${chart.bars.length * 28}px` }}>
           {chart.bars.map((b) => {

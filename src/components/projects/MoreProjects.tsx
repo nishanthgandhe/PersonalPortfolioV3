@@ -2,17 +2,22 @@ import type { MoreProjectView } from "./views";
 import styles from "./MoreProjects.module.css";
 
 /** Smaller and hobby projects: one compact row each, linking straight out. */
-export default function MoreProjects({ projects }: { projects: MoreProjectView[] }) {
+/**
+ * anchors: only the /projects page carries the #slug anchors. A project page renders the same list, and Next can
+ * keep both pages in the document at once, so ids there would be duplicates and /projects#slug could miss.
+ */
+export default function MoreProjects({ projects, anchors = true }: { projects: MoreProjectView[]; anchors?: boolean }) {
   if (projects.length === 0) return null;
+  const headingId = anchors ? "more-projects" : "more-projects-list";
   return (
-    <section className={styles.more} aria-labelledby="more-projects">
-      <h2 id="more-projects">More projects</h2>
+    <section className={styles.more} aria-labelledby={headingId}>
+      <h2 id={headingId}>More projects</h2>
       <p className={styles.lede}>Hackathons, class projects and things I built for fun.</p>
       <ul className={styles.list}>
         {projects.map((p) => {
           const [primary, ...rest] = p.links;
           return (
-            <li key={p.slug} id={p.slug} className={styles.item}>
+            <li key={p.slug} id={anchors ? p.slug : undefined} className={styles.item}>
               <div className={styles.head}>
                 <h3>
                   {primary ? (

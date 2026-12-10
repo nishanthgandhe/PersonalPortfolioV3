@@ -8,11 +8,11 @@ import BlueprintSheet from "@/components/diagram/BlueprintSheet";
 import type { ProjectView } from "./views";
 import styles from "./ProjectPanel.module.css";
 
-type Props = { project: ProjectView; next: ProjectView; onClose(): void; onNext(slug: string): void };
+type Props = { project: ProjectView; next: ProjectView; instant?: boolean; onClose(): void; onNext(slug: string): void };
 
 const FOCUSABLE = 'a[href], button:not([disabled]), input, textarea, select, [tabindex]:not([tabindex="-1"])';
 
-export default function ProjectPanel({ project: p, next, onClose, onNext }: Props) {
+export default function ProjectPanel({ project: p, next, instant, onClose, onNext }: Props) {
   const { ask } = useChat();
   const pathname = usePathname();
   const ref = useRef<HTMLDivElement>(null);
@@ -61,7 +61,8 @@ export default function ProjectPanel({ project: p, next, onClose, onNext }: Prop
   }, [onClose]);
 
   return (
-    <div className={styles.layer}>
+    // instant: opened from a shared link, so it was already on screen; don't slide it in again on hydration.
+    <div className={styles.layer} data-instant={instant ? "" : undefined}>
       <Link href="/projects" className={styles.scrim} tabIndex={-1} aria-hidden="true" scroll={false}
         onClick={(e) => { e.preventDefault(); onClose(); }} />
       <div ref={ref} className={styles.panel} role="dialog" aria-modal="true" aria-labelledby={titleId}>
@@ -102,7 +103,6 @@ export default function ProjectPanel({ project: p, next, onClose, onNext }: Prop
               <Link href={`/?q=${encodeURIComponent(p.askQuestion)}`} className={styles.ask}
                 onClick={(e) => {
                   e.preventDefault();
-                  document.body.style.overflow = "";
                   ask(p.askQuestion!);
                 }}>
                 Ask NishanthLM about {p.title} →
