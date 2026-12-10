@@ -1,0 +1,416 @@
+/* ---------- career chart ---------- */
+.chart {
+  position: relative;
+  margin-bottom: 36px;
+  padding: 38px 24px 16px;
+  background: var(--c-card);
+  border: 1px solid var(--c-line);
+  border-radius: var(--radius);
+  overflow: hidden;
+}
+
+.ticks {
+  position: absolute;
+  inset: 14px 24px 40px;
+  pointer-events: none;
+}
+
+.ticks span {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  border-left: 1px dashed var(--c-line);
+}
+
+.ticks i {
+  position: absolute;
+  top: -2px;
+  left: 6px;
+  font: 400 0.6875rem var(--font-label);
+  font-style: normal;
+  color: var(--c-muted);
+}
+
+.bars {
+  position: relative;
+}
+
+.bar {
+  all: unset;
+  position: absolute;
+  height: 18px;
+  min-width: 10px;
+  border-radius: 5px;
+  cursor: pointer;
+  background: color-mix(in srgb, var(--c-blue-text) 32%, transparent);
+  transition: background-color 0.25s;
+}
+
+.bar[data-section="leadership"] {
+  background: color-mix(in srgb, var(--c-amber-text) 32%, transparent);
+}
+
+.bar span {
+  position: absolute;
+  top: 50%;
+  left: calc(100% + 8px);
+  transform: translateY(-50%);
+  white-space: nowrap;
+  font-size: 0.78rem;
+  font-weight: 500;
+  color: var(--c-muted);
+  transition: color 0.25s;
+}
+
+.bar[data-before] span {
+  left: auto;
+  right: calc(100% + 8px);
+}
+
+.bar:hover,
+.bar[data-hot] {
+  background: color-mix(in srgb, var(--c-blue-text) 60%, transparent);
+}
+
+.bar[data-section="leadership"]:hover,
+.bar[data-section="leadership"][data-hot] {
+  background: color-mix(in srgb, var(--c-amber-text) 60%, transparent);
+}
+
+.bar[aria-pressed="true"] {
+  background: var(--c-blue-text);
+}
+
+.bar[data-section="leadership"][aria-pressed="true"] {
+  background: var(--c-amber-text);
+}
+
+.bar[aria-pressed="true"] span,
+.bar:hover span {
+  color: var(--c-ink);
+}
+
+.bar[aria-pressed="true"] span {
+  font-weight: 700;
+}
+
+.bar:focus-visible {
+  outline: 2px solid var(--c-blue-text);
+  outline-offset: 3px;
+}
+
+.legend {
+  display: flex;
+  gap: 18px;
+  margin-top: 14px;
+  font: 400 0.6875rem var(--font-label);
+  color: var(--c-muted);
+}
+
+.legend i {
+  display: inline-block;
+  width: 10px;
+  height: 10px;
+  margin-right: 6px;
+  vertical-align: -1px;
+  border-radius: 3px;
+  background: var(--c-blue-text);
+}
+
+.legend i[data-section="leadership"] {
+  background: var(--c-amber-text);
+}
+
+/* ---------- timeline + details ---------- */
+.split {
+  display: grid;
+  grid-template-columns: minmax(300px, 420px) minmax(0, 1fr);
+  gap: 44px;
+  align-items: start;
+}
+
+.list ol {
+  margin: 0;
+  padding: 0 0 0 4px;
+  list-style: none;
+  border-left: 1.5px solid var(--c-line);
+}
+
+.list + .list {
+  margin-top: 30px;
+}
+
+.leadHead {
+  margin: 0 0 8px;
+  font: 500 0.75rem var(--font-label);
+  color: var(--c-muted);
+  letter-spacing: 0;
+}
+
+.year {
+  padding: 14px 0 4px 20px;
+  font: 400 0.6875rem var(--font-label);
+  color: var(--c-muted);
+}
+
+.row {
+  all: unset;
+  box-sizing: border-box;
+  position: relative;
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 4px 14px;
+  width: 100%;
+  padding: 10px 12px 10px 20px;
+  border-radius: 10px;
+  cursor: pointer;
+  transition: background-color 0.2s;
+}
+
+.row:hover,
+.row[data-hot] {
+  background: color-mix(in srgb, var(--c-blue-text) 6%, transparent);
+}
+
+.row[aria-pressed="true"] {
+  background: color-mix(in srgb, var(--c-blue-text) 10%, transparent);
+}
+
+.row:focus-visible {
+  outline: 2px solid var(--c-blue-text);
+}
+
+.dot {
+  position: absolute;
+  left: -9.5px;
+  top: 15px;
+  width: 9px;
+  height: 9px;
+  border: 2px solid var(--c-blue-text);
+  border-radius: 50%;
+  background: var(--c-page);
+  transition: background-color 0.2s;
+}
+
+.dot[data-section="leadership"] {
+  border-color: var(--c-amber-text);
+}
+
+.row[aria-pressed="true"] .dot {
+  background: var(--c-blue-text);
+}
+
+.row[aria-pressed="true"] .dot[data-section="leadership"] {
+  background: var(--c-amber-text);
+}
+
+.who b {
+  display: block;
+  font-size: 1.02rem;
+  letter-spacing: -0.01em;
+}
+
+.who span {
+  display: block;
+  font-size: var(--t-xs);
+  color: var(--c-muted);
+}
+
+.when,
+.dates {
+  font: 400 0.75rem var(--font-label);
+  color: var(--c-muted);
+  white-space: nowrap;
+  padding-top: 3px;
+}
+
+.details {
+  position: sticky;
+  top: 28px;
+}
+
+.sheet {
+  background: var(--c-card);
+  border: 1px solid var(--c-line);
+  border-radius: var(--radius);
+  padding: 30px 34px 34px;
+}
+
+.empty {
+  margin: 0;
+  font-size: var(--t-base);
+  color: var(--c-ink-soft);
+}
+
+.empty span {
+  display: block;
+  margin-bottom: 8px;
+  font: 400 0.75rem var(--font-label);
+  color: var(--c-muted);
+}
+
+:global(.js) .explorer .sheet:has(.empty) {
+  background: transparent;
+  border-style: dashed;
+  border-width: 1.5px;
+}
+
+/* Without JavaScript every role's details show in order; with it, only the selected one. */
+.detail + .detail {
+  margin-top: 40px;
+  padding-top: 32px;
+  border-top: 1px solid var(--c-line);
+}
+
+:global(.js) .explorer .detail:not([data-selected]) {
+  display: none;
+}
+
+:global(.js) .explorer .detail {
+  margin: 0;
+  padding: 0;
+  border: 0;
+  animation: show 0.35s var(--ease-out);
+}
+
+:global(html:not(.js)) .explorer .empty {
+  display: none;
+}
+
+@keyframes show {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+}
+
+.detail h2 {
+  margin: 6px 0 2px;
+  font-size: clamp(1.75rem, 2.6vw, 2.25rem);
+  font-weight: 800;
+  letter-spacing: -0.03em;
+}
+
+.role {
+  margin: 0 0 16px;
+  color: var(--c-muted);
+}
+
+.summary {
+  margin: 0 0 14px;
+  font-size: var(--t-lg);
+  line-height: 1.45;
+  color: var(--c-ink);
+}
+
+.prose {
+  overflow-wrap: anywhere;
+  color: var(--c-ink-soft);
+}
+
+.prose ul {
+  margin: 0;
+  padding-left: 20px;
+}
+
+.prose li + li {
+  margin-top: 6px;
+}
+
+.figure {
+  margin-top: 22px;
+}
+
+.ask {
+  display: inline-block;
+  margin-top: 20px;
+  font-weight: 600;
+  color: var(--c-blue-text);
+  text-decoration: none;
+}
+
+.ask:hover {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.close,
+.scrim {
+  display: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :global(.js) .explorer .detail {
+    animation: none;
+  }
+}
+
+/* ---------- phones: one column, details in a bottom sheet ---------- */
+@media (max-width: 820px) {
+  .chart {
+    padding: 34px 14px 14px;
+  }
+  .ticks {
+    inset: 12px 14px 40px;
+  }
+  .bar span {
+    font-size: 0.6875rem;
+  }
+  .split {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0;
+  }
+  .row {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  :global(.js) .explorer .details {
+    position: static;
+  }
+  :global(.js) .explorer .sheet {
+    position: fixed;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    z-index: 41;
+    max-height: 78dvh;
+    overflow: auto;
+    padding: 16px 20px 32px;
+    border-radius: 18px 18px 0 0;
+    transform: translateY(105%);
+    transition: transform 0.35s var(--ease-out);
+    visibility: hidden;
+  }
+  :global(.js) .explorer .details[data-open] .sheet {
+    transform: none;
+    visibility: visible;
+  }
+  :global(.js) .explorer .empty {
+    display: none;
+  }
+  .details[data-open] .scrim {
+    display: block;
+    position: fixed;
+    inset: 0;
+    z-index: 40;
+    background: var(--c-scrim);
+  }
+  .details[data-open] .close {
+    display: block;
+    position: sticky;
+    top: 0;
+    margin: 0 0 8px auto;
+    padding: 6px 12px;
+    border: 1px solid var(--c-line);
+    border-radius: 9px;
+    background: var(--c-card);
+    font: 600 0.85rem var(--font-body);
+    color: var(--c-ink);
+    cursor: pointer;
+  }
+}
+
+@media (max-width: 820px) and (prefers-reduced-motion: reduce) {
+  :global(.js) .explorer .sheet {
+    transition: none;
+  }
+}

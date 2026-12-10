@@ -75,8 +75,9 @@ test.describe("without JavaScript", () => {
     const stroke = page.locator("#project-cryptopipeline .ln").first();
     expect(await stroke.evaluate((e) => getComputedStyle(e).visibility)).toBe("visible");
     await page.goto("/experience");
-    await page.getByText("Capital One", { exact: true }).click(); // native <details>: no JS needed
+    // Without JavaScript every role's details are listed in order, so nothing needs a click.
     await expect(page.getByText(/Spring Boot/).first()).toBeVisible();
+    await expect(page.getByText(/making it 400% faster/)).toBeVisible();
     await page.goto("/about");
     await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
     await expect(page.getByRole("img", { name: /Nishanth smiling/ })).toBeVisible();
