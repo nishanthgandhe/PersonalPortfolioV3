@@ -16,6 +16,7 @@ test("featured projects: the six from the spec, with this site's chat second", (
 
 test("this site's chat is written up, links its repo, and has a diagram", () => {
   const p = getProjects().find((x) => x.slug === "site-chat");
+  expect(p?.title).toBe("NishanthLM"); // the slug stays site-chat so shared links keep working
   expect(p?.links.map((l) => l.href)).toContain("https://github.com/nishanthgandhe/PersonalPortfolioV3");
   expect(p?.diagram).toBeTruthy();
   expect(p?.bodyText).toMatch(/pgvector[\s\S]*Discord/);

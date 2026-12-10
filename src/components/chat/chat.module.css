@@ -440,3 +440,17 @@
   height: 1px;
   opacity: 0;
 }
+
+/* The chat's name: above each answer and at the start of the chat box hint. */
+.who {
+  display: block;
+  margin-bottom: 6px;
+  font: 500 0.6875rem var(--font-label);
+  color: var(--c-blue-text);
+}
+
+.hint .who {
+  display: inline;
+  margin: 0;
+  font-size: inherit;
+}

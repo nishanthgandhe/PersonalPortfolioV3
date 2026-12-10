@@ -37,7 +37,7 @@ test("featured projects are diagram cards in order", async ({ page }) => {
   await page.goto("/projects");
   const headings = page.getByRole("list", { name: "Projects" }).getByRole("heading", { level: 2 });
   await expect(headings.nth(0)).toHaveText("Heimdall");
-  await expect(headings.nth(1)).toHaveText("This site's chat");
+  await expect(headings.nth(1)).toHaveText("NishanthLM");
   await expect(headings.nth(2)).toHaveText("CryptoPipeline");
   await expect(cards(page).first().locator("svg").first()).toBeVisible();
   await expect(cards(page)).toHaveCount(12);
@@ -97,8 +97,8 @@ test("Esc returns focus to the card, and Tab stays inside the open panel", async
 
 test("Next moves to the following project", async ({ page }) => {
   await page.goto("/projects/heimdall");
-  await panel(page, "Heimdall").getByRole("button", { name: "Next: This site's chat" }).click();
-  await expect(panel(page, "This site's chat")).toBeVisible();
+  await panel(page, "Heimdall").getByRole("button", { name: "Next: NishanthLM" }).click();
+  await expect(panel(page, "NishanthLM")).toBeVisible();
   await expect(page).toHaveURL(/\/projects\/site-chat$/);
 });
 

@@ -74,3 +74,8 @@ test("rule 8: lead with Nishanth's own answer, then expand on what it mentions f
   expect(rule).toMatch(/only details the notes state/i);
   expect(system).toMatch(/at most 120 words, or 180 when you expand on Nishanth's own answer/);
 });
+
+test("the AI knows its name is NishanthLM", () => {
+  const { system } = buildPrompt({ question: "what's your name?", history: [], matches: [] });
+  expect(system).toMatch(/NishanthLM/);
+});

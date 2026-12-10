@@ -297,7 +297,17 @@ test.describe("the conversation across full page loads", () => {
 test("the note under the chat box says unanswered questions go to Nishanth, and fits", async ({ page }) => {
   await page.goto("/about");
   const hint = page.locator("#chat-hint");
-  await expect(hint).toHaveText("Questions I can't answer are sent to Nishanth");
+  await expect(hint).toHaveText("NishanthLM · questions it can't answer go to Nishanth");
   const fits = await hint.evaluate((el) => el.scrollWidth <= el.clientWidth + 1 && el.getBoundingClientRect().right <= window.innerWidth);
   expect(fits).toBe(true);
+});
+
+test("answers are signed NishanthLM, and the chat box says who answers", async ({ page }) => {
+  await page.route("/api/chat", (r) => r.fulfill({ status: 200, contentType: "application/x-ndjson",
+    body: ndjson({ type: "token", text: "I like pickleball." }, { type: "done" }) }));
+  await page.goto("/");
+  await expect(page.locator("#chat-hint")).toContainText("NishanthLM");
+  await page.getByRole("button", { name: "What do you do for fun?" }).click();
+  await expect(page.getByText("I like pickleball.")).toBeVisible();
+  await expect(page.getByRole("main").getByText("NishanthLM", { exact: true })).toBeVisible();
 });

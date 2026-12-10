@@ -97,7 +97,7 @@ test("the active tab is underlined, and the mark slides to a newly chosen tab", 
 test("the page is warm paper and labels use the mono font", async ({ page }) => {
   await page.goto("/");
   expect(await page.evaluate(() => getComputedStyle(document.body).backgroundColor)).toBe("rgb(245, 241, 232)");
-  const hint = page.getByText("Questions I can't answer are sent to Nishanth");
+  const hint = page.locator("#chat-hint");
   expect(await hint.evaluate((el) => getComputedStyle(el).fontFamily)).toMatch(/JetBrains Mono/);
 });
 

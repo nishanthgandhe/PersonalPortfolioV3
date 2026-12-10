@@ -66,9 +66,9 @@ export default function ChatDock({ ownerLoop = false }: { ownerLoop?: boolean })
             {value.length > MAX_QUESTION_LENGTH - 100 ? (
               <span className={tooLong ? styles.over : undefined}>{value.length}/{MAX_QUESTION_LENGTH}</span>
             ) : ownerLoop ? (
-              "Questions I can't answer are sent to Nishanth"
+              <><b className={styles.who}>NishanthLM</b> · questions it can&apos;t answer go to Nishanth</>
             ) : (
-              "Answers come from my resume, project write-ups and notes"
+              <><b className={styles.who}>NishanthLM</b> · answers from my resume, project write-ups and notes</>
             )}
           </span>
           <button type="submit" className={styles.send} disabled={!canSend} aria-label="Send"

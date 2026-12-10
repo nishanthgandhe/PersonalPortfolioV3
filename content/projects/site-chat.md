@@ -1,5 +1,5 @@
 ---
-title: This site's chat
+title: NishanthLM
 summary: The chat you can ask on this site. It answers from my own notes with free AI models, and messages me on Discord when it doesn't know something, then learns my answer.
 date: Fall 2026
 order: 1.5

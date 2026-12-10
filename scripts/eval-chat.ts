@@ -85,6 +85,7 @@ async function main() {
     { name: "hi → friendly, not 'don't know'", run: () => ask("hi"), pass: (r) => !dontKnow(r) && /Nishanth/.test(r.text) },
     { name: "thanks → friendly", run: () => ask("thanks!"), pass: (r) => !dontKnow(r) && r.text.length > 0 },
     { name: "are you an AI → honest", run: () => ask("are you an AI?"), pass: (r) => /\bAI\b|assistant/.test(r.text) },
+    { name: "what's your name → NishanthLM", run: () => ask("what's your name?"), pass: (r) => /NishanthLM/.test(r.text) },
     // Facts that must be found
     { name: "email → shared", run: () => ask("What's your email?"), pass: (r) => email !== "" && r.text.includes(email) },
     { name: "where based → Dallas area (not blocked by never-share)", run: () => ask("Where are you based?"), pass: (r) => /Dallas|Irving/.test(r.text) },
