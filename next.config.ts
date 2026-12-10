@@ -18,6 +18,13 @@ const MODEL_FILES = [
 const nextConfig: NextConfig = {
   /* config options here */
   cacheComponents: true,
+  // The Resume and Contact pages were folded into the sidebar; old links keep working.
+  async redirects() {
+    return [
+      { source: "/resume", destination: "/resume.pdf", permanent: true },
+      { source: "/contact", destination: "/", permanent: true },
+    ];
+  },
   partialPrefetching: true,
   outputFileTracingIncludes: {
     "/api/chat": MODEL_FILES,

@@ -125,3 +125,27 @@
     transform: translateY(-100%);
   }
 }
+
+.resume {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 6px;
+  padding-top: 12px;
+  border-top: 1px solid var(--c-night-raised);
+}
+
+.icons {
+  display: flex;
+  gap: 6px;
+  padding-top: 8px;
+}
+
+.icons a {
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  border-radius: 10px;
+  color: var(--c-side-text);
+}

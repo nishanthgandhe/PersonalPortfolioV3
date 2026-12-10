@@ -236,7 +236,7 @@ test("a follow-up after a very long answer sends history the server accepts", as
 
 test.describe("the conversation across full page loads", () => {
   const answer = (page: import("@playwright/test").Page) => page.route("/api/chat", (route) => route.fulfill({ status: 200, contentType: "application/x-ndjson",
-    body: ndjson({ type: "retrieval", sources: [{ id: "note:contact", title: "Contact", href: "/contact", passage: "My LinkedIn" }] },
+    body: ndjson({ type: "retrieval", sources: [{ id: "note:contact", title: "Contact", href: "/about", passage: "My LinkedIn" }] },
       { type: "token", text: "My LinkedIn is on the Contact page." }, { type: "done" }) }));
 
   test("survives a full page load to another page and back", async ({ page }) => {
@@ -245,7 +245,7 @@ test.describe("the conversation across full page loads", () => {
     await composer(page).fill("whats his linkedin");
     await composer(page).press("Enter");
     await expect(page.getByText("My LinkedIn is on the Contact page.")).toBeVisible();
-    await page.goto("/contact"); // a hard navigation, like the one after a new deploy
+    await page.goto("/about"); // a hard navigation, like the one after a new deploy
     await goTab(page, "Ask me");
     await expect(page.getByText("whats his linkedin")).toBeVisible();
     await expect(page.getByText("My LinkedIn is on the Contact page.")).toBeVisible();
@@ -285,7 +285,7 @@ test.describe("the conversation across full page loads", () => {
     await composer(page).press("Enter");
     await expect(page.getByText("My LinkedIn is on the Contact page.")).toBeVisible();
     await newChat(page);
-    await page.goto("/contact");
+    await page.goto("/about");
     await page.goto("/");
     await expect(page.getByRole("button", { name: "How does Heimdall work?" })).toBeVisible();
     await expect(page.getByText("whats his linkedin")).toHaveCount(0);

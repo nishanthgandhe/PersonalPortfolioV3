@@ -55,7 +55,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
           <div className={styles.app}>
             <Sidebar name={name} tagline={resume.tagline} links={resume.links} />
             <div className={styles.column}>
-              <MobileNav name={name} />
+              <MobileNav name={name} links={resume.links} />
               <main id="main" className={styles.main}>{children}</main>
               <ChatDock ownerLoop={ownerLoopReady(getServerEnv())} />
             </div>

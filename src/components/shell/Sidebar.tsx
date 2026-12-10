@@ -4,8 +4,9 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useLayoutEffect, useRef, useState } from "react";
 import type { Link as ContactLink } from "@/lib/content/schema";
+import { ContactIcons, DownloadIcon } from "./icons";
 import NewChatButton from "./NewChatButton";
-import { TABS, isActive } from "./tabs";
+import { RESUME, TABS, isActive } from "./tabs";
 import styles from "./Sidebar.module.css";
 
 export { TABS };
@@ -49,14 +50,11 @@ export default function Sidebar({ name, tagline, links }: Props) {
             <span>{t.label}</span>
           </Link>
         ))}
+        <a href={RESUME.href} download className={styles.resume}>
+          <DownloadIcon /><span>{RESUME.label}</span>
+        </a>
       </nav>
-      <div className={styles.foot}>
-        {links.map((l) => (
-          <a key={l.href} href={l.href} {...(l.href.startsWith("http") ? { target: "_blank", rel: "noreferrer" } : {})}>
-            {l.label}
-          </a>
-        ))}
-      </div>
+      <ContactIcons links={links} className={styles.foot} />
     </aside>
   );
 }

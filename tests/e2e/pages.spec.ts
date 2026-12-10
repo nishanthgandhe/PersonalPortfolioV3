@@ -38,37 +38,10 @@ test("a chat source link opens the job on Experience", async ({ page }) => {
   await expect(page.locator("#capital-one details")).toHaveAttribute("open", "");
 });
 
-test("Resume offers a download and is laid out in Resume sections", async ({ page }) => {
-  await page.goto("/resume");
-  const main = page.getByRole("main");
-  await expect(main.getByRole("link", { name: /download/i })).toHaveAttribute("href", "/resume.pdf");
-  await expect(main.getByRole("heading", { level: 2 })).toHaveText(["Education", "Experience", "Projects", "Skills", "Certifications", "Activities"]);
-  await expect(main.getByText("Texas A&M University")).toBeVisible();
-  await expect(main.getByText(/3\.96/)).toBeVisible();
-});
-
-test("Resume experience and projects come from the same content as the other pages", async ({ page }) => {
-  await page.goto("/resume");
-  const main = page.getByRole("main");
-  await expect(main.locator("[data-resume-job]")).toHaveCount(6);
-  await expect(main.locator("[data-resume-job]").first()).toContainText("Capital One");
-  await expect(main.locator("[data-resume-job]").first()).toContainText("Jun 2026 – Aug 2026");
-  await expect(main.getByRole("link", { name: "CryptoPipeline" })).toHaveAttribute("href", "/projects/cryptopipeline");
-  await expect(main.getByText("Languages")).toBeVisible();
-});
-
 test("placeholder notes don't leak instructions", async ({ page }) => {
   await page.goto("/about");
   await expect(page.getByRole("heading", { level: 1 })).toHaveText("About me");
   await expect(page.getByRole("main").getByText(/write|template|placeholder/i)).toHaveCount(0);
-});
-
-test("contact lists email, LinkedIn and GitHub from the Resume file", async ({ page }) => {
-  await page.goto("/contact");
-  const main = page.getByRole("main");
-  await expect(main.getByRole("link", { name: /nishanth\.gandhe@gmail\.com/ })).toHaveAttribute("href", "mailto:nishanth.gandhe@gmail.com");
-  await expect(main.getByRole("link", { name: /LinkedIn/ })).toBeVisible();
-  await expect(main.getByRole("link", { name: /GitHub/ })).toBeVisible();
 });
 
 test("pages have their own titles", async ({ page }) => {

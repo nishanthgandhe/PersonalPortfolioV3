@@ -6,7 +6,7 @@ import { ndjson } from "./helpers";
 const noHorizontalScroll = (page: import("@playwright/test").Page) =>
   page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth);
 
-for (const path of ["/", "/projects", "/projects/heimdall", "/experience", "/about", "/resume", "/contact"]) {
+for (const path of ["/", "/projects", "/projects/heimdall", "/experience", "/about"]) {
   test(`no a11y violations and no horizontal scroll: ${path}`, async ({ page }) => {
     await page.goto(path);
     await page.waitForTimeout(1200); // let entrance animations settle before measuring contrast
