@@ -2,7 +2,7 @@
   "answers": [
     {
       "question": "How does Heimdall work?",
-      "answer": "**Heimdall** sits between an agent and every MCP server it can reach. Every call has to state its purpose, then goes through a permission check and an explainable 0–100 risk score, and Heimdall decides whether to allow, restrict, hold for human approval, or block it. Before anything runs, the attempt gets written to a hash-chained audit log, and afterwards the log records what the tool actually returned. A deception audit compares what the agent *says* it did with what the log shows. Guards cover shell commands, network access, prompt injection, data exfiltration, and honeytokens, plus a dashboard where a person approves or denies held calls. I built it with Team Fishbowl for CSCE 477 at Texas A&M.",
+      "answer": "**Heimdall** sits between an AI agent and every MCP server it can reach. Each tool call has to state its purpose, then goes through a permission check and an explainable 0–100 risk score, and Heimdall decides whether to allow, restrict, hold for human approval, or block it. Before anything runs, the attempt is written to a hash-chained audit log, and afterwards the log records what the tool actually returned. A deception audit then compares what the agent claims it did with what the log shows. Guards cover shell commands, network access, prompt injection, data leaving the system, and honeytokens, plus a dashboard where a person approves or denies held calls. Nishanth built it with Team Fishbowl for CSCE 477 at Texas A&M.",
       "sources": [
         {
           "id": "project:heimdall#what-i-built-0",
@@ -20,20 +20,44 @@
       }
     },
     {
-      "question": "What did you build at Capital One?",
-      "answer": "At **Capital One** (June–Aug 2026) I built mobile driver's license sign-in with Apple and Google Wallet, plus the liveness check behind it. I engineered an mDL authentication flow that integrated the Apple and Google Wallet APIs into the existing platform, and wrote a Java Spring Boot backend using Apache Camel policy-based routing for credential exchange, CBOR parsing, encryption and decryption, and secure API orchestration. I deployed the services to AWS through Jenkins CI/CD, and built Dlib and OpenCV models for liveness detection and face matching — verification accuracy rose to 89% and false positives fell 14%.",
+      "question": "What did Nishanth build at Capital One?",
+      "answer": "At **Capital One** (Jun 2026–Aug 2026), Nishanth built a mobile driver's license sign-in with Apple and Google Wallet, along with the liveness check behind it. He engineered an mDL authentication flow that integrated the Apple and Google Wallet APIs into the existing platform, and built a Java Spring Boot backend using Apache Camel policy-based routing for credential exchange, CBOR parsing, encryption and decryption, and secure API orchestration. He deployed those services to AWS through Jenkins CI/CD, and built Dlib and OpenCV models for liveness detection and face matching, pushing verification accuracy to 89% and cutting false positives by 14%. He also counts that internship work among the things he's most proud of.",
       "sources": [
+        {
+          "id": "learned:a7e721f0-2650-49be-aee2-d8efd3cfac19#0",
+          "title": "Answered by Nishanth",
+          "href": "/about",
+          "passage": "A visitor asked: “what is Nishanth proud of”. Nishanth's answer: I recently won the Virtual Project Showcase at Texas A&M for my capstone project that I did in partnership with Honeywell called AI-Enabling UniSim Design via Model Context Protocol (MCP) Server. On top of that, I am very proud of my projects that I have built and the work I have produced at my various internships at Capital One, State Farm, and Capsher Technology."
+        },
         {
           "id": "job:capital-one#overview-0",
           "title": "Software Engineering Intern, Capital One",
           "href": "/experience#capital-one",
           "passage": "Software Engineering Intern at Capital One (Jun 2026 to Aug 2026).\nBuilt mobile driver's license sign-in with Apple and Google Wallet, and the liveness check behind it.\nEngineered an mDL authentication flow integrating the Apple and Google Wallet APIs into the existing platform. Built a Java Spring Boot backend with Apache Camel policy-based routing for credential exchange, CBOR parsing, encryption and decryption, and secure API orchestration. Deployed services to AWS through Jenkins CI/CD, and built Dlib and OpenCV models for liveness detection and face matching: verification accuracy rose to 89% and false positives fell 14%."
+        },
+        {
+          "id": "job:state-farm#overview-0",
+          "title": "Software Engineering Intern, State Farm",
+          "href": "/experience#state-farm",
+          "passage": "Software Engineering Intern at State Farm (May 2025 to Aug 2025).\nBuilt tools to analyze and repair large XML documents, and made the feature flag system 400% faster.\nBuilt full-stack applications to analyze and repair large-scale XML documents with Electron, React, Python and C. Redesigned the architecture of the feature flag system, making it 400% faster and cutting response latency. Took 2nd place overall and best individual in an intern capture-the-flag competition using Wireshark, Burp Suite, Ghidra and CyberChef."
+        },
+        {
+          "id": "job:ai-mastermind#overview-0",
+          "title": "Project Lead, AI Mastermind",
+          "href": "/experience#ai-mastermind",
+          "passage": "Project Lead at AI Mastermind (Jun 2023 to May 2024).\nLed AI projects building chatbots and Q&A tools with transformer models.\nBuilt AI chatbots, including a JARVIS-style voice assistant, a Supreme Court case analyzer, a movie rater using IMDb data, and Q&A bots that read PDFs and online articles. Worked with transformer models such as BERT, OpenAI's chat models and Hugging Face models through their APIs."
+        },
+        {
+          "id": "project:aggie-data-science#what-i-built-0",
+          "title": "Aggie Data Science website",
+          "href": "/projects/aggie-data-science",
+          "passage": "As the club's webmaster I built the Aggie Data Science website and project portal with React, Supabase, Node.js and Cloudflare. As workshops officer I also run workshops on data science, machine learning and AI for 200+ members."
         }
       ]
     },
     {
       "question": "How does CryptoPipeline work?",
-      "answer": "**CryptoPipeline** is an ML forecasting platform I built in summer 2025 that covers 22+ cryptocurrencies. It pulls in data, retrains itself and serves forecasts on its own, using 14+ technical indicators per model. The stack is Python and XGBoost for the modeling, FastAPI with PostgreSQL and Supabase on the backend, a Next.js and TypeScript frontend, and GitHub Actions tying the automation together. In practice the APIs answer in under 200 ms with 99.9% uptime. There's a live site and the GitHub repo if you want to dig in.",
+      "answer": "**CryptoPipeline** is an ML forecasting platform Nishanth built for 22+ cryptocurrencies that runs itself: it pulls fresh market data, retrains its models, and serves forecasts without him touching anything. Each model uses 14+ technical indicators.\n\nHe built it to see how far a small, fully automated pipeline could go, and the results were forecasts for 22+ coins, APIs answering in under 200 ms, and 99.9% uptime.\n\nThe stack is Python, XGBoost, FastAPI, PostgreSQL, Supabase, Next.js, and TypeScript, with GitHub Actions handling automation. He built it in Summer 2025, and there's a live site and GitHub repo for it.",
       "sources": [
         {
           "id": "project:cryptopipeline#results-0",
@@ -51,8 +75,8 @@
       }
     },
     {
-      "question": "What do you do for fun?",
-      "answer": "I like reading manga and manhwa, cooking, and playing pickleball. I also listen to a lot of music and build random little projects when something catches my interest — things like the hacking text animation or a voice assistant in Python. Happy to tell you more about any of those.",
+      "question": "What does Nishanth do for fun?",
+      "answer": "Outside of building things, Nishanth likes **reading manga and manhwa**, **cooking**, **playing pickleball**, **building random projects**, and **listening to music**. That last one shows up in his work too, since several of his side projects started as just-for-fun builds, like the hacking-style text animation he made in Next.js and Tailwind in spring 2025.",
       "sources": [
         {
           "id": "note:interests#interests-0",

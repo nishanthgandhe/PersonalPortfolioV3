@@ -21,7 +21,7 @@ test("long words and long answers wrap on phone", async ({ page }, info) => {
   await page.route("/api/chat", (r) => r.fulfill({ status: 200, contentType: "application/x-ndjson",
     body: ndjson({ type: "token", text: `${"Supercalifragilistic".repeat(8)} and a very long answer ${"word ".repeat(300)}` }, { type: "done" }) }));
   await page.goto("/");
-  await page.getByRole("button", { name: "What do you do for fun?" }).click();
+  await page.getByRole("button", { name: "What does Nishanth do for fun?" }).click();
   await expect(page.getByText(/very long answer/)).toBeVisible();
   expect(await noHorizontalScroll(page)).toBe(true);
 });
@@ -30,7 +30,7 @@ test("a long project title and question wrap on phone", async ({ page }, info) =
   test.skip(info.project.name !== "phone");
   await page.goto("/");
   const long = "Whatabout" + "averyveryverylongword".repeat(6) + "?";
-  await page.getByRole("textbox", { name: /Ask about/ }).fill(long);
+  await page.getByRole("textbox", { name: /^Ask NishanthLM about/ }).fill(long);
   await page.keyboard.press("Enter");
   await expect(page.getByText(long)).toBeVisible();
   expect(await noHorizontalScroll(page)).toBe(true);

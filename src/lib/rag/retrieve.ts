@@ -39,7 +39,25 @@ export type RetrieveDeps = {
  */
 export const FOLLOWUP_PENALTY = 0.05;
 
+/**
+ * Nishanth's notes are written as "I" and "my". A question that names him ("What does Nishanth do for fun?")
+ * matches them worse than "What do you do for fun?", and drifts toward passages that say "Nishanth" a lot
+ * (the NishanthLM write-up). So the search reads his name as "you". Only the search; the AI sees the question as asked.
+ */
+export function asSearchedFor(question: string): string {
+  const name = String.raw`Nishanth(?: Gandhe)?`;
+  // Keep a capital at the start of a sentence ("Is Nishanth…" → "Are you…").
+  const to = (word: string) => (m: string) => (/^[A-Z]/.test(m) && !/^Nishanth/.test(m) ? word[0].toUpperCase() + word.slice(1) : word);
+  return question
+    .replace(new RegExp(String.raw`\b${name}'s\b`, "gi"), to("your"))
+    .replace(new RegExp(String.raw`\bis ${name}\b(?!LM)`, "gi"), to("are you"))
+    .replace(new RegExp(String.raw`\bdoes ${name}\b(?!LM)`, "gi"), to("do you"))
+    .replace(new RegExp(String.raw`\b${name}\b(?!LM)`, "gi"), to("you"));
+}
+
 export async function retrieve(question: string, history: Turn[], deps: RetrieveDeps) {
+  question = asSearchedFor(question);
+  history = history.map((t) => (t.role === "user" ? { ...t, content: asSearchedFor(t.content) } : t));
   const joined = retrievalQuery(question, history);
   const questionVec = await deps.embed(question);
   const own = await deps.search(questionVec, SEARCH_K);

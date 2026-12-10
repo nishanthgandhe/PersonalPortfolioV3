@@ -105,7 +105,7 @@ export default function ProjectPanel({ project: p, next, onClose, onNext }: Prop
                   document.body.style.overflow = "";
                   ask(p.askQuestion!);
                 }}>
-                Ask me about {p.title} →
+                Ask NishanthLM about {p.title} →
               </Link>
             )}
             {next.slug !== p.slug && (

@@ -26,7 +26,7 @@ test("the system prompt carries the rules and the canary; passages are numbered"
   const p = buildPrompt({ question: "How does Heimdall work?", history: [], matches: [match] });
   expect(p.system).toContain(PROMPT_CANARY);
   expect(p.system).toMatch(/don't know/);
-  expect(p.system).toMatch(/first person/i);
+  expect(p.system).toMatch(/third person/i);
   expect(p.user).toContain("[1] Heimdall — Overview: A gateway that checks every tool call.");
   expect(p.user).not.toContain(PROMPT_CANARY);
 });

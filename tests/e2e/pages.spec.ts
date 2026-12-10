@@ -74,11 +74,11 @@ test("experience: clicking a bar opens the same role", async ({ page }) => {
 test("experience: Ask about a role asks on Ask me", async ({ page }) => {
   await page.goto("/experience");
   await roles(page).getByRole("button", { name: /^State Farm/ }).click();
-  const ask = page.getByRole("link", { name: "Ask me about State Farm" });
-  await expect(ask).toHaveAttribute("href", "/?q=What%20did%20you%20do%20at%20State%20Farm%3F");
+  const ask = page.getByRole("link", { name: "Ask NishanthLM about State Farm" });
+  await expect(ask).toHaveAttribute("href", "/?q=What%20did%20Nishanth%20do%20at%20State%20Farm%3F");
   await ask.click();
   await expect(page).toHaveURL(/\/$/);
-  await expect(page.getByText("What did you do at State Farm?")).toBeVisible();
+  await expect(page.getByText("What did Nishanth do at State Farm?")).toBeVisible();
 });
 
 test("experience: anchors from chat sources select the job", async ({ page }) => {
@@ -92,7 +92,7 @@ test("experience: a chat source link opens the job", async ({ page }) => {
     body: JSON.stringify({ type: "retrieval", sources: [{ id: "job:capital-one", title: "Software Engineering Intern, Capital One", href: "/experience#capital-one", passage: "mDL" }] }) + "\n"
       + JSON.stringify({ type: "token", text: "I built mDL sign-in." }) + "\n" + JSON.stringify({ type: "done" }) + "\n" }));
   await page.goto("/");
-  await page.getByRole("button", { name: "What did you build at Capital One?" }).click();
+  await page.getByRole("button", { name: "What did Nishanth build at Capital One?" }).click();
   await page.getByRole("link", { name: "Software Engineering Intern, Capital One" }).click();
   await expect(page).toHaveURL(/\/experience#capital-one$/);
   await expect(page.getByRole("heading", { name: "Capital One", exact: true })).toBeVisible();

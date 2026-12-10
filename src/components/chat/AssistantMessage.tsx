@@ -58,7 +58,7 @@ export default function AssistantMessage({ message }: { message: Msg }) {
     <div className={styles.bot}>
       <span className={styles.who}>NishanthLM</span>
       {sources.length > 0 && state !== "fallback" && <Passages sources={sources} />}
-      {thinking && <p className={styles.thinking}>Looking through my notes…</p>}
+      {thinking && <p className={styles.thinking}>Looking through Nishanth&apos;s notes…</p>}
       {state === "fallback" && note && <p className={styles.note}>{note}</p>}
       {text && (
         <div className={styles.body}>

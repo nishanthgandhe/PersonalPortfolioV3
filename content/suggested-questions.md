@@ -1,7 +1,7 @@
 ---
 questions:
   - "How does Heimdall work?"
-  - "What did you build at Capital One?"
+  - "What did Nishanth build at Capital One?"
   - "How does CryptoPipeline work?"
-  - "What do you do for fun?"
+  - "What does Nishanth do for fun?"
 ---

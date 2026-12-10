@@ -12,7 +12,7 @@ test("first visit to the home page types the question, then shows the site", asy
   await expect(heading(page)).toBeVisible({ timeout: 4000 });
   await expect(heading(page)).toContainText("Ask me anything.");
   expect(await hasIntro(page)).toBe(false);
-  await expect(page.getByRole("textbox", { name: /Ask about/ })).toHaveValue("");
+  await expect(page.getByRole("textbox", { name: /^Ask NishanthLM about/ })).toHaveValue("");
 });
 
 test("it plays once per visit", async ({ page }) => {

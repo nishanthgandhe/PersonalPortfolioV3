@@ -57,8 +57,8 @@ export default function ChatDock({ ownerLoop = false }: { ownerLoop?: boolean })
           value={value}
           onChange={(e) => { setValue(e.target.value); grow(); }}
           onKeyDown={onKeyDown}
-          placeholder="Ask a question about me or my work"
-          aria-label="Ask about my projects, my work, or anything else"
+          placeholder="Ask about Nishanth's projects, work or interests"
+          aria-label="Ask NishanthLM about Nishanth's projects, work, or anything else"
           aria-describedby="chat-hint"
         />
         <div className={styles.row}>
@@ -68,7 +68,7 @@ export default function ChatDock({ ownerLoop = false }: { ownerLoop?: boolean })
             ) : ownerLoop ? (
               <><b className={styles.who}>NishanthLM</b> · questions it can&apos;t answer go to Nishanth</>
             ) : (
-              <><b className={styles.who}>NishanthLM</b> · answers from my resume, project write-ups and notes</>
+              <><b className={styles.who}>NishanthLM</b> · answers from Nishanth&apos;s resume, write-ups and notes</>
             )}
           </span>
           <button type="submit" className={styles.send} disabled={!canSend} aria-label="Send"

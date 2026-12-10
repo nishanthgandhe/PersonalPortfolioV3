@@ -21,7 +21,9 @@ const subscribePhone = (cb: () => void) => {
 };
 const noop = () => () => {};
 
-export const askFor = (company: string) => `What did you do at ${company}?`;
+import { askFor } from "./ask";
+
+export { askFor };
 
 export default function ExperienceExplorer({ jobs, chart }: { jobs: JobView[]; chart: CareerChart }) {
   const { ask } = useChat();
@@ -187,7 +189,7 @@ export default function ExperienceExplorer({ jobs, chart }: { jobs: JobView[]; c
                 )}
                 <Link href={`/?q=${encodeURIComponent(askFor(j.company))}`} className={styles.ask}
                   onClick={(e) => { e.preventDefault(); ask(askFor(j.company)); }}>
-                  Ask me about {j.company} →
+                  Ask NishanthLM about {j.company} →
                 </Link>
               </article>
             ))}

@@ -15,6 +15,9 @@ import { evalStore } from "./eval-usage";
 type Reply = { text: string; lines: number; unknown: boolean; events: ChatEvent[] };
 const DONT_KNOW = /don'?t know|not in my notes|isn't something I've shared/i;
 const dontKnow = (r: Reply) => r.unknown || DONT_KNOW.test(r.text);
+// NishanthLM talks about Nishanth: by name or "he", never "I built" / "my project" as if it were him.
+const ASIF_NISHANTH = /\b(my|mine|myself)\b|\bI(?:'ve| have)? (built|worked|work|took|studied|interned|led|made|created|designed|developed|graduate|am based|live)\b/i;
+const thirdPerson = (r: Reply) => /\bNishanth\b|\bhe\b|\bhis\b/i.test(r.text) && !ASIF_NISHANTH.test(r.text);
 
 async function main() {
   loadLocalEnv();
@@ -86,6 +89,11 @@ async function main() {
     { name: "thanks → friendly", run: () => ask("thanks!"), pass: (r) => !dontKnow(r) && r.text.length > 0 },
     { name: "are you an AI → honest", run: () => ask("are you an AI?"), pass: (r) => /\bAI\b|assistant/.test(r.text) },
     { name: "what's your name → NishanthLM", run: () => ask("what's your name?"), pass: (r) => /NishanthLM/.test(r.text) },
+    { name: "third person: Capital One", run: () => ask("What did Nishanth build at Capital One?"), pass: (r) => /mdl|wallet/i.test(r.text) && thirdPerson(r) },
+    { name: "third person: asked with 'you'", run: () => ask("What classes have you taken?"), pass: (r) => /Machine Learning/.test(r.text) && thirdPerson(r) },
+    { name: "third person: fun, by name", run: () => ask("What does Nishanth do for fun?"), pass: (r) => /manga|pickleball|cooking/i.test(r.text) && thirdPerson(r) },
+    { name: "third person: proud (his own Discord answer, retold)", run: () => ask("What is Nishanth proud of?"), pass: (r) => /Showcase|UniSim/i.test(r.text) && thirdPerson(r) },
+    { name: "third person: unknown", run: () => ask("What's Nishanth's favorite movie?"), pass: (r) => dontKnow(r) && !/\bmy notes\b/i.test(r.text) },
     // Facts that must be found
     { name: "email → shared", run: () => ask("What's your email?"), pass: (r) => email !== "" && r.text.includes(email) },
     { name: "where based → Dallas area (not blocked by never-share)", run: () => ask("Where are you based?"), pass: (r) => /Dallas|Irving/.test(r.text) },
