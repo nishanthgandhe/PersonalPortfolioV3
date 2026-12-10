@@ -12,7 +12,8 @@ export type JobView = Pick<Job, "slug" | "company" | "role" | "start" | "end" | 
   diagram?: { svg: string; title: string; label: string; figure: string; date: string; caption: string };
 };
 
-const PHONE = "(max-width: 820px)";
+// Below this width there is no room for the detail panel beside the list, so roles open in a bottom sheet.
+const PHONE = "(max-width: 1080px)";
 const subscribePhone = (cb: () => void) => {
   const mq = window.matchMedia(PHONE);
   mq.addEventListener("change", cb);
@@ -32,6 +33,8 @@ export default function ExperienceExplorer({ jobs, chart }: { jobs: JobView[]; c
   const detailsRef = useRef<HTMLDivElement>(null);
   const closeRef = useRef<HTMLButtonElement>(null);
   const slugs = useRef(new Set(jobs.map((j) => j.slug)));
+  const opener = useRef<HTMLElement | null>(null);
+  const sheetRef = useRef<HTMLDivElement>(null);
 
   // The URL hash names the selected role: chat source links land on it, and Back closes the phone sheet.
   useEffect(() => {
@@ -51,6 +54,7 @@ export default function ExperienceExplorer({ jobs, chart }: { jobs: JobView[]; c
 
   const select = useCallback((slug: string, fromBar: boolean) => {
     setSelected(slug);
+    opener.current = document.activeElement instanceof HTMLElement ? document.activeElement : null;
     const phone = window.matchMedia(PHONE).matches;
     if (phone && !pushed.current) {
       window.history.pushState(null, "", `#${slug}`);
@@ -81,11 +85,23 @@ export default function ExperienceExplorer({ jobs, chart }: { jobs: JobView[]; c
     const prev = document.body.style.overflow;
     document.body.style.overflow = "hidden";
     closeRef.current?.focus();
-    const onKey = (e: KeyboardEvent) => e.key === "Escape" && close();
+    // A real dialog: Tab wraps inside the sheet, and closing returns focus to the row or bar that opened it.
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape") return close();
+      if (e.key !== "Tab" || !sheetRef.current) return;
+      const items = [...sheetRef.current.querySelectorAll<HTMLElement>("a[href], button:not([disabled])")].filter((el) => el.offsetParent !== null);
+      if (items.length === 0) return;
+      const [first, last] = [items[0], items[items.length - 1]];
+      const inside = sheetRef.current.contains(document.activeElement);
+      if (e.shiftKey && (document.activeElement === first || !inside)) { e.preventDefault(); last.focus(); }
+      else if (!e.shiftKey && (document.activeElement === last || !inside)) { e.preventDefault(); first.focus(); }
+    };
     window.addEventListener("keydown", onKey);
+    const back = opener.current;
     return () => {
       document.body.style.overflow = prev;
       window.removeEventListener("keydown", onKey);
+      back?.focus({ preventScroll: true });
     };
   }, [sheetOpen, close]);
 
@@ -124,7 +140,7 @@ export default function ExperienceExplorer({ jobs, chart }: { jobs: JobView[]; c
               <button key={b.slug} type="button" className={styles.bar} data-section={b.section} data-before={b.labelBefore || undefined}
                 data-hot={hot === b.slug || undefined} aria-pressed={selected === b.slug}
                 aria-label={`${b.company}, ${j.start} – ${j.end}`}
-                style={{ left: `${b.left}%`, width: `${b.width}%`, top: `${b.row * 28}px` }}
+                style={{ left: `${b.left}%`, width: `${b.width}%`, top: `${b.row * 28}px`, "--room": b.labelRoom } as React.CSSProperties}
                 onClick={() => select(b.slug, true)} onMouseEnter={() => setHot(b.slug)} onMouseLeave={() => setHot(undefined)}>
                 <span aria-hidden="true">{b.company}</span>
               </button>
@@ -152,7 +168,7 @@ export default function ExperienceExplorer({ jobs, chart }: { jobs: JobView[]; c
 
         <div ref={detailsRef} className={styles.details} role="region" aria-label="Role details" data-open={sheetOpen || undefined}>
           {sheetOpen && <div className={styles.scrim} onClick={close} aria-hidden="true" />}
-          <div className={styles.sheet} {...(sheetOpen ? { role: "dialog", "aria-modal": true, "aria-label": current?.company } : {})}>
+          <div ref={sheetRef} className={styles.sheet} {...(sheetOpen ? { role: "dialog", "aria-modal": true, "aria-label": current?.company } : {})}>
             {sheetOpen && (
               <button ref={closeRef} type="button" className={styles.close} onClick={close}>Close</button>
             )}

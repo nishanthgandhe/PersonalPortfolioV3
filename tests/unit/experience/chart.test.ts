@@ -55,3 +55,21 @@ test("roles with unreadable dates are left out", () => {
   const { bars } = careerChart([...JOBS, job("bad", "soon", "later")], now);
   expect(bars.some((b) => b.slug === "bad")).toBe(false);
 });
+
+test("roles that end or start after this year extend the axis instead of falling off it", () => {
+  const { years, bars } = careerChart([job("a", "Apr 2022", "May 2023"), job("grad", "Aug 2023", "May 2027"), job("next", "Jul 2027", "Present")], now);
+  expect(years.at(-1)!.year).toBe(2027);
+  for (const b of bars) {
+    expect(b.left).toBeGreaterThanOrEqual(0);
+    expect(b.left + b.width).toBeLessThanOrEqual(100.0001);
+    expect(b.width).toBeGreaterThan(0);
+  }
+});
+
+test("each bar says how much room its label has beside it, as a multiple of the bar's width", () => {
+  const { bars } = careerChart(JOBS, now);
+  for (const b of bars) {
+    const room = b.labelBefore ? b.left : 100 - b.left - b.width;
+    expect(b.labelRoom).toBeCloseTo(room / b.width, 5);
+  }
+});

@@ -24,6 +24,8 @@ export type ChartBar = {
   row: number;
   /** Bars that reach the right edge carry their label on the left. */
   labelBefore: boolean;
+  /** Space beside the bar on the label's side, as a multiple of the bar's width (lets CSS wrap the label to fit). */
+  labelRoom: number;
 };
 
 export type CareerChart = { years: { year: number; left: number }[]; bars: ChartBar[] };
@@ -36,7 +38,8 @@ export function careerChart(jobs: ChartJob[], now: Date): CareerChart {
   if (parsed.length === 0) return { years: [], bars: [] };
 
   const firstYear = Math.floor(Math.min(...parsed.map((p) => p.s)) / 12);
-  const lastYear = now.getFullYear();
+  // Expected end dates and incoming roles can sit past this year; the axis grows to keep every bar on it.
+  const lastYear = Math.max(now.getFullYear(), ...parsed.map((p) => Math.floor(p.e / 12)));
   const start = firstYear * 12;
   const span = (lastYear - firstYear + 1) * 12;
   const pct = (m: number) => ((m - start) / span) * 100;
@@ -46,7 +49,9 @@ export function careerChart(jobs: ChartJob[], now: Date): CareerChart {
   const bars = [...order("work"), ...order("leadership")].map(({ j, s, e }, row) => {
     const left = pct(s);
     const width = pct(e + 1) - left;
-    return { slug: j.slug, company: j.company, section: j.section, left, width, row, labelBefore: left + width > 72 && left > 30 };
+    const labelBefore = left + width > 72 && left > 30;
+    const labelRoom = (labelBefore ? left : 100 - left - width) / width;
+    return { slug: j.slug, company: j.company, section: j.section, left, width, row, labelBefore, labelRoom };
   });
   return { years, bars };
 }

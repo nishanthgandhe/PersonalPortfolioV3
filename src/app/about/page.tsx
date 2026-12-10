@@ -35,7 +35,7 @@ export default function AboutPage() {
             src="/images/portrait.jpg"
             width={960}
             height={1200}
-            sizes="(max-width: 819px) 70vw, 300px"
+            sizes="(max-width: 820px) 70vw, 300px"
             loading="eager"
             alt="Nishanth smiling in a maroon Texas A&M polo, giving a thumbs up"
           />

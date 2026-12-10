@@ -145,6 +145,10 @@ test("long text wraps in cards, the panel and the sheet on phone", async ({ page
   }, long);
   expect(await noHorizontalScroll(page)).toBe(true);
   expect(await page.getByRole("dialog").evaluate((el) => el.scrollWidth <= el.clientWidth)).toBe(true);
+  // The card clips its overflow, so check the title itself fits rather than relying on page scroll.
+  await page.keyboard.press("Escape");
+  expect(await page.evaluate(() => { const h = document.querySelector('main [aria-label="Projects"] a h2') as HTMLElement;
+    const card = h.closest("a")!.getBoundingClientRect(); return h.scrollWidth <= h.clientWidth && h.getBoundingClientRect().right <= card.right; })).toBe(true);
   await page.goto("/experience");
   await page.getByRole("region", { name: "Roles" }).getByRole("button", { name: /^State Farm/ }).click();
   const sheet = page.getByRole("dialog", { name: "State Farm" });
@@ -152,4 +156,43 @@ test("long text wraps in cards, the panel and the sheet on phone", async ({ page
   await sheet.evaluate((el, t) => { el.querySelector("article[data-selected] h2")!.textContent = t; }, long);
   expect(await noHorizontalScroll(page)).toBe(true);
   expect(await sheet.evaluate((el) => el.scrollWidth <= el.clientWidth)).toBe(true);
+});
+
+test("chart labels stay inside the chart on a phone", async ({ page }, info) => {
+  test.skip(info.project.name !== "phone");
+  await page.goto("/experience");
+  const outside = await page.evaluate(() => {
+    const chart = document.querySelector('[aria-label="Career chart"]')!.getBoundingClientRect();
+    return Array.from(document.querySelectorAll('[aria-label="Career chart"] button span'))
+      .map((s) => ({ t: s.textContent, r: s.getBoundingClientRect() }))
+      .filter(({ r }) => r.left < chart.left + 1 || r.right > chart.right - 1)
+      .map(({ t }) => t);
+  });
+  expect(outside).toEqual([]);
+});
+
+test("820 px (iPad portrait) is a phone layout everywhere; 821 px shows the sidebar", async ({ page }, info) => {
+  test.skip(info.project.name !== "desktop");
+  await page.setViewportSize({ width: 820, height: 1180 });
+  await page.goto("/experience");
+  await expect(page.getByRole("button", { name: "Menu" })).toBeVisible();
+  await page.getByRole("region", { name: "Roles" }).getByRole("button", { name: /^State Farm/ }).click();
+  await expect(page.getByRole("dialog", { name: "State Farm" })).toBeVisible();
+  await page.setViewportSize({ width: 821, height: 1180 });
+  await page.goto("/experience");
+  await expect(page.getByRole("button", { name: "Menu" })).toBeHidden();
+  await expect(page.getByRole("navigation").getByRole("link", { name: "Experience" })).toBeVisible();
+});
+
+test("a chosen role is always readable: side panel when there's room, bottom sheet when not", async ({ page }, info) => {
+  test.skip(info.project.name !== "desktop");
+  for (const width of [821, 900, 1080, 1081, 1200, 1440]) {
+    await page.setViewportSize({ width, height: 1000 });
+    await page.goto("/experience");
+    await page.getByRole("region", { name: "Roles" }).getByRole("button", { name: /^State Farm/ }).click();
+    const h = page.locator("article[data-selected] h2");
+    await expect(h).toBeVisible();
+    expect((await h.boundingBox())!.width, `heading width at ${width}`).toBeGreaterThan(280);
+    expect(await page.getByRole("dialog").count(), `sheet at ${width}`).toBe(width <= 1080 ? 1 : 0);
+  }
 });
