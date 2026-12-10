@@ -33,7 +33,7 @@ Next.js 16 (App Router), TypeScript, CSS Modules, Supabase (Postgres + pgvector)
 ## Project layout
 
 ```
-content/        Everything the site and the chat know: resume, projects, jobs, notes (Markdown)
+content/        Everything the site and the chat know: resume, projects, jobs, notes (Markdown; see docs/updating-content.md)
 public/diagrams Hand-drawn-style SVG diagrams for each main project
 src/app         Pages and API routes (/api/chat, /api/session, /api/discord, /api/keepalive)
 src/lib/rag     Passages, embedding, search and retrieval
