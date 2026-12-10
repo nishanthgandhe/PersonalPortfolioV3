@@ -77,12 +77,14 @@ test("answer text cannot inject HTML", async ({ page }) => {
   await expect(page.getByRole("link", { name: "evil" })).toHaveCount(0);
 });
 
-test("Ask me about it on a project asks on the Ask me tab", async ({ page }) => {
+test("Ask me about it from the panel asks on the Ask me tab", async ({ page }) => {
   await page.goto("/projects/heimdall");
-  await page.getByRole("link", { name: "Ask me about it (Heimdall)" }).click();
+  await page.getByRole("dialog", { name: "Heimdall" }).getByRole("link", { name: "Ask me about Heimdall" }).click();
   await expect(page).toHaveURL(/\/$/);
   await expect(page.getByText("How does Heimdall work?").last()).toBeVisible();
   await expect(page.getByText(/chat is resting/)).toBeVisible();
+  await expect(page.getByRole("textbox").first()).toBeVisible();
+  expect(await page.evaluate(() => getComputedStyle(document.body).overflow)).not.toBe("hidden");
 });
 
 test("questions over 500 characters can't be sent and show a count", async ({ page }) => {
@@ -118,8 +120,8 @@ test("a question asked while an answer is streaming is sent after it, not droppe
   await page.goto("/");
   await page.getByRole("button", { name: "How does Heimdall work?" }).click();
   await goTab(page, "Projects");
-  await page.getByRole("button", { name: /CryptoPipeline/ }).click();
-  await page.getByRole("link", { name: "Ask me about it (CryptoPipeline)" }).click();
+  await page.getByRole("list", { name: "Projects" }).getByRole("link").filter({ hasText: "CryptoPipeline" }).click();
+  await page.getByRole("dialog", { name: "CryptoPipeline" }).getByRole("link", { name: "Ask me about CryptoPipeline" }).click();
   await expect(page).toHaveURL(/\/$/);
   await expect(page.getByText("How does CryptoPipeline work?").last()).toBeVisible();
   await expect(page.getByText("Answer 1.")).toBeVisible();

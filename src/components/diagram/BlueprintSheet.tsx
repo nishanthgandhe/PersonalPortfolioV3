@@ -12,6 +12,8 @@ type Props = {
   date: string;
   caption: string;
   animate?: boolean;
+  /** Card thumbnail: no title block or tilt, just a "<figure> · caption" label over the drawing. */
+  compact?: boolean;
 };
 
 function prefersReducedMotion() {
@@ -19,7 +21,7 @@ function prefersReducedMotion() {
     && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 }
 
-export default function BlueprintSheet({ svg, title, label = "Project", figure, date, caption, animate = true }: Props) {
+export default function BlueprintSheet({ svg, title, label = "Project", figure, date, caption, animate = true, compact = false }: Props) {
   const ref = useRef<HTMLElement>(null);
   // Server and first client render agree on `!animate`; motion preferences are read after hydration.
   const [drawn, setDrawn] = useState(!animate);
@@ -45,14 +47,18 @@ export default function BlueprintSheet({ svg, title, label = "Project", figure, 
   }, [drawn]);
 
   return (
-    <figure ref={ref} className={styles.sheet} data-drawn={drawn ? "true" : "false"}>
-      <div className={styles.titleBlock}>
-        <div><span>{label}</span><b>{title}</b></div>
-        <div><span>Figure</span><b>{figure}</b></div>
-        <div><span>Date</span><b>{date}</b></div>
-      </div>
+    <figure ref={ref} className={`${styles.sheet} ${compact ? styles.compact : ""}`} data-drawn={drawn ? "true" : "false"}>
+      {compact ? (
+        <figcaption className={styles.fig}>{figure} · {caption}</figcaption>
+      ) : (
+        <div className={styles.titleBlock}>
+          <div><span>{label}</span><b>{title}</b></div>
+          <div><span>Figure</span><b>{figure}</b></div>
+          <div><span>Date</span><b>{date}</b></div>
+        </div>
+      )}
       <div className={styles.drawing} aria-hidden="true" dangerouslySetInnerHTML={{ __html: svg }} />
-      <figcaption className={styles.caption}>{caption}</figcaption>
+      {!compact && <figcaption className={styles.caption}>{caption}</figcaption>}
     </figure>
   );
 }

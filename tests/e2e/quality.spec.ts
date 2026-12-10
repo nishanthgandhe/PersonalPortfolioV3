@@ -41,10 +41,19 @@ test("long project titles, summaries and source titles wrap on phone", async ({ 
   const long = "Averyveryverylongprojectnamewithnobreaks".repeat(3);
   await page.goto("/projects");
   await page.evaluate((t) => {
-    document.querySelector("main button span")!.textContent = t;
-    document.querySelectorAll("main button span")[1]!.textContent = t + " " + t;
+    const card = document.querySelector('main [aria-label="Projects"] a')!;
+    card.querySelector("h2")!.textContent = t;
+    card.querySelector("p")!.textContent = t + " " + t;
   }, long);
   expect(await noHorizontalScroll(page)).toBe(true);
+  await page.goto("/projects/heimdall");
+  await page.evaluate((t) => {
+    const dlg = document.querySelector('[role="dialog"]')!;
+    dlg.querySelector("h2")!.textContent = t;
+    dlg.querySelector("b")!.textContent = t;
+  }, long);
+  expect(await noHorizontalScroll(page)).toBe(true);
+  expect(await page.getByRole("dialog").evaluate((el) => el.scrollWidth <= el.clientWidth)).toBe(true);
   await page.route("/api/chat", (r) => r.fulfill({ status: 200, contentType: "application/x-ndjson",
     body: ndjson({ type: "retrieval", sources: [{ id: "a", title: long, href: "/projects/heimdall", passage: long }] },
       { type: "token", text: "ok" }, { type: "done" }) }));
@@ -68,12 +77,14 @@ test.describe("without JavaScript", () => {
   test.use({ javaScriptEnabled: false });
   test("project, experience and about text is readable", async ({ page }) => {
     await page.goto("/projects");
-    await expect(page.getByText(/hash-chained audit log/i).first()).toBeVisible();
-    // Clipped text still counts as "visible", so check the details really take up space.
-    expect(await page.locator("#project-heimdall").evaluate((e) => e.getBoundingClientRect().height)).toBeGreaterThan(200);
-    await expect(page.getByText("one day in the pipeline").first()).toBeVisible();
-    const stroke = page.locator("#project-cryptopipeline .ln").first();
+    // Cards show their drawings fully drawn without JavaScript.
+    const stroke = page.getByRole("list", { name: "Projects" }).locator(".ln").first();
     expect(await stroke.evaluate((e) => getComputedStyle(e).visibility)).toBe("visible");
+    // A project's own address renders its whole write-up server-side.
+    await page.goto("/projects/heimdall");
+    await expect(page.getByRole("dialog", { name: "Heimdall" }).getByText(/hash-chained audit log/i).first()).toBeVisible();
+    await page.goto("/projects/cryptopipeline");
+    await expect(page.getByText("one day in the pipeline").first()).toBeVisible();
     await page.goto("/experience");
     // Without JavaScript every role's details are listed in order, so nothing needs a click.
     await expect(page.getByText(/Spring Boot/).first()).toBeVisible();

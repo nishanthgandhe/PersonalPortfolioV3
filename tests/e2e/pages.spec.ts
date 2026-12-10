@@ -105,8 +105,7 @@ test("experience: on a phone a role opens in a bottom sheet that closes", async 
   const sheet = page.getByRole("dialog", { name: "State Farm" });
   await row.click();
   await expect(sheet).toBeVisible();
-  const box = (await sheet.boundingBox())!;
-  expect(box.y + box.height).toBeGreaterThan(700);
+  await expect.poll(async () => { const b = (await sheet.boundingBox())!; return Math.round(b.y + b.height); }).toBe(page.viewportSize()!.height);
   await sheet.getByRole("button", { name: "Close" }).click();
   await expect(sheet).toBeHidden();
   await row.click();
