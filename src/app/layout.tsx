@@ -17,9 +17,12 @@ export function generateMetadata(): Metadata {
   const resume = getNote("resume");
   const title = resume.fullName ?? resume.title;
   return {
+    // Link previews need absolute image URLs; the icon and preview image come from app/ file conventions.
+    metadataBase: new URL("https://www.nishanthgandhe.live"),
     title: { default: title, template: `%s · ${title}` },
     description: resume.summary,
-    openGraph: { title, description: resume.summary, type: "website" },
+    openGraph: { title, description: resume.summary, type: "website", url: "/" },
+    twitter: { card: "summary_large_image", title, description: resume.summary },
   };
 }
 

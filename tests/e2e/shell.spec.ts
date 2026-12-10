@@ -100,3 +100,24 @@ test("the page is warm paper and labels use the mono font", async ({ page }) => 
   const hint = page.getByText("Questions I can't answer are sent to Nishanth");
   expect(await hint.evaluate((el) => getComputedStyle(el).fontFamily)).toMatch(/JetBrains Mono/);
 });
+
+test("the tab icon, home-screen icon and link preview are the blueprint NG", async ({ page, request }) => {
+  await page.goto("/");
+  const icon = await page.locator('link[rel="icon"][type="image/svg+xml"]').getAttribute("href");
+  expect(icon).toMatch(/^\/icon\.svg/);
+  const svg = await (await request.get(icon!)).text();
+  expect(svg).toContain("#1e3a6b");
+  const apple = await page.locator('link[rel="apple-touch-icon"]').getAttribute("href");
+  expect((await request.get(apple!)).headers()["content-type"]).toBe("image/png");
+  const og = await page.locator('meta[property="og:image"]').getAttribute("content");
+  expect(og).toMatch(/^https:\/\/www\.nishanthgandhe\.live\/opengraph-image\.png/);
+  expect(await page.locator('meta[property="og:image:width"]').getAttribute("content")).toBe("1200");
+  expect(await page.locator('meta[property="og:image:alt"]').getAttribute("content")).toMatch(/Nishanth Gandhe/);
+  expect(await page.locator('meta[name="twitter:card"]').getAttribute("content")).toBe("summary_large_image");
+  const png = await request.get(new URL(og!).pathname);
+  expect(png.headers()["content-type"]).toBe("image/png");
+  // The old Next.js default icon is gone.
+  const fav = await request.get("/favicon.ico");
+  expect(fav.ok()).toBe(true);
+  expect((await fav.body()).length).not.toBe(15086); // size of the create-next-app default
+});
