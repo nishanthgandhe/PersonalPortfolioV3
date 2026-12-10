@@ -76,7 +76,7 @@
     },
     {
       "question": "What does Nishanth do for fun?",
-      "answer": "Outside of building things, Nishanth likes **reading manga and manhwa**, **cooking**, **playing pickleball**, **building random projects**, and **listening to music**. That last one shows up in his work too, since several of his side projects started as just-for-fun builds, like the hacking-style text animation he made in Next.js and Tailwind in spring 2025.",
+      "answer": "Outside of building things, Nishanth likes **reading manga and manhwa**, **cooking**, **playing pickleball**, **building random projects**, and **listening to music**. The projects show up in his work too: several of his side projects started as just-for-fun builds, like the hacking-style text animation he made in Next.js and Tailwind in spring 2025.",
       "sources": [
         {
           "id": "note:interests#interests-0",
