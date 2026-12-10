@@ -23,7 +23,7 @@ export default async function ExperiencePage() {
   return (
     <div className={styles.wide}>
       <h1 className={styles.h1}>Experience</h1>
-      <p className={styles.eyebrow}>2022 – now · pick a role on the chart or the list</p>
+      <p className={styles.eyebrow}>{chart.years[0]?.year ?? new Date().getFullYear()} – now · pick a role on the chart or the list</p>
       <ExperienceExplorer jobs={jobs} chart={chart} />
     </div>
   );

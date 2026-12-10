@@ -155,3 +155,9 @@ test("About me: the sketches draw in when scrolled to", async ({ page }) => {
   await wall.scrollIntoViewIfNeeded();
   await expect(wall).toHaveAttribute("data-drawn", "true", { timeout: 3000 });
 });
+
+test("experience: the subtitle's first year comes from the roles, not a fixed number", async ({ page }) => {
+  await page.goto("/experience");
+  const firstTick = await page.getByRole("group", { name: "Career chart" }).locator("[data-year]").first().getAttribute("data-year");
+  await expect(page.getByRole("main").getByText(new RegExp(`^${firstTick} – now`))).toBeVisible();
+});

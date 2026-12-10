@@ -3,12 +3,13 @@ import type React from "react";
 /** Blue-pencil interest sketches for the About page (no photos of hobbies exist; these stand in). */
 export type SketchKey = "manga" | "cooking" | "pickleball" | "projects" | "music" | "generic";
 
+// Whole words only, so "basketball" doesn't get the paddle and "thread" doesn't get the manga.
 const MATCH: [RegExp, SketchKey][] = [
-  [/manga|manhwa|webtoon|comic|read/i, "manga"],
-  [/cook|bak|food|recipe/i, "cooking"],
-  [/pickleball|tennis|sport|ball/i, "pickleball"],
-  [/project|build|cod|hack/i, "projects"],
-  [/music|song|listen/i, "music"],
+  [/\b(manga|manhwa|webtoons?|comics?|reading|books?)\b/i, "manga"],
+  [/\b(cook\w*|bak(e|es|ed|ing)|food|recipes?)\b/i, "cooking"],
+  [/\b(pickleball|tennis|table tennis|ping ?pong|badminton|padel|squash)\b/i, "pickleball"],
+  [/\b(projects?|build\w*|coding|code|hack\w*)\b/i, "projects"],
+  [/\b(music|songs?|listening)\b/i, "music"],
 ];
 
 export function sketchFor(interest: string): SketchKey {

@@ -32,6 +32,10 @@ test("More projects have no detail page", async ({ page }) => {
 
 const cards = (page: import("@playwright/test").Page) => page.getByRole("list", { name: "Projects" }).getByRole("link");
 const panel = (page: import("@playwright/test").Page, name: string) => page.getByRole("dialog", { name });
+/** After hydration the panel moves out of <main> to <body>; only then do Esc and focus handling run. */
+const hydratedPanel = (page: import("@playwright/test").Page) =>
+  expect.poll(() => page.evaluate(() => { const d = document.querySelector('[role="dialog"]'); return !!d && d.closest("main") === null; })).toBe(true);
+
 
 test("featured projects are diagram cards in order", async ({ page }) => {
   await page.goto("/projects");
@@ -125,8 +129,53 @@ test("leaving with the panel open releases the scroll lock", async ({ page }) =>
   await page.goBack();
   await page.goBack();
   await expect(page).toHaveURL(/\/experience$/);
-  expect(await page.evaluate(() => getComputedStyle(document.body).overflow)).not.toBe("hidden");
+  // Back to /experience is a full page load: the URL changes before the new document has a body.
+  await page.waitForLoadState("domcontentloaded");
+  await expect.poll(() => page.evaluate(() => (document.body ? getComputedStyle(document.body).overflow : "loading"))).not.toMatch(/hidden|loading/);
   const before = await page.evaluate(() => window.scrollY);
   await page.mouse.wheel(0, 600);
   await expect.poll(() => page.evaluate(() => window.scrollY)).toBeGreaterThan(before);
+});
+
+test("closing a panel opened from a shared link puts focus on that project's card", async ({ page }) => {
+  await page.goto("/projects/heimdall");
+  await hydratedPanel(page);
+  await page.keyboard.press("Escape");
+  await expect(panel(page, "Heimdall")).toHaveCount(0);
+  const focused = await page.evaluate(() => document.activeElement?.getAttribute("href"));
+  expect(focused).toBe("/projects/heimdall");
+});
+
+test("the tab title follows the open project", async ({ page }) => {
+  await page.goto("/projects");
+  const start = await page.title();
+  await cards(page).filter({ hasText: "Heimdall" }).click();
+  await expect(panel(page, "Heimdall")).toBeVisible();
+  await expect(page).toHaveTitle(/^Heimdall · /);
+  await page.keyboard.press("Escape");
+  await expect(page).toHaveTitle(start);
+});
+
+test("a panel from a shared link is simply there; a clicked card slides it in", async ({ page }) => {
+  await page.goto("/projects/heimdall");
+  const dlg = panel(page, "Heimdall");
+  await hydratedPanel(page);
+  expect(await dlg.evaluate((el) => el.closest("[data-instant]") !== null)).toBe(true);
+  await page.keyboard.press("Escape");
+  await cards(page).filter({ hasText: "CryptoPipeline" }).click();
+  expect(await panel(page, "CryptoPipeline").evaluate((el) => el.closest("[data-instant]") === null)).toBe(true);
+});
+
+test("More projects anchors exist once, even after visiting a project link and then Projects", async ({ page }, info) => {
+  test.skip(info.project.name !== "desktop");
+  await page.goto("/projects/heimdall");
+  await hydratedPanel(page);
+  await page.keyboard.press("Escape");
+  await expect(panel(page, "Heimdall")).toHaveCount(0);
+  await page.getByRole("navigation").getByRole("link", { name: "Experience" }).click();
+  await expect(page).toHaveURL(/\/experience$/);
+  await page.getByRole("navigation").getByRole("link", { name: "Projects" }).click();
+  await expect(page).toHaveURL(/\/projects$/);
+  expect(await page.evaluate(() => document.querySelectorAll("#dr-strange-hands").length)).toBe(1);
+  expect(await page.evaluate(() => document.querySelectorAll("#more-projects").length)).toBe(1);
 });

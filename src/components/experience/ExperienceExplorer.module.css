@@ -47,7 +47,7 @@
 }
 
 .bar[data-section="leadership"] {
-  background: color-mix(in srgb, var(--c-amber-text) 32%, transparent);
+  background: color-mix(in srgb, var(--c-amber-mark) 32%, transparent);
 }
 
 .bar span {
@@ -78,7 +78,7 @@
 
 .bar[data-section="leadership"]:hover,
 .bar[data-section="leadership"][data-hot] {
-  background: color-mix(in srgb, var(--c-amber-text) 60%, transparent);
+  background: color-mix(in srgb, var(--c-amber-mark) 60%, transparent);
 }
 
 .bar[aria-pressed="true"] {
@@ -86,7 +86,7 @@
 }
 
 .bar[data-section="leadership"][aria-pressed="true"] {
-  background: var(--c-amber-text);
+  background: var(--c-amber-mark);
 }
 
 .bar[aria-pressed="true"] span,
@@ -122,7 +122,7 @@
 }
 
 .legend i[data-section="leadership"] {
-  background: var(--c-amber-text);
+  background: var(--c-amber-mark);
 }
 
 /* ---------- timeline + details ---------- */
@@ -197,7 +197,7 @@
 }
 
 .dot[data-section="leadership"] {
-  border-color: var(--c-amber-text);
+  border-color: var(--c-amber-mark);
 }
 
 .row[aria-pressed="true"] .dot {
@@ -205,7 +205,12 @@
 }
 
 .row[aria-pressed="true"] .dot[data-section="leadership"] {
-  background: var(--c-amber-text);
+  background: var(--c-amber-mark);
+}
+
+.who {
+  min-width: 0;
+  overflow-wrap: anywhere;
 }
 
 .who b {

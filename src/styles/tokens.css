@@ -18,7 +18,7 @@
   --c-scrollbar: #cfc5ad;
   --c-glow: #e6ecff;
   --c-amber: #e8a33d;
-  --c-amber-text: #b5761c;
+  --c-amber-mark: #b5761c; /* fills and borders only: about 3.3:1 on paper, too faint for text */
   --c-danger-text: #b4441f;
   --c-sketch-note: #f2b45a;
   --c-blueprint: #1e3a6b;

@@ -25,7 +25,7 @@ export default async function ProjectPage({ params }: PageProps<"/projects/[slug
     <div className={styles.wide}>
       <h1 className={styles.h1}>Projects</h1>
       <ProjectGrid projects={getProjectViews()} openSlug={slug} />
-      <MoreProjects projects={getMoreProjectViews()} />
+      <MoreProjects projects={getMoreProjectViews()} anchors={false} />
     </div>
   );
 }
