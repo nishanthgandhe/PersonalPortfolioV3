@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 300" role="img">
+<rect class="ln" style="--i:0" pathLength="1" x="20" y="62" width="96" height="46" rx="4"/><text x="68" y="90" text-anchor="middle" style="--i:0">visitor</text>
+<path class="ln" style="--i:1" pathLength="1" d="M118 85 L146 85 M137 78 L147 85 L137 92"/>
+<rect class="ln" style="--i:2" pathLength="1" x="150" y="62" width="112" height="46" rx="4"/><text class="sm" x="206" y="82" text-anchor="middle" style="--i:2">bot check</text><text class="sm" x="206" y="99" text-anchor="middle" style="--i:2">+ rate limits</text>
+<path class="ln" style="--i:3" pathLength="1" d="M264 85 L290 85 M281 78 L291 85 L281 92"/>
+<rect class="ln" style="--i:4" pathLength="1" x="294" y="62" width="132" height="46" rx="4"/><text class="sm" x="360" y="82" text-anchor="middle" style="--i:4">search my notes</text><text class="sm" x="360" y="99" text-anchor="middle" style="--i:4">pgvector</text>
+<path class="ln" style="--i:5" pathLength="1" d="M428 85 L450 85 M441 78 L451 85 L441 92"/>
+<rect class="ln note thick" style="--i:6" pathLength="1" x="454" y="40" width="166" height="92" rx="6"/><text class="note" x="468" y="62" style="--i:6">FREE AI CHAIN</text>
+<text class="sm" x="537" y="88" text-anchor="middle" style="--i:7">TAMU AI → Gemini</text><text class="sm" x="537" y="110" text-anchor="middle" style="--i:7">→ Groq → Cloudflare</text>
+<path class="ln" style="--i:8" pathLength="1" d="M537 134 L537 166 M530 157 L537 167 L544 157"/>
+<rect class="ln" style="--i:8" pathLength="1" x="454" y="170" width="166" height="40" rx="4"/><text class="sm" x="537" y="195" text-anchor="middle" style="--i:8">answer + sources</text>
+<path class="ln note" style="--i:9" pathLength="1" d="M462 134 C 450 190, 440 240, 404 250 M414 243 L403 250 L414 257"/><text class="note" x="300" y="215" style="--i:9">not in my notes?</text>
+<rect class="ln" style="--i:10" pathLength="1" x="250" y="230" width="152" height="40" rx="4"/><text class="sm" x="326" y="255" text-anchor="middle" style="--i:10">Discord DM to me</text>
+<path class="ln" style="--i:11" pathLength="1" d="M248 250 L196 250 M205 243 L195 250 L205 257"/>
+<rect class="ln" style="--i:11" pathLength="1" x="42" y="230" width="152" height="40" rx="4"/><text class="sm" x="118" y="255" text-anchor="middle" style="--i:11">my answer</text>
+<path class="ln note" style="--i:12" pathLength="1" d="M118 228 C 118 170, 320 168, 340 112 M333 120 L340 111 L345 122"/><text class="note" x="122" y="172" style="--i:12">becomes a new note</text>
+</svg>

@@ -2,16 +2,23 @@ import { expect, test } from "vitest";
 import { getAllDocuments, getJobs, getNote, getProjects, getResume, getSuggestedQuestions } from "@/lib/content/load";
 
 test("real content validates", () => {
-  expect(getProjects().filter((p) => !p.more).length).toBe(11);
+  expect(getProjects().filter((p) => !p.more).length).toBe(12);
   expect(getProjects().filter((p) => p.more).length).toBe(10);
   expect(getJobs().length).toBe(12);
   for (const n of ["resume", "about", "classes", "interests", "facts"] as const) expect(getNote(n).title).toBeTruthy();
   expect(getSuggestedQuestions().length).toBeGreaterThanOrEqual(4);
 });
 
-test("featured projects are the six from the spec, in order", () => {
+test("featured projects: the six from the spec, with this site's chat second", () => {
   expect(getProjects().filter((p) => p.featured).map((p) => p.slug)).toEqual(
-    ["heimdall", "cryptopipeline", "clinical-nlp", "xmlgenius", "unisim-mcp", "stellar-fingerprints"]);
+    ["heimdall", "site-chat", "cryptopipeline", "clinical-nlp", "xmlgenius", "unisim-mcp", "stellar-fingerprints"]);
+});
+
+test("this site's chat is written up, links its repo, and has a diagram", () => {
+  const p = getProjects().find((x) => x.slug === "site-chat");
+  expect(p?.links.map((l) => l.href)).toContain("https://github.com/nishanthgandhe/PersonalPortfolioV3");
+  expect(p?.diagram).toBeTruthy();
+  expect(p?.bodyText).toMatch(/pgvector[\s\S]*Discord/);
 });
 
 test("every main project has a diagram; jobs have none", () => {
