@@ -57,21 +57,21 @@
     },
     {
       "question": "How does CryptoPipeline work?",
-      "answer": "**CryptoPipeline** is an ML forecasting platform Nishanth built for 22+ cryptocurrencies that runs itself: it pulls fresh market data, retrains its models, and serves forecasts without him touching anything. Each model uses 14+ technical indicators.\n\nHe built it to see how far a small, fully automated pipeline could go, and the results were forecasts for 22+ coins, APIs answering in under 200 ms, and 99.9% uptime.\n\nThe stack is Python, XGBoost, FastAPI, PostgreSQL, Supabase, Next.js, and TypeScript, with GitHub Actions handling automation. He built it in Summer 2025, and there's a live site and GitHub repo for it.",
+      "answer": "**CryptoPipeline** is a crypto price forecasting project Nishanth built in Summer 2025 using machine learning. When he came back to it in December 2026, he found the original version was accepting its XGBoost model even when it was up to 40% worse than simply guessing that tomorrow's price equals today's, so he rebuilt it around one question: does the model actually beat that naive guess?\n\nThe answer turned out to be no. XGBoost beat the naive forecast on **0 of 22 assets**, with a median error about 5% higher, and the closest calls were near ties on TRX, LINK and INJ. Nishanth reads that as daily crypto prices behaving close to a random walk, and he sees the pipeline's job as showing that honestly rather than serving a model that loses.",
       "sources": [
         {
-          "id": "project:cryptopipeline#results-0",
+          "id": "project:cryptopipeline#the-problem-0",
           "title": "CryptoPipeline",
           "href": "/projects/cryptopipeline",
-          "passage": "Forecasts for 22+ coins, APIs answering in under 200 ms, and 99.9% uptime."
+          "passage": "I built CryptoPipeline in Summer 2025 to forecast crypto prices with machine learning. When I came back to it in December 2026, I found the original version accepted its XGBoost model even when it was up to 40% worse than just guessing that tomorrow's price equals today's. So I rebuilt it around one question: does the model actually beat that simple guess?"
         }
       ],
       "diagram": {
         "slug": "cryptopipeline",
         "title": "CryptoPipeline",
         "figure": "Fig. 3",
-        "date": "Summer 2025",
-        "caption": "one day in the pipeline"
+        "date": "Summer 2025, rev. 2026",
+        "caption": "how it picks a forecast"
       }
     },
     {

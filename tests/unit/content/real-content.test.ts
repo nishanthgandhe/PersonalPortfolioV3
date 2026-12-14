@@ -1,3 +1,4 @@
+import { readFileSync } from "node:fs";
 import { expect, test } from "vitest";
 import { getAllDocuments, getJobs, getNote, getProjects, getResume, getSuggestedQuestions } from "@/lib/content/load";
 
@@ -20,6 +21,21 @@ test("this site's chat is written up, links its repo, and has a diagram", () => 
   expect(p?.links.map((l) => l.href)).toContain("https://github.com/nishanthgandhe/PersonalPortfolioV3");
   expect(p?.diagram).toBeTruthy();
   expect(p?.bodyText).toMatch(/pgvector[\s\S]*Discord/);
+});
+
+test("CryptoPipeline matches the revised repo: honest results, no deployment claims", () => {
+  const p = getProjects().find((x) => x.slug === "cryptopipeline")!;
+  const all = JSON.stringify(p);
+  expect(all).not.toMatch(/99\.9|200 ms|uptime|RSI|MACD|Bollinger/);
+  expect(p.links.map((l) => l.label)).toEqual(["GitHub"]);
+  expect(p.results.map((r) => r.value)).toContain("0 of 22");
+  expect(p.bodyText).toMatch(/naive/);
+  expect(p.date).toBe("2025–26");
+  const svg = readFileSync("public/diagrams/cryptopipeline.svg", "utf8");
+  expect(svg).not.toMatch(/22 models|retrains itself|200 ms/);
+  expect(svg).toMatch(/naive/);
+  const saved = readFileSync("content/generated/suggested-answers.json", "utf8");
+  expect(saved).not.toMatch(/99\.9|200 ms|uptime/);
 });
 
 test("every main project has a diagram; jobs have none", () => {
