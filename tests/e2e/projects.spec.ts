@@ -58,9 +58,8 @@ test("clicking a card opens the panel and updates the URL", async ({ page }) => 
   await expect(page).toHaveURL(/\/projects\/cryptopipeline$/);
   const p = panel(page, "CryptoPipeline");
   await expect(p).toBeVisible();
-  await expect(p.getByRole("list", { name: "Results" }).getByText("99.9% uptime")).toBeVisible();
+  await expect(p.getByRole("list", { name: "Results" }).getByText("0 of 22 assets where XGBoost beat the naive forecast")).toBeVisible();
   await expect(p.getByRole("heading", { name: "The problem" })).toBeVisible();
-  await expect(p.getByRole("link", { name: "Live site" })).toBeVisible();
   await expect(p.getByRole("link", { name: "GitHub" })).toBeVisible();
 });
 

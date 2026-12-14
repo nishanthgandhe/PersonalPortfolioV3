@@ -84,7 +84,7 @@ test.describe("without JavaScript", () => {
     await page.goto("/projects/heimdall");
     await expect(page.getByRole("dialog", { name: "Heimdall" }).getByText(/hash-chained audit log/i).first()).toBeVisible();
     await page.goto("/projects/cryptopipeline");
-    await expect(page.getByText("one day in the pipeline").first()).toBeVisible();
+    await expect(page.getByText("how it picks a forecast").first()).toBeVisible();
     await page.goto("/about");
     await expect(page.getByText(/^Howdy! I'm a senior/)).toBeVisible();
     await expect(page.locator("[data-prints] figcaption")).toHaveCount(5);
